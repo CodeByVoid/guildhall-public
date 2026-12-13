@@ -76,4 +76,4 @@ mise exec -- pnpm -C web test  # Web / H5 测试（需先执行 pnpm -C web inst
 
 ## 许可协议
 
-项目许可尚待权利人确认。本预览未授予新的开源许可。
+除另有说明外，百工坊的源代码和文档采用 [Apache License 2.0](LICENSE) 授权。第三方组件保留各自的许可和声明。

@@ -76,4 +76,4 @@ Faites relire les résultats de l’IA avant toute fusion, publication ou décis
 
 ## Licence
 
-La licence du projet reste à confirmer par les titulaires des droits. Cet aperçu n’accorde aucune nouvelle licence libre.
+Sauf indication contraire, le code source et la documentation de Guild Hall sont distribués sous [licence Apache 2.0](LICENSE). Les composants tiers conservent leurs licences et mentions respectives.

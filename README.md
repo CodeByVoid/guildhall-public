@@ -76,4 +76,4 @@ Have a person review AI output before merging, releasing or acting on it. This d
 
 ## License
 
-Project licensing is pending confirmation from the rights holder. This preview grants no new open source license.
+Unless otherwise noted, Guild Hall’s source code and documentation are licensed under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses and notices.
