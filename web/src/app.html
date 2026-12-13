@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Guild Hall</title>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <script>
+      (function () {
+        var p = location.pathname;
+        if ((p === '/wall' || p === '/wall/') && document.querySelector('link[href^="/app/_app/"]')) {
+          history.replaceState(null, '', '/app/wall' + location.search + location.hash);
+        }
+      })();
+    </script>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

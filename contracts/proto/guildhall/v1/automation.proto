@@ -1,0 +1,185 @@
+// AutomationService: automations P10/P11 (Dev Plan §2.3; v3 p.33).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Automations: drafts, test runs, publishing and their runs.
+service AutomationService {
+  // Lists automations.
+  rpc ListAutomations(ListAutomationsRequest) returns (ListAutomationsResponse);
+  // Returns one automation.
+  rpc GetAutomation(GetAutomationRequest) returns (GetAutomationResponse);
+  // Saves a draft version.
+  rpc SaveDraft(SaveDraftRequest) returns (SaveDraftResponse);
+  // Runs the draft once in test mode.
+  rpc TestRun(TestRunRequest) returns (TestRunResponse);
+  // Publishes the draft (L0–L2 autonomy approvals per Q5).
+  rpc Publish(PublishRequest) returns (PublishResponse);
+  // Pauses an automation.
+  rpc Pause(PauseRequest) returns (PauseResponse);
+  // Resumes an automation.
+  rpc Resume(ResumeRequest) returns (ResumeResponse);
+  // Lists templates.
+  rpc ListTemplates(ListTemplatesRequest) returns (ListTemplatesResponse);
+  // Lists runs of an automation.
+  rpc ListRuns(AutomationServiceListRunsRequest) returns (AutomationServiceListRunsResponse);
+}
+
+// Automation state.
+enum AutomationState {
+  AUTOMATION_STATE_UNSPECIFIED = 0;
+  AUTOMATION_STATE_DRAFT = 1;
+  AUTOMATION_STATE_AWAITING_APPROVAL = 2;
+  AUTOMATION_STATE_ACTIVE = 3;
+  AUTOMATION_STATE_PAUSED = 4;
+}
+
+// An automation (table `automation`). `definition_json` holds triggers and steps.
+message Automation {
+  string id = 1;
+  string project_id = 2;
+  MemberRef owner = 3;
+  string name = 4;
+  int64 version = 5;
+  // Autonomy level `L0` … `L3`.
+  string autonomy = 6;
+  string definition_json = 7;
+  AutomationState state = 8;
+  optional int64 last_run_at = 9;
+  optional int64 next_run_at = 10;
+  // Absent = Unlimited (R50).
+  optional int64 budget_cap_micro = 11;
+}
+
+// An automation template.
+message AutomationTemplate {
+  string id = 1;
+  string name_key = 2;
+  string description_key = 3;
+  string definition_json = 4;
+}
+
+// One run of an automation.
+message AutomationRun {
+  string id = 1;
+  string automation_id = 2;
+  int64 version = 3;
+  string state = 4;
+  int64 started_at = 5;
+  optional int64 ended_at = 6;
+  bool test = 7;
+  string summary = 8;
+  string run_id = 9;
+}
+
+// Request of AutomationService.ListAutomations.
+message ListAutomationsRequest {
+  string project_id = 1;
+  repeated AutomationState state = 2;
+  string page_token = 3;
+}
+
+// Response of AutomationService.ListAutomations.
+message ListAutomationsResponse {
+  repeated Automation automations = 1;
+  string next_page_token = 2;
+}
+
+// Request of AutomationService.GetAutomation.
+message GetAutomationRequest {
+  string id = 1;
+}
+
+// Response of AutomationService.GetAutomation.
+message GetAutomationResponse {
+  Automation automation = 1;
+  // The unpublished draft, if any.
+  Automation draft = 2;
+}
+
+// Request of AutomationService.SaveDraft.
+message SaveDraftRequest {
+  string idempotency_key = 1;
+  // Empty = new automation.
+  string id = 2;
+  string project_id = 3;
+  string name = 4;
+  string autonomy = 5;
+  string definition_json = 6;
+  int64 expected_version = 7;
+  optional int64 budget_cap_micro = 8;
+}
+
+// Response of AutomationService.SaveDraft.
+message SaveDraftResponse {
+  Automation draft = 1;
+}
+
+// Request of AutomationService.TestRun.
+message TestRunRequest {
+  string idempotency_key = 1;
+  string id = 2;
+}
+
+// Response of AutomationService.TestRun.
+message TestRunResponse {
+  AutomationRun run = 1;
+}
+
+// Request of AutomationService.Publish.
+message PublishRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  int64 expected_version = 3;
+}
+
+// Response of AutomationService.Publish.
+message PublishResponse {
+  Automation automation = 1;
+}
+
+// Request of AutomationService.Pause.
+message PauseRequest {
+  string idempotency_key = 1;
+  string id = 2;
+}
+
+// Response of AutomationService.Pause.
+message PauseResponse {
+  Automation automation = 1;
+}
+
+// Request of AutomationService.Resume.
+message ResumeRequest {
+  string idempotency_key = 1;
+  string id = 2;
+}
+
+// Response of AutomationService.Resume.
+message ResumeResponse {
+  Automation automation = 1;
+}
+
+// Request of AutomationService.ListTemplates.
+message ListTemplatesRequest {}
+
+// Response of AutomationService.ListTemplates.
+message ListTemplatesResponse {
+  repeated AutomationTemplate templates = 1;
+}
+
+// Request of AutomationService.ListRuns.
+message AutomationServiceListRunsRequest {
+  string automation_id = 1;
+  string page_token = 2;
+}
+
+// Response of AutomationService.ListRuns.
+message AutomationServiceListRunsResponse {
+  repeated AutomationRun runs = 1;
+  string next_page_token = 2;
+}

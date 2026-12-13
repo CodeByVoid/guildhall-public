@@ -1,0 +1,15 @@
+id: "mobile-001"
+project_type: "mobile"
+title: "iOS stream reconnect with last-seen seq replay"
+prompt: "Resume topic subscriptions from last applied seq after background wake without duplicating timeline items."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter StreamReconnectTests"
+  must_change_globs:
+    - "apple/GuildKit/Sources/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guild Hall Windows MSIX AppInstaller template (WP-157, Dev Plan §8.9, §21.7.6, §21.7.8, R45).
+     Served by the hub on tailnet at /updates/win/GuildHall.appinstaller.
+     Rendered by windows/packaging/scripts/generate-appinstaller.ps1 or WindowsPackagingModel.RenderAppInstallerXml. -->
+<AppInstaller
+    xmlns="http://schemas.microsoft.com/appx/appinstaller/2018"
+    Uri="{{APPINSTALLER_URI}}"
+    Version="{{VERSION}}">
+    <MainBundle
+        Name="{{IDENTITY_NAME}}"
+        Publisher="{{PUBLISHER}}"
+        Version="{{VERSION}}"
+        Uri="{{MAIN_BUNDLE_URI}}" />
+    <UpdateSettings>
+        <OnLaunch
+            HoursBetweenUpdateChecks="0"
+            ShowPrompt="true"
+            UpdateBlocksActivation="false" />
+        <AutomaticBackgroundTask />
+        <ForceUpdateFromAnyVersion>true</ForceUpdateFromAnyVersion>
+    </UpdateSettings>
+</AppInstaller>

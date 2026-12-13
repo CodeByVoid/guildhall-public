@@ -1,0 +1,40 @@
+# guildd boot configuration (WP-013). Sample only: the live file is
+# /Users/guildhall/GuildHall/config/guildd.yaml, rendered from the private guildhall-ops repository
+# (Dev Plan R2). Never put a secret value here; secrets live under secrets/ and are referenced by
+# secret_ref. Admin-editable settings (exclusive window, diagnostics, privacy, signing provider, ...)
+# are not file keys: they live in the hub settings store and are edited in P18/P19.
+#
+# Relative paths are resolved against hub.root. Unknown keys are refused at start.
+
+hub:
+  root: /Users/guildhall/GuildHall   # $GH
+  profile: auto                      # auto | lean | standard | plus  (lean = 8 GB baseline)
+  disk_class: auto                   # auto | small | normal
+
+http:
+  addr: 127.0.0.1:8480               # loopback only; Tailscale Serve fronts it
+
+log:
+  file: logs/guildd.log              # JSON lines (log/slog)
+  level: info                        # debug | info | warn | error
+  stderr: false                      # true on a development machine
+
+store:
+  path: db/guild.db
+  backup_dir: backups/pre-migrate    # VACUUM INTO copy taken before pending migrations run
+
+metrics:
+  listen: 127.0.0.1:9480             # loopback only; Prometheus text exposition (R56)
+
+audit:
+  dir: audit                         # daily JSONL segment files ($GH/audit/YYYY/MM/DD.jsonl)
+
+feishu:
+  api_base: https://open.feishu.cn   # China tenant default (Q3); change for a Lark tenant without code changes
+  # app_id: cli_...                  # non-secret Feishu app ID
+  # app_secret_ref: feishu/app_secret
+  # callback_url: https://guildhall.<tailnet>.ts.net/auth/feishu/callback
+
+identity:
+  feishu_org_sync: 30m               # org name/department/leaver sync interval (C7)
+  login_state_ttl: 10m               # PKCE state and one-time code lifetime (C7)

@@ -1,0 +1,76 @@
+// TeamService: the team dashboard P14 and drill-down P15 (Dev Plan §2.3). Lead, executive or admin.
+// Private-thread text never appears in any of these numbers (§0.2).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Team dashboards.
+service TeamService {
+  // P14: today across the team.
+  rpc GetToday(GetTodayRequest) returns (GetTodayResponse);
+  // P15: drill-down for one person or one project.
+  rpc GetDrilldown(GetDrilldownRequest) returns (GetDrilldownResponse);
+}
+
+// One person's line on the team dashboard.
+message TeamMemberToday {
+  MemberRef member = 1;
+  int32 active_minutes = 2;
+  int32 prompts = 3;
+  int32 turns = 4;
+  int32 jobs = 5;
+  repeated string project_ids = 6;
+  // P15 focus status.
+  optional int64 focus_until = 7;
+}
+
+// One project's line on the team dashboard.
+message TeamProjectToday {
+  string project_id = 1;
+  string name = 2;
+  int32 turns = 3;
+  int32 jobs = 4;
+  int32 failed_jobs = 5;
+  int64 spend_micro = 6;
+}
+
+// Request of TeamService.GetToday.
+message GetTodayRequest {
+  // YYYY-MM-DD in the hub time zone; empty = today.
+  string date = 1;
+  string department_id = 2;
+}
+
+// Response of TeamService.GetToday.
+message GetTodayResponse {
+  string date = 1;
+  repeated TeamMemberToday members = 2;
+  repeated TeamProjectToday projects = 3;
+}
+
+// Request of TeamService.GetDrilldown: one of person or project.
+message GetDrilldownRequest {
+  string person = 1;
+  string project = 2;
+  TimeRange time = 3;
+}
+
+// One day of a drill-down series.
+message DrilldownDay {
+  string date = 1;
+  int32 active_minutes = 2;
+  int32 prompts = 3;
+  int32 turns = 4;
+  int32 jobs = 5;
+  int64 spend_micro = 6;
+}
+
+// Response of TeamService.GetDrilldown.
+message GetDrilldownResponse {
+  repeated DrilldownDay days = 1;
+  repeated string thread_ids = 2;
+}

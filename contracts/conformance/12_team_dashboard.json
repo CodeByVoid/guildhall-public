@@ -1,0 +1,122 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "12_team_dashboard",
+  "description": "Team dashboard topic: initial TeamSnapshot, team.changed marking needs_refresh, and refreshed Snapshot with updated counts.",
+  "topic": "team",
+  "topic_kind": "team",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Initial team snapshot for 2026-12-13",
+      "frame": {
+        "snapshot": {
+          "seq": "1",
+          "team": {
+            "activeNow": 2,
+            "date": "2026-12-13",
+            "jobsToday": 3,
+            "memberIds": [
+              "mem_01J00000000000000000000001",
+              "mem_01J00000000000000000000002"
+            ],
+            "turnsToday": 14
+          },
+          "topic": "team"
+        }
+      },
+      "expect_state": {
+        "active_now": 2,
+        "date": "2026-12-13",
+        "has_snapshot": true,
+        "jobs_today": 3,
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "member_ids": [
+          "mem_01J00000000000000000000001",
+          "mem_01J00000000000000000000002"
+        ],
+        "needs_refresh": false,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "team",
+        "turns_today": 14
+      }
+    },
+    {
+      "step": 2,
+      "comment": "team.changed signals dashboard counts changed (needs_refresh=true)",
+      "frame": {
+        "event": {
+          "at": "1797120060000",
+          "seq": "2",
+          "teamChanged": {
+            "date": "2026-12-13"
+          },
+          "topic": "team",
+          "type": "team.changed"
+        }
+      },
+      "expect_state": {
+        "active_now": 2,
+        "date": "2026-12-13",
+        "has_snapshot": true,
+        "jobs_today": 3,
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "member_ids": [
+          "mem_01J00000000000000000000001",
+          "mem_01J00000000000000000000002"
+        ],
+        "needs_refresh": true,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "team",
+        "turns_today": 14
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Updated team snapshot clears needs_refresh with refreshed counters",
+      "frame": {
+        "snapshot": {
+          "seq": "3",
+          "team": {
+            "activeNow": 3,
+            "date": "2026-12-13",
+            "jobsToday": 5,
+            "memberIds": [
+              "mem_01J00000000000000000000001",
+              "mem_01J00000000000000000000002",
+              "mem_01J00000000000000000000003"
+            ],
+            "turnsToday": 19
+          },
+          "topic": "team"
+        }
+      },
+      "expect_state": {
+        "active_now": 3,
+        "date": "2026-12-13",
+        "has_snapshot": true,
+        "jobs_today": 5,
+        "last_outcome": "snapshot",
+        "last_seq": 3,
+        "member_ids": [
+          "mem_01J00000000000000000000001",
+          "mem_01J00000000000000000000002",
+          "mem_01J00000000000000000000003"
+        ],
+        "needs_refresh": false,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "team",
+        "turns_today": 19
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+# Guided checklist definition: Add a release manager (WP-194, Master Plan Part 22.18, Dev Plan §21.20).
+# Commands intentionally mirror ops/devinfo/BOOTSTRAP.md so the guided wizard and static runbooks
+# stay strictly in sync (WP-194 Acceptance (d)). Commands NEVER contain secret values.
+schema_version: 1
+kind: add_release_manager
+title_en: "Add a release manager"
+title_zh: "添加发布负责人"
+steps:
+  - key: grant_role
+    title_en: "Grant the release_manager role"
+    title_zh: "授予发布负责人角色"
+    what_it_does_en: "Grant the hub-wide release_manager role (scope all) to {member_name} in P19 › Roles."
+    what_it_does_zh: "在 P19 › 角色中为 {member_name} 授予全局 release_manager（scope: all）角色。"
+    actor: admin
+    required: true
+    skippable: false
+    detector: release_manager_grant_present
+    command: "guildctl member role add {member_id} release_manager"
+    links:
+      - title_key: "admin.people.tab.roles"
+        url: "guildhall://admin/p19/roles"
+
+  - key: age_identity
+    title_en: "Create an age identity"
+    title_zh: "创建 age 身份密钥"
+    what_it_does_en: "The new release manager generates an age identity on their Mac (YubiKey or FileVault-protected key file, mode 0600) and shares only the public age1... recipient."
+    what_it_does_zh: "新发布负责人在本机生成 age 身份密钥（YubiKey 或受 FileVault 保护的 0600 密钥文件），仅提供公钥 age1... 接收方。"
+    actor: grantee
+    required: true
+    skippable: false
+    detector: recipient_in_recipients_yaml
+    runbook_ref: "ops/devinfo/BOOTSTRAP.md"
+    command: "age-keygen -o ~/.config/guild/age-identity.txt"
+    links:
+      - title_key: "devsign.section.overview"
+        url: "guildhall://admin/p19/signing#overview"
+
+  - key: recipient_added
+    title_en: "Add recipient to keys/recipients.yaml"
+    title_zh: "添加接收方到 keys/recipients.yaml"
+    what_it_does_en: "An existing release manager adds rm-{login} to keys/recipients.yaml and regenerates .sops.yaml."
+    what_it_does_zh: "由现有发布负责人将 rm-{login} 添加到 keys/recipients.yaml 并重新生成 .sops.yaml。"
+    actor: release_manager
+    required: true
+    skippable: false
+    detector: recipient_in_recipients_yaml
+    runbook_ref: "ops/devinfo/BOOTSTRAP.md"
+    command: |
+      devinfo recipients update --repo guild-devinfo \
+        --add rm-{login}={age_recipient} --member member:{member_id}
+    links:
+      - title_key: "devinfo.remote.title"
+        url: "{devinfo_url}"
+
+  - key: reencrypt_commit
+    title_en: "Re-encrypt secrets for the new recipient"
+    title_zh: "为新接收方重新加密密钥"
+    what_it_does_en: "Run devinfo recipients updatekeys so every encrypted file includes the new recipient and commit the re-encryption PR."
+    what_it_does_zh: "运行 devinfo recipients updatekeys 为所有加密文件添加新接收方并提交重新加密 PR。"
+    actor: release_manager
+    required: true
+    skippable: false
+    detector: reencrypt_commit_present
+    command: "devinfo recipients updatekeys --repo guild-devinfo"
+    links:
+      - title_key: "devinfo.remote.title"
+        url: "{devinfo_url}"
+
+  - key: devinfo_verify
+    title_en: "Verify guild-devinfo and advance pin"
+    title_zh: "校验 guild-devinfo 并更新固定提交"
+    what_it_does_en: "Run strict devinfo verification and advance the hub pin after the PR is merged."
+    what_it_does_zh: "运行严格模式 devinfo 校验，在 PR 合并后更新中枢固定提交。"
+    actor: admin
+    required: true
+    skippable: false
+    detector: devinfo_verify_green
+    runbook_ref: "ops/devinfo/BOOTSTRAP.md"
+    command: "devinfo verify --repo guild-devinfo --strict"
+    links:
+      - title_key: "devsign.section.overview"
+        url: "guildhall://admin/p19/signing#overview"
+
+  - key: github_team_membership
+    title_en: "Add to GitHub release managers team"
+    title_zh: "加入 GitHub 发布负责人团队"
+    what_it_does_en: "When the optional GitHub team mirror is enabled, add {login} to the mirrored team; automatically skipped when the mirror is off."
+    what_it_does_zh: "当启用可选的 GitHub 团队镜像对照时，将 {login} 加入对应团队；未启用镜像时自动跳过。"
+    actor: admin
+    required: false
+    skippable: true
+    detector: github_team_membership_present
+    runbook_ref: "ops/devinfo/BOOTSTRAP.md"
+    command: |
+      gh api -X PUT orgs/{org}/teams/{team}/memberships/{login}
+      devinfo codeowners render --repo guild-devinfo --release-managers {release_managers} --owners {owners}
+    links:
+      - title_key: "devsign.section.remote"
+        url: "guildhall://admin/p19/signing#remote"
+
+  - key: test_decrypt
+    title_en: "Confirm local test decrypt"
+    title_zh: "确认本地解密测试"
+    what_it_does_en: "The new release manager verifies their local age identity can decrypt a devinfo secret and clicks Mark done."
+    what_it_does_zh: "新发布负责人验证本地 age 身份可以解密 devinfo 密钥，完成后点击“标记为已完成”。"
+    actor: grantee
+    required: true
+    skippable: false
+    detector: manual
+    command: "sops --decrypt --extract '[\"MATCH_PASSWORD\"]' apple/match-password.sops.yaml > /dev/null && echo decrypt-ok"
+    links:
+      - title_key: "devinfo.remote.title"
+        url: "{devinfo_url}"

@@ -1,0 +1,15 @@
+id: "mobile-011"
+project_type: "mobile"
+title: "Android TalkBack content descriptions on P07 builds"
+prompt: "Add accessible labels for build route badges, queue ETA countdown, and cancel controls on P07 Builds."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "./gradlew :app:testDebugUnitTest --tests *BuildsAccessibility*"
+  must_change_globs:
+    - "android/app/src/**/*.kt"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

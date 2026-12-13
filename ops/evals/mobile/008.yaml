@@ -1,0 +1,15 @@
+id: "mobile-008"
+project_type: "mobile"
+title: "Android crash reporting opt-out toggle"
+prompt: "Discard local crash payloads immediately without transmitting to /v1/diagnostics/report when me.crash_reports is false."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "./gradlew :core:diagnostics:testDebugUnitTest"
+  must_change_globs:
+    - "android/core/diagnostics/src/**/*.kt"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

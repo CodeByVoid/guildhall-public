@@ -1,0 +1,15 @@
+id: "backend-011"
+project_type: "backend"
+title: "Build queue single hub slot invariant"
+prompt: "Enforce at most one active build job on the hub across all profiles while allowing online build nodes to run advertised kinds."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/buildq/..."
+  must_change_globs:
+    - "internal/buildq/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

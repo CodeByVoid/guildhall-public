@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GuildHall.Design.Controls.HubStatusIndicator"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:GuildHall.Design.Controls"
+    xmlns:stores="using:GuildHall.Core.Stores"
+    Visibility="Collapsed">
+
+    <Button
+        x:Name="IndicatorButton"
+        Background="Transparent"
+        BorderThickness="0"
+        Padding="0"
+        AutomationProperties.LiveSetting="Polite">
+        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <controls:StatusChip x:Name="PrimaryChip" />
+            <Border
+                x:Name="ExtraBadgeBorder"
+                Visibility="Collapsed"
+                Background="{ThemeResource GhSurfaceElevatedBrush}"
+                BorderBrush="{ThemeResource GhBorderDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource GhRadiusTag}"
+                Padding="6,2,6,2"
+                VerticalAlignment="Center">
+                <TextBlock x:Name="ExtraBadgeText" Style="{StaticResource GhMicroTextStyle}" />
+            </Border>
+        </StackPanel>
+
+        <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="360" Spacing="12">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Name="FlyoutTitleText"
+                            Grid.Column="0"
+                            Style="{StaticResource GhHeadlineTextStyle}"
+                            VerticalAlignment="Center" />
+                        <controls:StatusChip
+                            x:Name="ProfileChip"
+                            Grid.Column="1"
+                            Tone="Neutral" />
+                    </Grid>
+
+                    <ItemsControl x:Name="ReasonsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="stores:HubStatusReasonDetail">
+                                <Border
+                                    Style="{StaticResource GhSecondaryCardBorderStyle}"
+                                    Margin="0,0,0,8">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock
+                                            Style="{StaticResource GhLabelTextStyle}"
+                                            Text="{x:Bind Title}" />
+                                        <TextBlock
+                                            Style="{StaticResource GhBodyCompactTextStyle}"
+                                            Text="{x:Bind Body}" />
+                                        <TextBlock
+                                            Style="{StaticResource GhCaptionTextStyle}"
+                                            Text="{x:Bind Duration}" />
+                                        <TextBlock
+                                            Style="{StaticResource GhCaptionTextStyle}"
+                                            Foreground="{ThemeResource GhTextPrimaryBrush}"
+                                            Text="{x:Bind Action}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button
+                        x:Name="OpenAdminButton"
+                        Style="{StaticResource GhSecondaryButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        Visibility="Collapsed"
+                        Click="OnOpenAdminClicked" />
+                </StackPanel>
+            </Flyout>
+        </Button.Flyout>
+    </Button>
+
+</UserControl>

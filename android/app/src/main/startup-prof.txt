@@ -1,0 +1,58 @@
+# Guild Hall Android DEX Startup Profile (Dev Plan §10.2, §10.8, Master Plan C31, WP-214).
+# Guides R8 DEX layout optimization so cold-start classes (Application, MainActivity,
+# SessionStore, CrashReporter, core conformance reducers, adaptive navigation shell,
+# design tokens, and l10n) are co-located in the primary classes.dex.
+
+# --- Cold-Start Process & Activity Entry ---
+Lcom/guildhall/android/GuildHallApplication;
+HSPLcom/guildhall/android/GuildHallApplication;->onCreate()V
+Lcom/guildhall/android/MainActivity;
+HSPLcom/guildhall/android/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/guildhall/android/MainActivity;->onNewIntent(Landroid/content/Intent;)V
+Lcom/guildhall/android/AppController;
+HSPLcom/guildhall/android/AppController;->**(**)**
+
+# --- SessionStore, Cache DB & Diagnostics Init ---
+Lcom/guildhall/core/net/AndroidKeystoreSessionStore;
+HSPLcom/guildhall/core/net/AndroidKeystoreSessionStore;->**(**)**
+Lcom/guildhall/core/net/SingleFlightTokenManager;
+HSPLcom/guildhall/core/net/SingleFlightTokenManager;->**(**)**
+Lcom/guildhall/core/net/GuildOkHttpFactory;
+HSPLcom/guildhall/core/net/GuildOkHttpFactory;->**(**)**
+Lcom/guildhall/core/net/ForegroundSocketController;
+HSPLcom/guildhall/core/net/ForegroundSocketController;->**(**)**
+Lcom/guildhall/core/net/DeepLinkRouter;
+HSPLcom/guildhall/core/net/DeepLinkRouter;->**(**)**
+Lcom/guildhall/core/data/db/GuildCacheDatabase;
+HSPLcom/guildhall/core/data/db/GuildCacheDatabase;->**(**)**
+Lcom/guildhall/core/data/outbox/OutboxManager;
+HSPLcom/guildhall/core/data/outbox/OutboxManager;->**(**)**
+Lcom/guildhall/core/data/diagnostics/CrashReporter;
+HSPLcom/guildhall/core/data/diagnostics/CrashReporter;->**(**)**
+Lcom/guildhall/core/data/diagnostics/CrashReportingPolicy;
+
+# --- Conformance Reducers & Shell Stores ---
+Lcom/guildhall/core/data/reducers/HubReducer;
+HSPLcom/guildhall/core/data/reducers/HubReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/MeReducer;
+HSPLcom/guildhall/core/data/reducers/MeReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/BuildqReducer;
+HSPLcom/guildhall/core/data/reducers/BuildqReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/ThreadReducer;
+HSPLcom/guildhall/core/data/reducers/ThreadReducer;->**(**)**
+Lcom/guildhall/core/data/stores/HubStatusStore;
+HSPLcom/guildhall/core/data/stores/PrivacyGateStore;
+
+# --- Navigation Shell, Theme & Bilingual L10n First Frame ---
+Lcom/guildhall/android/ui/GuildHallAppShellKt;
+HSPLcom/guildhall/android/ui/GuildHallAppShellKt;->**(**)**
+Lcom/guildhall/android/ui/ShellUiModel;
+Lcom/guildhall/android/ui/GuildTab;
+Lcom/guildhall/android/ui/AuthFlowPhase;
+Lcom/guildhall/android/ui/SignInScreenKt;
+Lcom/guildhall/android/ui/PrivacyNoticeGateScreenKt;
+Lcom/guildhall/android/ui/HubStatusComponentsKt;
+Lcom/guildhall/android/feature/home/HomeScreenKt;
+Lcom/guildhall/android/feature/home/HomeViewModel;
+Lcom/guildhall/core/designsystem/GuildThemeKt;
+Lcom/guildhall/core/l10n/GuildL10nKt;

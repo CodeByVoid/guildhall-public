@@ -1,0 +1,7 @@
+# Guild Hall iOS Fastlane Appfile (WP-207, Dev Plan §9.9, Master Plan Part 22.6 / R23).
+# Zero hardcoded secrets, Apple IDs, or credentials — all identity values come from
+# guild-devinfo environment variables mounted on the signing job's ephemeral RAM disk.
+
+app_identifier(ENV.fetch("GUILDHALL_IOS_BUNDLE_ID", "com.guildhall.ios"))
+team_id(ENV.fetch("GUILDHALL_APPLE_TEAM_ID", ""))
+itc_team_id(ENV.fetch("GUILDHALL_ITC_TEAM_ID", ""))

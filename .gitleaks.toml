@@ -1,0 +1,47 @@
+# Guild Hall secret-scanning policy (WP-509 / PROP-A9).
+# Used by gitleaks in worktree pre-commit / pre-push hooks and the required
+# PR check `guildhall/secret-scan` (Master Plan Part 23.9).
+
+title = "Guild Hall Secret Scanning Policy (WP-509)"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "age-secret-key"
+description = "age X25519 Private Identity Key"
+regex = '''\bAGE-SECRET-KEY-1[0-9A-Z]{58}\b'''
+keywords = ["age-secret-key-1"]
+
+[[rules]]
+id = "feishu-webhook-token"
+description = "Feishu / Lark Custom Bot Webhook URL"
+regex = '''https://open\.(?:feishu\.cn|larksuite\.com)/open-apis/bot/v2/hook/[0-9a-fA-F-]{16,}'''
+keywords = ["open-apis/bot/v2/hook/"]
+
+[[rules]]
+id = "feishu-app-secret"
+description = "Feishu / Lark App Secret"
+regex = '''(?i)(?:feishu|lark)[_-]?app[_-]?secret\s*[:=]\s*["']?([A-Za-z0-9_-]{24,64})["']?'''
+secretGroup = 1
+entropy = 3.3
+keywords = ["feishu", "lark"]
+
+[allowlist]
+description = "Guild Hall allowlist for SOPS encrypted envelopes, design assets, conformance fixtures, and lockfiles"
+paths = [
+  '''^contracts/conformance/.*\.json$''',
+  '''^design/tokens\.json$''',
+  '''^web/pnpm-lock\.yaml$''',
+  '''^backend/go\.sum$''',
+  '''\.sops(\.ya?ml|\.json)?$''',
+]
+regexes = [
+  '''ENC\[AES256_GCM,data:[A-Za-z0-9+/=]+,iv:[A-Za-z0-9+/=]+,tag:[A-Za-z0-9+/=]+,type:[a-z]+\]''',
+]
+stopwords = [
+  "changeme",
+  "your_api_key_here",
+  "placeholder",
+  "example_only",
+]

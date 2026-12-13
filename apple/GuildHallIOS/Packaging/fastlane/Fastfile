@@ -1,0 +1,122 @@
+# Guild Hall iOS Fastlane Fastfile (WP-207, Dev Plan §9.9–§9.12, Master Plan Part 22, R6, R44).
+#
+# Signing & Release Rules:
+# - Before ANY signing step runs, `precheck_apple_account` verifies that the Apple Developer
+#   account is `confirmed` in P19 › Developer info and signing. If not (`unconfigured`,
+#   `configured`, `failed`), the lane fails immediately (< 5 s) with
+#   `developer_account_unconfirmed` and links to `guildhall://admin/p19/signing`, signing NOTHING.
+# - Signing runs strictly inside the job's temporary RAM-disk keychain owned by `guildsign` (R4).
+# - TestFlight upload runs only in a hub `upload` job through the outbox after release-manager
+#   "Sign off release" (R6, D9). Zero credentials or .p8 keys are stored in tracked files.
+
+default_platform(:ios)
+
+platform :ios do
+  def packaging_root
+    File.expand_path("..", __dir__)
+  end
+
+  def ios_package_root
+    File.expand_path("../..", __dir__)
+  end
+
+  def apple_account_status
+    ENV.fetch("GUILDHALL_APPLE_ACCOUNT_STATUS", "unconfigured").strip.downcase
+  end
+
+  def verify_apple_account_confirmed!
+    status = apple_account_status
+    return if status == "confirmed"
+
+    UI.user_error!(
+      "developer_account_unconfirmed: Apple developer account status is '#{status}'. " \
+      "Confirm it in P19 › Developer info and signing (guildhall://admin/p19/signing) before signing."
+    )
+  end
+
+  desc "Fail-fast (<5s) pre-signing check enforcing R44 Apple developer account confirmation"
+  lane :precheck do
+    verify_apple_account_confirmed!
+    UI.success("Apple developer account confirmed; proceeding to signing checks.")
+  end
+
+  desc "Run XCUITest ui-test job on iOS simulator (heavy job: node, cloud runner, or 8 GB window)"
+  lane :ui_test do |options|
+    destination = options[:destination] || ENV.fetch("GUILDHALL_IOS_SIM_DESTINATION", "platform=iOS Simulator,name=iPhone 16 Pro")
+    plan_path = File.join(packaging_root, "GuildHallIOS.xctestplan")
+    UI.message("Executing XCUITest plan #{plan_path} on #{destination}")
+    sh(
+      "xcodebuild", "test",
+      "-scheme", "GuildHallIOS",
+      "-testPlan", plan_path,
+      "-destination", destination,
+      "-resultBundlePath", File.join(ios_package_root, ".build", "GuildHallIOS-UITests.xcresult")
+    )
+  end
+
+  desc "Archive & sign iOS IPA with match appstore profile in ephemeral job keychain"
+  lane :release do |options|
+    # R44 / WP-207: ALWAYS fail early (<5s) before match / signing if Apple account is unconfirmed!
+    verify_apple_account_confirmed!
+
+    bundle_id = options[:bundle_id] || ENV.fetch("GUILDHALL_IOS_BUNDLE_ID", "com.guildhall.ios")
+    keychain_path = ENV.fetch("GUILDHALL_TEMP_KEYCHAIN_PATH", "").strip
+    keychain_password = ENV.fetch("GUILDHALL_TEMP_KEYCHAIN_PASSWORD", "").strip
+    asc_key_path = ENV.fetch("GUILDHALL_ASC_API_KEY_JSON", "").strip
+
+    if keychain_path.empty? || asc_key_path.empty?
+      UI.user_error!(
+        "signing_secrets_missing: GUILDHALL_TEMP_KEYCHAIN_PATH and GUILDHALL_ASC_API_KEY_JSON " \
+        "must point to the ephemeral RAM-disk files owned by guildsign."
+      )
+    end
+
+    api_key = app_store_connect_api_key(
+      key_filepath: asc_key_path
+    )
+
+    match(
+      type: "appstore",
+      app_identifier: [bundle_id],
+      readonly: true,
+      keychain_name: keychain_path,
+      keychain_password: keychain_password,
+      api_key: api_key
+    )
+
+    gym(
+      scheme: "GuildHallIOS",
+      export_method: "app-store",
+      export_options: File.join(packaging_root, "ExportOptions.plist"),
+      include_symbols: true,
+      output_directory: File.join(ios_package_root, ".build", "release"),
+      output_name: "GuildHallIOS.ipa"
+    )
+  end
+
+  desc "Upload signed IPA to TestFlight via hub outbox after release-manager sign-off (R6, D9)"
+  lane :upload_testflight do
+    verify_apple_account_confirmed!
+
+    unless ENV.fetch("GUILDHALL_RELEASE_SIGNED_OFF", "false").strip.downcase == "true"
+      UI.user_error!("signoff_required: TestFlight upload requires release-manager 'Sign off release' (R6).")
+    end
+
+    ipa_path = ENV.fetch("GUILDHALL_SIGNED_IPA_PATH", File.join(ios_package_root, ".build", "release", "GuildHallIOS.ipa"))
+    asc_key_path = ENV.fetch("GUILDHALL_ASC_API_KEY_JSON", "").strip
+    UI.user_error!("missing_ipa: #{ipa_path} not found") unless File.file?(ipa_path)
+    UI.user_error!("missing_asc_key: GUILDHALL_ASC_API_KEY_JSON not found") unless File.file?(asc_key_path)
+
+    api_key = app_store_connect_api_key(key_filepath: asc_key_path)
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: ipa_path,
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  desc "Verify SwiftPM build, Swift Testing acceptance suite, and packaging files"
+  lane :verify do
+    sh("swift", "test", "--package-path", ios_package_root)
+  end
+end

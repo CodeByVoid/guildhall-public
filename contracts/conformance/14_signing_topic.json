@@ -1,0 +1,248 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "14_signing_topic",
+  "description": "Signing topic (R16, ADR 0014): SigningSnapshot with devinfo pin and credential expiries, signing.event decrypt/cleanup record, and signing.expiry_alert updating Apple cert warning and Windows informational state.",
+  "topic": "signing",
+  "topic_kind": "signing",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Initial signing snapshot",
+      "frame": {
+        "snapshot": {
+          "seq": "1",
+          "signing": {
+            "expiries": [
+              {
+                "appKey": "ios-main",
+                "expiresAt": "1799712000000",
+                "id": "exp_apple_dist",
+                "kind": "apple_distribution_cert",
+                "level": "EXPIRY_LEVEL_OK",
+                "path": "apple/certs/dist.cer.sops",
+                "platform": "APP_PLATFORM_APPLE"
+              }
+            ],
+            "pin": {
+              "commitSha": "8a7f9c1234567890abcdef1234567890abcdef12",
+              "pinnedAt": "1797120000000",
+              "pinnedBy": {
+                "memberId": "mem_01J00000000000000000000001",
+                "name": "Lin"
+              },
+              "verifyJobId": "job_01J00000000000000000000090"
+            }
+          },
+          "topic": "signing"
+        }
+      },
+      "expect_state": {
+        "expiries": [
+          {
+            "app_key": "ios-main",
+            "expires_at": 1799712000000,
+            "id": "exp_apple_dist",
+            "kind": "apple_distribution_cert",
+            "level": "EXPIRY_LEVEL_OK",
+            "path": "apple/certs/dist.cer.sops",
+            "platform": "APP_PLATFORM_APPLE"
+          }
+        ],
+        "has_snapshot": true,
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "needs_resync": false,
+        "pin": {
+          "commit_sha": "8a7f9c1234567890abcdef1234567890abcdef12",
+          "pinned_at": 1797120000000,
+          "pinned_by": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin"
+          },
+          "verify_job_id": "job_01J00000000000000000000090"
+        },
+        "recent_events": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "signing"
+      }
+    },
+    {
+      "step": 2,
+      "comment": "signing.event logs a release signing job decrypt and cleanup (never secrets)",
+      "frame": {
+        "event": {
+          "at": "1797120001000",
+          "seq": "2",
+          "signingEvent": {
+            "event": {
+              "at": "1797120001000",
+              "commitSha": "8a7f9c1234567890abcdef1234567890abcdef12",
+              "files": [
+                "apple/certs/dist.p12.sops",
+                "apple/profiles/ios-main.mobileprovision.sops"
+              ],
+              "id": "sev_01",
+              "initiator": {
+                "memberId": "mem_01J00000000000000000000001",
+                "name": "Lin"
+              },
+              "jobId": "job_01J00000000000000000000010",
+              "purpose": "release",
+              "result": "cleaned_up"
+            }
+          },
+          "topic": "signing",
+          "type": "signing.event"
+        }
+      },
+      "expect_state": {
+        "expiries": [
+          {
+            "app_key": "ios-main",
+            "expires_at": 1799712000000,
+            "id": "exp_apple_dist",
+            "kind": "apple_distribution_cert",
+            "level": "EXPIRY_LEVEL_OK",
+            "path": "apple/certs/dist.cer.sops",
+            "platform": "APP_PLATFORM_APPLE"
+          }
+        ],
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "needs_resync": false,
+        "pin": {
+          "commit_sha": "8a7f9c1234567890abcdef1234567890abcdef12",
+          "pinned_at": 1797120000000,
+          "pinned_by": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin"
+          },
+          "verify_job_id": "job_01J00000000000000000000090"
+        },
+        "recent_events": [
+          {
+            "at": 1797120001000,
+            "commit_sha": "8a7f9c1234567890abcdef1234567890abcdef12",
+            "files": [
+              "apple/certs/dist.p12.sops",
+              "apple/profiles/ios-main.mobileprovision.sops"
+            ],
+            "id": "sev_01",
+            "initiator": {
+              "member_id": "mem_01J00000000000000000000001",
+              "name": "Lin"
+            },
+            "job_id": "job_01J00000000000000000000010",
+            "purpose": "release",
+            "result": "cleaned_up"
+          }
+        ],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "signing"
+      }
+    },
+    {
+      "step": 3,
+      "comment": "signing.expiry_alert escalates Apple cert to WARNING and records Windows none provider as INFORMATIONAL (R45)",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120002000",
+              "seq": "3",
+              "signingExpiryAlert": {
+                "credential": {
+                  "appKey": "ios-main",
+                  "expiresAt": "1798329600000",
+                  "id": "exp_apple_dist",
+                  "kind": "apple_distribution_cert",
+                  "level": "EXPIRY_LEVEL_WARNING",
+                  "path": "apple/certs/dist.cer.sops",
+                  "platform": "APP_PLATFORM_APPLE"
+                }
+              },
+              "topic": "signing",
+              "type": "signing.expiry_alert"
+            },
+            {
+              "at": "1797120002100",
+              "seq": "4",
+              "signingExpiryAlert": {
+                "credential": {
+                  "appKey": "guildhall-win",
+                  "id": "exp_win_none",
+                  "kind": "windows_signing_cert",
+                  "level": "EXPIRY_LEVEL_INFORMATIONAL",
+                  "platform": "APP_PLATFORM_WINDOWS"
+                }
+              },
+              "topic": "signing",
+              "type": "signing.expiry_alert"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "expiries": [
+          {
+            "app_key": "ios-main",
+            "expires_at": 1798329600000,
+            "id": "exp_apple_dist",
+            "kind": "apple_distribution_cert",
+            "level": "EXPIRY_LEVEL_WARNING",
+            "path": "apple/certs/dist.cer.sops",
+            "platform": "APP_PLATFORM_APPLE"
+          },
+          {
+            "app_key": "guildhall-win",
+            "expires_at": null,
+            "id": "exp_win_none",
+            "kind": "windows_signing_cert",
+            "level": "EXPIRY_LEVEL_INFORMATIONAL",
+            "path": "",
+            "platform": "APP_PLATFORM_WINDOWS"
+          }
+        ],
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 4,
+        "needs_resync": false,
+        "pin": {
+          "commit_sha": "8a7f9c1234567890abcdef1234567890abcdef12",
+          "pinned_at": 1797120000000,
+          "pinned_by": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin"
+          },
+          "verify_job_id": "job_01J00000000000000000000090"
+        },
+        "recent_events": [
+          {
+            "at": 1797120001000,
+            "commit_sha": "8a7f9c1234567890abcdef1234567890abcdef12",
+            "files": [
+              "apple/certs/dist.p12.sops",
+              "apple/profiles/ios-main.mobileprovision.sops"
+            ],
+            "id": "sev_01",
+            "initiator": {
+              "member_id": "mem_01J00000000000000000000001",
+              "name": "Lin"
+            },
+            "job_id": "job_01J00000000000000000000010",
+            "purpose": "release",
+            "result": "cleaned_up"
+          }
+        ],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "signing"
+      }
+    }
+  ]
+}

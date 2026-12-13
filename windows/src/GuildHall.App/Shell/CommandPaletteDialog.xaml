@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="GuildHall.App.Shell.CommandPaletteDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shell="using:GuildHall.App.Shell"
+    DefaultButton="Primary">
+
+    <StackPanel Width="480" Spacing="12">
+        <TextBox
+            x:Name="SearchBox"
+            Style="{StaticResource GhInputTextBoxStyle}"
+            TextChanged="OnSearchTextChanged"
+            KeyDown="OnSearchKeyDown" />
+
+        <ListView
+            x:Name="ResultsList"
+            MaxHeight="300"
+            SelectionMode="Single"
+            IsItemClickEnabled="True"
+            ItemClick="OnItemClicked">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="shell:CommandPaletteItem">
+                    <Grid ColumnSpacing="8" Padding="{StaticResource GhPaddingS2}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Title}" />
+                            <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind Subtitle}" />
+                        </StackPanel>
+                        <TextBlock
+                            Grid.Column="1"
+                            Style="{StaticResource GhMonoTextStyle}"
+                            Foreground="{ThemeResource GhTextMutedBrush}"
+                            VerticalAlignment="Center"
+                            Text="{x:Bind Shortcut}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <TextBlock
+            x:Name="EmptyResultsText"
+            Style="{StaticResource GhCaptionTextStyle}"
+            Visibility="Collapsed"
+            HorizontalAlignment="Center" />
+    </StackPanel>
+
+</ContentDialog>

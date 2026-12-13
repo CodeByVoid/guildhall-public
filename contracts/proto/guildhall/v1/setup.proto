@@ -1,0 +1,62 @@
+// SetupService: P28 first-run setup, the 13 v6 steps (Dev Plan §2.3.1, R35). Desktop only for
+// CompleteStep; phones and H5 read the progress.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// First-run setup state.
+service SetupService {
+  // Returns the 13 steps with their status.
+  rpc GetSetupState(GetSetupStateRequest) returns (GetSetupStateResponse);
+  // Completes or skips a step (super_admin). Steps 8 and 9 need a passed test in the last hour.
+  rpc CompleteStep(CompleteStepRequest) returns (CompleteStepResponse);
+}
+
+// Status of a setup step.
+enum SetupStepStatus {
+  SETUP_STEP_STATUS_UNSPECIFIED = 0;
+  SETUP_STEP_STATUS_TODO = 1;
+  SETUP_STEP_STATUS_DONE = 2;
+  SETUP_STEP_STATUS_SKIPPED = 3;
+  SETUP_STEP_STATUS_FAILED = 4;
+}
+
+// One setup step. Keys in order: organization, hub_profile, provider_accounts, toolchains,
+// cleanup_policy, roles_on_duty, build_node, archive_remote, backup_target, developer_accounts, ups,
+// privacy_diagnostics, budgets.
+message SetupStep {
+  int32 index = 1;
+  string key = 2;
+  SetupStepStatus status = 3;
+  bool skippable = 4;
+  MemberRef completed_by = 5;
+  optional int64 completed_at = 6;
+  TestResult last_test = 7;
+  // Detection results or defaults shown by the step (for example the detected profile).
+  map<string, string> facts = 8;
+}
+
+// Request of SetupService.GetSetupState.
+message GetSetupStateRequest {}
+
+// Response of SetupService.GetSetupState.
+message GetSetupStateResponse {
+  repeated SetupStep steps = 1;
+  bool complete = 2;
+}
+
+// Request of SetupService.CompleteStep.
+message CompleteStepRequest {
+  string idempotency_key = 1;
+  string key = 2;
+  bool skip = 3;
+}
+
+// Response of SetupService.CompleteStep.
+message CompleteStepResponse {
+  SetupStep step = 1;
+}

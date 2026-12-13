@@ -1,0 +1,351 @@
+# The single source of truth for every hub cap (Dev Plan §19.4).
+#
+# Values come from Master Plan Part 21 (21.2, 21.4, 21.5, 21.6, 21.10, 21.11) and Part 20 C16, with
+# the rules of Master Plan Part 20.0 applied where sections differ: R14 (heavy-job budget), R18
+# (guildd memory), R19 (idle stops), R20 (memory guard), R46/R47 (8 GB baseline), R56 (executor slots,
+# Android emulator). ADR 0030 lists each reconciliation.
+#
+# `go generate ./internal/limits` turns this file into tables.go. Do not edit tables.go by hand.
+#
+# Row fields:
+#   name    exported getter on limits.Caps
+#   key     guildd.yaml key that may LOWER the value (Dev Plan §0.2 item 17); no key = not overridable
+#   kind    count | bytes | duration | bool | string
+#   zero    what 0 means for this row when 0 is not a real limit (for example "no cap")
+#   values  one per profile [lean, standard, plus] or per disk class [disk-small, disk-normal]
+#   doc     completes "<name> returns ..."
+#   spec    where the value comes from
+#
+# Sizes are binary (GB in the spec = GiB, MB = MiB). Byte values are written <integer><unit>.
+
+profiles: [lean, standard, plus]
+disk_classes: [disk-small, disk-normal]
+
+profile_caps:
+  # --- display (R46) ---
+  - name: DisplayName
+    kind: string
+    values: ["8 GB baseline", "16 GB", "24 GB+"]
+    doc: the neutral English display name every client shows instead of the profile key
+    spec: MP 21.2, R46
+  - name: DisplayKey
+    kind: string
+    values: [hub.profile.chip.lean, hub.profile.chip.standard, hub.profile.chip.plus]
+    doc: the i18n key of the profile chip label
+    spec: DP §19.3 HubProfile.chip_label_key
+
+  # --- turns and processes (MP 21.5, C16 cap table) ---
+  - name: TurnsPerThread
+    kind: count
+    values: [1, 1, 1]
+    doc: the turns that may run at once in one thread
+    spec: MP 21.5
+  - name: HermesRuns
+    key: caps.hermes_runs
+    kind: count
+    values: [6, 8, 12]
+    doc: the concurrent Hermes runs
+    spec: MP 21.5, R47
+  - name: HermesProcesses
+    key: caps.hermes_processes
+    kind: count
+    values: [2, 4, 6]
+    doc: the live Hermes processes
+    spec: MP 21.5
+  - name: ClaudeProcesses
+    key: caps.claude_processes
+    kind: count
+    values: [1, 4, 6]
+    doc: the live Claude Code processes
+    spec: MP 21.5
+  - name: CodexProcesses
+    key: caps.codex_processes
+    kind: count
+    values: [1, 2, 3]
+    doc: the live Codex app-server processes
+    spec: MP 21.5
+  - name: ACPProcesses
+    key: caps.acp_processes
+    kind: count
+    values: [1, 2, 3]
+    doc: the live ACP processes (on lean they share the second executor slot with Codex)
+    spec: MP 21.5, C16, R46
+  - name: AcpAllowed
+    kind: bool
+    values: [true, true, true]
+    doc: whether ACP backends are offered (true on every profile since v6)
+    spec: MP 21.5 restrictions table, R46, DP R19.17
+  - name: CodexACPShareSlot
+    kind: bool
+    values: [true, false, false]
+    doc: whether Codex and ACP share one executor slot (live Codex + ACP <= 1)
+    spec: MP 21.5, DP §19.4, R56
+  - name: ExecutorProcessesTotal
+    key: caps.executor_processes_total
+    kind: count
+    values: [2, 6, 8]
+    doc: the live coding executor processes in total (Claude Code, Codex, ACP)
+    spec: MP 21.5, R47, R56
+  - name: AgentTurnsTotal
+    key: caps.agent_turns_total
+    kind: count
+    values: [6, 10, 14]
+    doc: the total concurrent agent turns
+    spec: MP 21.5, R47
+  - name: ReporterRuns
+    key: caps.reporter_runs
+    kind: count
+    values: [1, 2, 3]
+    doc: the concurrent reporter runs
+    spec: MP 21.5
+  - name: LightChecks
+    key: caps.light_checks
+    kind: count
+    values: [1, 2, 3]
+    doc: the light inline checks at once
+    spec: MP 21.5
+
+  # --- idle stops (R19; the MP 21.5 "idle executor stop" row is the Claude Code and ACP value) ---
+  - name: ClaudeIdleStop
+    key: caps.claude_idle_stop
+    kind: duration
+    values: [2m, 5m, 10m]
+    doc: how long an idle Claude Code process lives before it is stopped
+    spec: R19, MP 21.5
+  - name: ACPIdleStop
+    key: caps.acp_idle_stop
+    kind: duration
+    values: [2m, 5m, 10m]
+    doc: how long an idle ACP process lives before it is stopped
+    spec: R19
+  - name: CodexIdleStop
+    key: caps.codex_idle_stop
+    kind: duration
+    values: [2m, 10m, 15m]
+    doc: how long an idle Codex app-server process lives before it is stopped
+    spec: R19
+  - name: HermesIdleStop
+    key: caps.hermes_idle_stop
+    kind: duration
+    values: [5m, 15m, 15m]
+    doc: how long an idle Hermes process lives before it is stopped
+    spec: R19, MP 21.4
+
+  # --- build plane (MP 21.2, 21.4, 21.5, 21.6, 21.10; DP §19.4) ---
+  - name: BuildJobsOnHub
+    kind: count
+    values: [1, 1, 1]
+    doc: the build jobs that may run at once on the hub (always exactly one, D7)
+    spec: MP 21.5
+  - name: BuildSlotBytes
+    kind: bytes
+    values: [2867MiB, 6656MiB, 9216MiB]
+    doc: the memory budget of the hub build slot for one standard-class job (2.8 / 6.5 / 9.0 GB)
+    spec: MP 21.2, MP 21.4
+  - name: BuildOverBudgetWarnBytes
+    kind: bytes
+    zero: no warning line
+    values: [3277MiB, 0, 0]
+    doc: the job footprint above which a build job log gets the over-budget warning line (3.2 GB, lean only)
+    spec: MP 21.6
+  - name: GradleXmxBytes
+    key: caps.gradle_xmx_bytes
+    kind: bytes
+    values: [1536MiB, 3072MiB, 4096MiB]
+    doc: the Gradle heap (-Xmx) of a build job
+    spec: MP 21.5, DP §19.9
+  - name: GradleWorkersMax
+    key: caps.gradle_workers_max
+    kind: count
+    zero: Gradle default
+    values: [2, 0, 0]
+    doc: the Gradle workers.max of a build job
+    spec: MP 21.5, DP §19.4
+  - name: KotlinInProcess
+    kind: bool
+    values: [true, false, false]
+    doc: whether the Kotlin compiler runs in-process in a build job
+    spec: MP 21.4, DP §19.4
+  - name: GradleDaemonKept
+    kind: bool
+    values: [false, false, false]
+    doc: whether a Gradle daemon is kept after a build job
+    spec: MP 21.5, DP §19.4
+  - name: XcodebuildJobs
+    key: caps.xcodebuild_jobs
+    kind: count
+    zero: all cores
+    values: [4, 0, 0]
+    doc: the xcodebuild -jobs value
+    spec: MP 21.5
+  - name: SimulatorsOnHub
+    key: caps.sim_on_hub
+    kind: count
+    values: [0, 1, 1]
+    doc: the iOS simulators that may run at once on the hub outside the exclusive window
+    spec: MP 21.5, C16
+  - name: SimulatorsInWindow
+    kind: count
+    values: [1, 0, 0]
+    doc: the iOS simulators that may run at once inside the exclusive window (lean only; no window elsewhere)
+    spec: MP 21.5, MP 21.10
+  - name: EmulatorOnHub
+    key: caps.emulator_on_hub
+    kind: bool
+    values: [false, true, true]
+    doc: whether the Android emulator may run on the hub (never on lean; emulator tests are node_required there)
+    spec: R56, R46, DP §19.4
+  - name: WindowsVMOnHub
+    key: caps.windows_vm
+    kind: bool
+    values: [false, true, true]
+    doc: whether the Windows VM may run on the hub (also false on a disk-small volume)
+    spec: MP 21.5, MP 21.2 disk classes, R46
+  - name: WindowsVMRAMBytes
+    kind: bytes
+    values: [0, 4096MiB, 6144MiB]
+    doc: the Windows VM guest memory (0 when the VM is not allowed)
+    spec: MP 21.5
+  - name: WallOnHub
+    key: caps.wall_on_hub
+    kind: bool
+    values: [false, true, true]
+    doc: whether the TV wall app or browser may run on the hub
+    spec: MP 21.2, R46, R47
+  - name: RouteHeavyOffHub
+    kind: bool
+    values: [true, false, false]
+    doc: whether heavy jobs go to a build node, a cloud runner or the exclusive window instead of the hub slot
+    spec: MP 21.8, R46
+  - name: WindowHeavyBudgetBytes
+    kind: bytes
+    zero: no exclusive window
+    values: [4608MiB, 0, 0]
+    doc: the memory budget of one heavy job inside the exclusive window (4.5 GB)
+    spec: R14, MP 21.10, DP R19.12
+  - name: HermesProcessesInWindow
+    kind: count
+    zero: no exclusive window
+    values: [1, 0, 0]
+    doc: the live Hermes processes while the exclusive window is active
+    spec: R14, MP 21.10
+  - name: HeavyNodeRequiredAboveBytes
+    kind: bytes
+    zero: not used
+    values: [4608MiB, 0, 0]
+    doc: the measured heavy-job peak above which a job type is node_required
+    spec: R14, DP §19.4
+
+  # --- guildd memory, storage and stream (R18, MP 21.4) ---
+  - name: GoMemLimitBytes
+    key: caps.gomemlimit_bytes
+    kind: bytes
+    values: [140MiB, 190MiB, 280MiB]
+    doc: the GOMEMLIMIT of guildd
+    spec: R18
+  - name: SQLiteCacheBytes
+    key: store.cache_size_bytes
+    kind: bytes
+    values: [48MiB, 192MiB, 256MiB]
+    doc: the SQLite page cache per connection (PRAGMA cache_size)
+    spec: R18
+  - name: SQLiteMmapBytes
+    key: store.mmap_bytes
+    kind: bytes
+    values: [64MiB, 256MiB, 256MiB]
+    doc: the SQLite mmap size per connection (PRAGMA mmap_size)
+    spec: R18
+  - name: SQLiteReaders
+    key: store.readers
+    kind: count
+    values: [4, 8, 8]
+    doc: the SQLite reader pool size
+    spec: MP 21.4
+  - name: StreamSendBufferBytes
+    key: stream.send_buffer_bytes
+    kind: bytes
+    values: [512KiB, 1MiB, 1MiB]
+    doc: the per-connection stream send buffer; beyond it the topic gets Resync
+    spec: MP 21.4, C16, WP-014 step 3
+  - name: StreamRingPerTopic
+    key: stream.ring_per_topic
+    kind: count
+    values: [500, 2000, 4000]
+    doc: the in-memory replay ring per stream topic, in events
+    spec: R18
+
+  # --- memory guard and swap wear (R20, MP 21.6) ---
+  - name: GuardWarnSwapBytes
+    key: caps.guard_warn_swap_bytes
+    kind: bytes
+    values: [1536MiB, 3GiB, 4GiB]
+    doc: the swap used above which the memory guard goes to warn
+    spec: R20, MP 21.6
+  - name: GuardWarnCompressedBytes
+    key: caps.guard_warn_compressed_bytes
+    kind: bytes
+    values: [2GiB, 4GiB, 6GiB]
+    doc: the compressed memory above which the memory guard goes to warn
+    spec: R20, MP 21.6
+  - name: GuardCritSwapBytes
+    key: caps.guard_crit_swap_bytes
+    kind: bytes
+    values: [3GiB, 6GiB, 8GiB]
+    doc: the swap used above which the memory guard goes to critical
+    spec: R20, MP 21.6
+  - name: SwapWearDailyBytes
+    key: caps.swap_wear_daily_bytes
+    kind: bytes
+    values: [20GiB, 40GiB, 40GiB]
+    doc: the daily swap writes above which the swap-wear warning fires
+    spec: R20
+
+disk_caps:
+  # --- retention and disk budget by disk class (MP 21.11, MP 21.2) ---
+  - name: JobLogDays
+    key: caps.job_log_days
+    kind: count
+    values: [14, 30]
+    doc: the days job logs are kept in full
+    spec: MP 21.11
+  - name: NonReleaseArtifactDays
+    key: caps.non_release_artifact_days
+    kind: count
+    values: [3, 7]
+    doc: the days artifacts of non-release builds are kept
+    spec: MP 21.11
+  - name: DerivedDataIdleDays
+    key: caps.derived_data_idle_days
+    kind: count
+    values: [2, 5]
+    doc: the idle days after which a worktree's DerivedData is deleted
+    spec: MP 21.11
+  - name: GradleCacheCapBytes
+    key: caps.gradle_cache_cap_bytes
+    kind: bytes
+    values: [8GiB, 15GiB]
+    doc: the cap of the Gradle caches
+    spec: MP 21.11
+  - name: WorktreesActiveCap
+    key: caps.worktrees_active
+    kind: count
+    zero: no cap
+    values: [12, 0]
+    doc: the active worktrees; the next one waits
+    spec: MP 21.11, WP-014 step 3
+  - name: ReleaseArchiveOffsiteAfterDays
+    kind: count
+    zero: kept locally per v4 Part 12.5
+    values: [30, 0]
+    doc: the days after which a release archive is moved to the offsite target
+    spec: MP 21.11
+  - name: OffsiteBackupRequired
+    kind: bool
+    values: [true, false]
+    doc: whether guildctl verify fails without an enabled offsite backup target
+    spec: MP 21.11
+  - name: WindowsVMAllowedOnDisk
+    kind: bool
+    values: [false, true]
+    doc: whether the disk class leaves room for the Windows VM (WindowsVMOnHub already includes it)
+    spec: MP 21.2 disk classes, MP 21.11

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>destination</key>
+	<string>export</string>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>stripSwiftSymbols</key>
+	<true/>
+	<key>teamID</key>
+	<string>$(GUILDHALL_APPLE_TEAM_ID)</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>$(GUILDHALL_IOS_BUNDLE_ID)</key>
+		<string>match AppStore $(GUILDHALL_IOS_BUNDLE_ID)</string>
+	</dict>
+	<!-- Upload dSYMs so guildd crash symbolication (WP-186, R39) resolves iOS crash stack frames. -->
+	<key>uploadSymbols</key>
+	<true/>
+	<!-- Build number comes strictly from guildd's monotonic build counter (guild-devinfo STANDARD.md). -->
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>

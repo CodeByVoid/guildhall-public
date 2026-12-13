@@ -1,0 +1,15 @@
+id: "backend-012"
+project_type: "backend"
+title: "Release sign-off role and expiry gate"
+prompt: "Require an active release_manager sign-off within 24 hours before releasing a Held store release job."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/release/..."
+  must_change_globs:
+    - "internal/release/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

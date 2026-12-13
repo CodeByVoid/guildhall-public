@@ -1,0 +1,15 @@
+id: "web-014"
+project_type: "web"
+title: "H5 read-only desktop guidance on P19 and P28"
+prompt: "Render Continue on desktop banner on H5 for P19 configuration tabs and P28 first-run setup without mutating controls."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- h5-readonly"
+  must_change_globs:
+    - "web/src/features/admin/**/*.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

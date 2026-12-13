@@ -1,0 +1,182 @@
+// AuthService: Feishu sign-in, tokens, devices and wall pairing (Dev Plan §2.2, §2.3).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+import "guildhall/v1/wall.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Sign-in, token rotation, device list and wall pairing. Exempt from the privacy gate (§2.2 step 8).
+service AuthService {
+  // Returns the Feishu authorize URL with a PKCE challenge and state (§2.2 step 1).
+  rpc StartFeishuLogin(StartFeishuLoginRequest) returns (StartFeishuLoginResponse);
+  // Exchanges the one-time code from the callback for access and refresh tokens (§2.2 step 4).
+  rpc CompleteLogin(CompleteLoginRequest) returns (CompleteLoginResponse);
+  // Rotates tokens; reuse of an old refresh token revokes the device (§2.2 step 6).
+  rpc Refresh(RefreshRequest) returns (RefreshResponse);
+  // Ends this device's session.
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  // Lists the caller's devices.
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+  // Revokes one of the caller's devices (admins: any member's device).
+  rpc RevokeDevice(RevokeDeviceRequest) returns (RevokeDeviceResponse);
+  // Pairs a TV wall with the code entered in P18 › Walls (§2.2 step 7).
+  rpc PairWall(PairWallRequest) returns (PairWallResponse);
+}
+
+// Where the Feishu redirect lands.
+enum RedirectKind {
+  REDIRECT_KIND_UNSPECIFIED = 0;
+  // Custom URL scheme `guildhall://auth` (Apple, Android).
+  REDIRECT_KIND_APP_SCHEME = 1;
+  // Loopback `http://127.0.0.1:<port>/cb` (Windows).
+  REDIRECT_KIND_LOOPBACK = 2;
+  // H5 inside Feishu (JSSDK flow) or a browser.
+  REDIRECT_KIND_H5 = 3;
+  // [V6] Fresh Feishu re-authentication for H5 emergency actions (§2.2 step 9).
+  REDIRECT_KIND_REAUTH = 4;
+}
+
+// Facts a client reports about its device at sign-in.
+message DeviceInfo {
+  string device_id = 1;
+  ClientKind client_kind = 2;
+  string app_version = 3;
+  string build_number = 4;
+  string os_version = 5;
+  string device_name = 6;
+  string language = 7;
+  // [V6] SPKI DER of the P-256 key used to sign emergency-action proofs (§2.2 step 9).
+  bytes reauth_public_key = 8;
+  // Push token (APNs or FCM), if granted.
+  string push_token = 9;
+  PushProvider push_provider = 10;
+  // Loopback port for REDIRECT_KIND_LOOPBACK.
+  int32 loopback_port = 11;
+}
+
+// Push providers for device tokens.
+enum PushProvider {
+  PUSH_PROVIDER_UNSPECIFIED = 0;
+  PUSH_PROVIDER_APNS = 1;
+  PUSH_PROVIDER_APNS_SANDBOX = 2;
+  PUSH_PROVIDER_FCM = 3;
+}
+
+// A signed-in device.
+message Device {
+  string id = 1;
+  string member_id = 2;
+  ClientKind client_kind = 3;
+  string app_version = 4;
+  string device_name = 5;
+  optional int64 last_seen = 6;
+  optional int64 revoked_at = 7;
+  bool is_current = 8;
+  bool has_reauth_key = 9;
+}
+
+// Request of AuthService.StartFeishuLogin.
+message StartFeishuLoginRequest {
+  ClientKind platform = 1;
+  RedirectKind redirect_kind = 2;
+  string device_id = 3;
+  int32 loopback_port = 4;
+}
+
+// Response of AuthService.StartFeishuLogin.
+message StartFeishuLoginResponse {
+  string authorize_url = 1;
+  string state = 2;
+  int64 expires_at = 3;
+}
+
+// Request of AuthService.CompleteLogin.
+message CompleteLoginRequest {
+  string one_time_code = 1;
+  DeviceInfo device_info = 2;
+  // PKCE verifier kept by the client since StartFeishuLogin.
+  string code_verifier = 3;
+}
+
+// Response of AuthService.CompleteLogin.
+message CompleteLoginResponse {
+  string access_token = 1;
+  int64 access_expires_at = 2;
+  string refresh_token = 3;
+  int64 refresh_expires_at = 4;
+  string member_id = 5;
+  string device_id = 6;
+  // [V6] Privacy notice state; when acked_version < current_version the client shows the notice first.
+  PrivacyState privacy = 7;
+  // [V6] Set when this login was a REAUTH round trip (H5 emergency actions, valid 5 minutes).
+  optional int64 reauth_at = 8;
+}
+
+// Request of AuthService.Refresh.
+message RefreshRequest {
+  string refresh_token = 1;
+  string device_id = 2;
+  // Optional updated device facts (app version, push token).
+  DeviceInfo device_info = 3;
+}
+
+// Response of AuthService.Refresh.
+message RefreshResponse {
+  string access_token = 1;
+  int64 access_expires_at = 2;
+  string refresh_token = 3;
+  int64 refresh_expires_at = 4;
+}
+
+// Request of AuthService.Logout.
+message LogoutRequest {
+  string idempotency_key = 1;
+}
+
+// Response of AuthService.Logout.
+message LogoutResponse {}
+
+// Request of AuthService.ListDevices.
+message ListDevicesRequest {
+  // Admins may list another member's devices; empty = the caller.
+  string member_id = 1;
+}
+
+// Response of AuthService.ListDevices.
+message ListDevicesResponse {
+  repeated Device devices = 1;
+}
+
+// Request of AuthService.RevokeDevice.
+message RevokeDeviceRequest {
+  string idempotency_key = 1;
+  string device_id = 2;
+}
+
+// Response of AuthService.RevokeDevice.
+message RevokeDeviceResponse {
+  Device device = 1;
+}
+
+// Request of AuthService.PairWall. Sent by the wall app with the code shown on the TV.
+message PairWallRequest {
+  string idempotency_key = 1;
+  string pairing_code = 2;
+  // [V6] Defaults set at pairing (C35): name, scope, mode (default full), ambient start, language.
+  string name = 3;
+  string scope = 4;
+  WallMode mode = 5;
+  optional string ambient_start = 6;
+  string language = 7;
+  string app_version = 8;
+}
+
+// Response of AuthService.PairWall.
+message PairWallResponse {
+  WallDevice wall = 1;
+  // Wall token: allows only `stream` topic `wall` and WallService.GetSnapshot.
+  string wall_token = 2;
+}

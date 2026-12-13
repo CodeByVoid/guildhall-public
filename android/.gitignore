@@ -1,0 +1,13 @@
+# Local Gradle & Android build artifacts (WP-210; ADR 0300)
+.gradle/
+local.properties
+*.iml
+app/build/
+core/model/build/
+core/net/build/
+core/data/build/
+core/designsystem/build/
+core/l10n/build/
+build/
+captures/
+.cxx/

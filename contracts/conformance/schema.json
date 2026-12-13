@@ -1,0 +1,591 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildhall.local/contracts/conformance/schema.json",
+  "title": "Guild Hall Stream Conformance Fixture",
+  "description": "Deterministic sequence of proto3-JSON guildhall.v1.ServerFrame inputs and canonical expected reducer states for cross-platform client conformance testing (Dev Plan §2.7, §18.1, WP-010, ADR 0055).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_version",
+    "name",
+    "description",
+    "topic",
+    "topic_kind",
+    "frames"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional relative pointer to this JSON Schema file."
+    },
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of the conformance fixture schema."
+    },
+    "protocol_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Guild Hall stream protocol_version (Dev Plan §2.5)."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Unique lower_snake fixture name matching the filename stem."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable description of the scenario covered by this fixture."
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concrete stream topic (e.g. thread:<id>, project:<id>, me, buildq, job:<id>, hub, team, wall, signing)."
+    },
+    "topic_kind": {
+      "type": "string",
+      "enum": [
+        "thread",
+        "project",
+        "me",
+        "buildq",
+        "job",
+        "hub",
+        "team",
+        "wall",
+        "signing"
+      ],
+      "description": "Topic kind selecting the reference reducer."
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Ordered sequence of ServerFrame inputs and expected canonical store states.",
+      "items": {
+        "$ref": "#/$defs/frameStep"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "thread" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "pattern": "^thread:.+$" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/threadState" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "project" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "pattern": "^project:.+$" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/projectState" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "me" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "const": "me" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/meState" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "buildq" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "const": "buildq" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/buildqState" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "job" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "pattern": "^job:.+$" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/jobState" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "hub" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "const": "hub" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/hubState" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "team" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "const": "team" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/teamState" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "wall" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "const": "wall" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/wallState" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "topic_kind": { "const": "signing" } }
+      },
+      "then": {
+        "properties": {
+          "topic": { "const": "signing" },
+          "frames": {
+            "items": {
+              "properties": {
+                "expect_state": { "$ref": "#/$defs/signingState" }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "frameStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "frame", "expect_state"],
+      "properties": {
+        "step": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "comment": {
+          "type": "string"
+        },
+        "frame": {
+          "$ref": "#/$defs/serverFrame"
+        },
+        "expect_state": {
+          "$ref": "#/$defs/baseState"
+        }
+      }
+    },
+    "serverFrame": {
+      "type": "object",
+      "description": "Proto3 JSON encoding of guildhall.v1.ServerFrame (camelCase field names, int64 as decimal strings, enums as names, bytes as base64). May contain unknown fields/event payload cases to test Dev Plan §2.5 forward compatibility.",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "welcome": { "type": "object" },
+        "snapshot": { "type": "object" },
+        "event": { "type": "object" },
+        "batch": { "type": "object" },
+        "presenceUpdate": { "type": "object" },
+        "typingUpdate": { "type": "object" },
+        "resync": { "type": "object" },
+        "hubStatus": { "type": "object" },
+        "error": { "type": "object" },
+        "pong": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "",
+        "snapshot",
+        "applied",
+        "duplicate",
+        "gap",
+        "resync",
+        "awaiting_resync",
+        "unknown_event",
+        "ephemeral",
+        "hub_status",
+        "ignored",
+        "ignored_topic"
+      ]
+    },
+    "baseState": {
+      "type": "object",
+      "required": [
+        "topic",
+        "last_seq",
+        "has_snapshot",
+        "needs_resync",
+        "resync_reason",
+        "resync_from_seq",
+        "last_outcome"
+      ],
+      "properties": {
+        "topic": { "type": "string" },
+        "last_seq": { "type": "integer", "minimum": 0 },
+        "has_snapshot": { "type": "boolean" },
+        "needs_resync": { "type": "boolean" },
+        "resync_reason": { "type": "string" },
+        "resync_from_seq": { "type": "integer", "minimum": 0 },
+        "last_outcome": { "$ref": "#/$defs/outcome" }
+      }
+    },
+    "threadState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": [
+            "thread",
+            "messages",
+            "running_turn",
+            "last_turn",
+            "queued",
+            "waiting",
+            "streaming_items",
+            "plan",
+            "tools",
+            "files_changed",
+            "pending_question",
+            "approvals",
+            "locks",
+            "catch_up",
+            "side_effects",
+            "jobs",
+            "signoffs",
+            "decisions",
+            "interrupted",
+            "presence",
+            "typing_member_ids"
+          ],
+          "properties": {
+            "thread": { "type": ["object", "null"] },
+            "messages": { "type": "array" },
+            "running_turn": { "type": ["object", "null"] },
+            "last_turn": { "type": ["object", "null"] },
+            "queued": { "type": "array" },
+            "waiting": { "type": ["object", "null"] },
+            "streaming_items": { "type": "array" },
+            "plan": { "type": "array" },
+            "tools": { "type": "array" },
+            "files_changed": { "type": "array" },
+            "pending_question": { "type": ["object", "null"] },
+            "approvals": { "type": "array" },
+            "locks": { "type": "array" },
+            "catch_up": { "type": ["object", "null"] },
+            "side_effects": { "type": "array" },
+            "jobs": { "type": "array" },
+            "signoffs": { "type": "array" },
+            "decisions": { "type": "array" },
+            "interrupted": { "type": ["object", "null"] },
+            "presence": { "type": "array" },
+            "typing_member_ids": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "projectState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": [
+            "project",
+            "threads",
+            "backlog",
+            "daily_log",
+            "metadata_only"
+          ],
+          "properties": {
+            "project": { "type": ["object", "null"] },
+            "threads": { "type": "array" },
+            "backlog": { "type": "array" },
+            "daily_log": { "type": "array" },
+            "metadata_only": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "meState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": [
+            "member",
+            "notifications",
+            "unread",
+            "my_jobs",
+            "my_threads",
+            "settings",
+            "privacy",
+            "signoff_cards",
+            "pending_transfer",
+            "feature_flags",
+            "routed_alerts",
+            "diagnostics_count",
+            "needs_member_refresh"
+          ],
+          "properties": {
+            "member": { "type": ["object", "null"] },
+            "notifications": { "type": "array" },
+            "unread": { "type": "integer", "minimum": 0 },
+            "my_jobs": { "type": "array" },
+            "my_threads": { "type": "array" },
+            "settings": { "type": "array" },
+            "privacy": { "type": ["object", "null"] },
+            "signoff_cards": { "type": "array" },
+            "pending_transfer": { "type": ["object", "null"] },
+            "feature_flags": {
+              "type": "object",
+              "additionalProperties": { "type": "boolean" }
+            },
+            "routed_alerts": { "type": "array" },
+            "diagnostics_count": { "type": "integer", "minimum": 0 },
+            "needs_member_refresh": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "buildqState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": ["jobs", "status"],
+          "properties": {
+            "jobs": { "type": "array" },
+            "status": { "type": ["object", "null"] }
+          }
+        }
+      ]
+    },
+    "jobState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": ["job", "log_tail_base64", "log_offset", "log_next_offset"],
+          "properties": {
+            "job": { "type": ["object", "null"] },
+            "log_tail_base64": { "type": "string" },
+            "log_offset": { "type": "integer", "minimum": 0 },
+            "log_next_offset": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "hubState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "header_indicator",
+            "open_alerts",
+            "on_duty",
+            "nodes",
+            "nodes_count",
+            "pending_two_person",
+            "guards",
+            "missed_schedules",
+            "members",
+            "roles",
+            "ownership_transfer",
+            "handovers",
+            "window_setting",
+            "storage",
+            "tests",
+            "cloud_runners",
+            "settings",
+            "client_errors_count",
+            "recent_privacy_acks",
+            "windows_signing_provider",
+            "developer_accounts",
+            "devinfo_remote",
+            "checklists"
+          ],
+          "properties": {
+            "status": { "type": ["object", "null"] },
+            "header_indicator": {
+              "type": "object",
+              "required": ["visible", "primary_kind", "extra_count", "affects_me"],
+              "properties": {
+                "visible": { "type": "boolean" },
+                "primary_kind": { "type": "string" },
+                "extra_count": { "type": "integer", "minimum": 0 },
+                "affects_me": { "type": "array", "items": { "type": "string" } }
+              }
+            },
+            "open_alerts": { "type": "array" },
+            "on_duty": { "type": ["object", "null"] },
+            "nodes": { "type": "array" },
+            "nodes_count": { "type": "integer", "minimum": 0 },
+            "pending_two_person": { "type": "array" },
+            "guards": { "type": "object" },
+            "missed_schedules": { "type": "array" },
+            "members": { "type": "array" },
+            "roles": { "type": "array" },
+            "ownership_transfer": { "type": ["object", "null"] },
+            "handovers": { "type": "array" },
+            "window_setting": { "type": ["object", "null"] },
+            "storage": { "type": ["object", "null"] },
+            "tests": { "type": "array" },
+            "cloud_runners": { "type": "array" },
+            "settings": { "type": "array" },
+            "client_errors_count": { "type": "integer", "minimum": 0 },
+            "recent_privacy_acks": { "type": "array" },
+            "windows_signing_provider": { "type": ["object", "null"] },
+            "developer_accounts": { "type": "array" },
+            "devinfo_remote": { "type": ["object", "null"] },
+            "checklists": { "type": "array" }
+          }
+        }
+      ]
+    },
+    "teamState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": [
+            "date",
+            "member_ids",
+            "active_now",
+            "turns_today",
+            "jobs_today",
+            "needs_refresh"
+          ],
+          "properties": {
+            "date": { "type": "string" },
+            "member_ids": { "type": "array", "items": { "type": "string" } },
+            "active_now": { "type": "integer", "minimum": 0 },
+            "turns_today": { "type": "integer", "minimum": 0 },
+            "jobs_today": { "type": "integer", "minimum": 0 },
+            "needs_refresh": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "wallState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "scope",
+            "threads",
+            "queue",
+            "projects",
+            "generated_at",
+            "language"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "",
+                "WALL_MODE_FULL",
+                "WALL_MODE_SUMMARY",
+                "WALL_MODE_AMBIENT"
+              ]
+            },
+            "scope": { "type": "string" },
+            "threads": { "type": "array" },
+            "queue": { "type": ["object", "null"] },
+            "projects": { "type": "array" },
+            "generated_at": { "type": "integer", "minimum": 0 },
+            "language": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "signingState": {
+      "allOf": [
+        { "$ref": "#/$defs/baseState" },
+        {
+          "type": "object",
+          "required": ["pin", "expiries", "recent_events"],
+          "properties": {
+            "pin": { "type": ["object", "null"] },
+            "expiries": { "type": "array" },
+            "recent_events": { "type": "array" }
+          }
+        }
+      ]
+    }
+  }
+}

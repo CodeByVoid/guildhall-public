@@ -1,0 +1,794 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "04_thread_interrupted",
+  "description": "Crash recovery: confirmed and uncertain side effects, thread.interrupted halting turn without auto-replay (Dev Plan §0.2 item 10), and manual Continue starting a new turn.",
+  "topic": "thread:thr_01J00000000000000000000004",
+  "topic_kind": "thread",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Snapshot with running turn before crash",
+      "frame": {
+        "snapshot": {
+          "seq": "10",
+          "thread": {
+            "runningTurn": {
+              "backend": "hermes",
+              "id": "trn_01J00000000000000000000004",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "startedAt": "1797120001000",
+              "state": "TURN_STATE_RUNNING",
+              "threadId": "thr_01J00000000000000000000004"
+            },
+            "thread": {
+              "createdAt": "1797120000000",
+              "creatorId": "mem_01J00000000000000000000001",
+              "id": "thr_01J00000000000000000000004",
+              "lastSeq": "10",
+              "projectId": "prj_01J00000000000000000000001",
+              "status": "THREAD_STATUS_RUNNING",
+              "title": "Push release tag and open PR",
+              "updatedAt": "1797120001000",
+              "visibility": "THREAD_VISIBILITY_SHARED"
+            }
+          },
+          "topic": "thread:thr_01J00000000000000000000004"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "snapshot",
+        "last_seq": 10,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000004",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000004",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000004",
+          "last_seq": 10,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Push release tag and open PR",
+          "unread": 0,
+          "updated_at": 1797120001000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000004",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 2,
+      "comment": "First side effect (git.push) planned then confirmed",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120002000",
+              "seq": "11",
+              "sideEffectPlanned": {
+                "sideEffect": {
+                  "createdAt": "1797120002000",
+                  "id": "se_01",
+                  "initiatorId": "mem_01J00000000000000000000001",
+                  "kind": "git.push",
+                  "originId": "trn_01J00000000000000000000004",
+                  "originKind": "turn",
+                  "state": "SIDE_EFFECT_STATE_PLANNED",
+                  "target": "origin/feat/tag",
+                  "threadId": "thr_01J00000000000000000000004",
+                  "updatedAt": "1797120002000"
+                }
+              },
+              "topic": "thread:thr_01J00000000000000000000004",
+              "type": "side_effect.planned"
+            },
+            {
+              "at": "1797120002500",
+              "seq": "12",
+              "sideEffectConfirmed": {
+                "sideEffect": {
+                  "attempts": 1,
+                  "createdAt": "1797120002000",
+                  "id": "se_01",
+                  "initiatorId": "mem_01J00000000000000000000001",
+                  "kind": "git.push",
+                  "originId": "trn_01J00000000000000000000004",
+                  "originKind": "turn",
+                  "result": "pushed sha 9f3c1a2",
+                  "state": "SIDE_EFFECT_STATE_CONFIRMED",
+                  "target": "origin/feat/tag",
+                  "threadId": "thr_01J00000000000000000000004",
+                  "updatedAt": "1797120002500"
+                }
+              },
+              "topic": "thread:thr_01J00000000000000000000004",
+              "type": "side_effect.confirmed"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 12,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000004",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000004",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [
+          {
+            "attempts": 1,
+            "created_at": 1797120002000,
+            "id": "se_01",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "git.push",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "",
+            "resolved_by": "",
+            "result": "pushed sha 9f3c1a2",
+            "state": "SIDE_EFFECT_STATE_CONFIRMED",
+            "target": "origin/feat/tag",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120002500
+          }
+        ],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000004",
+          "last_seq": 12,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Push release tag and open PR",
+          "unread": 0,
+          "updated_at": 1797120002500,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000004",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Second side effect (github.pr) becomes UNCERTAIN after crash",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120003000",
+              "seq": "13",
+              "sideEffectPlanned": {
+                "sideEffect": {
+                  "attempts": 1,
+                  "createdAt": "1797120003000",
+                  "id": "se_02",
+                  "initiatorId": "mem_01J00000000000000000000001",
+                  "kind": "github.pr",
+                  "originId": "trn_01J00000000000000000000004",
+                  "originKind": "turn",
+                  "state": "SIDE_EFFECT_STATE_PLANNED",
+                  "target": "CodeByVoid/app#new",
+                  "threadId": "thr_01J00000000000000000000004",
+                  "updatedAt": "1797120003000"
+                }
+              },
+              "topic": "thread:thr_01J00000000000000000000004",
+              "type": "side_effect.planned"
+            },
+            {
+              "at": "1797120009000",
+              "seq": "14",
+              "sideEffectUncertain": {
+                "sideEffect": {
+                  "attempts": 1,
+                  "createdAt": "1797120003000",
+                  "id": "se_02",
+                  "initiatorId": "mem_01J00000000000000000000001",
+                  "kind": "github.pr",
+                  "originId": "trn_01J00000000000000000000004",
+                  "originKind": "turn",
+                  "state": "SIDE_EFFECT_STATE_UNCERTAIN",
+                  "target": "CodeByVoid/app#new",
+                  "threadId": "thr_01J00000000000000000000004",
+                  "updatedAt": "1797120009000"
+                }
+              },
+              "topic": "thread:thr_01J00000000000000000000004",
+              "type": "side_effect.uncertain"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 14,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000004",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000004",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [
+          {
+            "attempts": 1,
+            "created_at": 1797120002000,
+            "id": "se_01",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "git.push",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "",
+            "resolved_by": "",
+            "result": "pushed sha 9f3c1a2",
+            "state": "SIDE_EFFECT_STATE_CONFIRMED",
+            "target": "origin/feat/tag",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120002500
+          },
+          {
+            "attempts": 1,
+            "created_at": 1797120003000,
+            "id": "se_02",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "github.pr",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "",
+            "resolved_by": "",
+            "result": "",
+            "state": "SIDE_EFFECT_STATE_UNCERTAIN",
+            "target": "CodeByVoid/app#new",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120009000
+          }
+        ],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000004",
+          "last_seq": 14,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Push release tag and open PR",
+          "unread": 0,
+          "updated_at": 1797120009000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000004",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Hub recovery emits thread.interrupted; running turn becomes INTERRUPTED and waits for a person",
+      "frame": {
+        "event": {
+          "at": "1797120009100",
+          "seq": "15",
+          "threadInterrupted": {
+            "confirmed": [
+              "se_01"
+            ],
+            "threadId": "thr_01J00000000000000000000004",
+            "uncertain": [
+              "se_02"
+            ]
+          },
+          "topic": "thread:thr_01J00000000000000000000004",
+          "type": "thread.interrupted"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": {
+          "confirmed": [
+            "se_01"
+          ],
+          "uncertain": [
+            "se_02"
+          ]
+        },
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 15,
+        "last_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000004",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_INTERRUPTED",
+          "thread_id": "thr_01J00000000000000000000004",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [
+          {
+            "attempts": 1,
+            "created_at": 1797120002000,
+            "id": "se_01",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "git.push",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "",
+            "resolved_by": "",
+            "result": "pushed sha 9f3c1a2",
+            "state": "SIDE_EFFECT_STATE_CONFIRMED",
+            "target": "origin/feat/tag",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120002500
+          },
+          {
+            "attempts": 1,
+            "created_at": 1797120003000,
+            "id": "se_02",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "github.pr",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "",
+            "resolved_by": "",
+            "result": "",
+            "state": "SIDE_EFFECT_STATE_UNCERTAIN",
+            "target": "CodeByVoid/app#new",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120009000
+          }
+        ],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000004",
+          "last_seq": 15,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_INTERRUPTED",
+          "title": "Push release tag and open PR",
+          "unread": 0,
+          "updated_at": 1797120009100,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000004",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Person resolves uncertain side effect as failed (discard/retry) and clicks Continue",
+      "frame": {
+        "event": {
+          "at": "1797120015000",
+          "seq": "16",
+          "sideEffectFailed": {
+            "sideEffect": {
+              "attempts": 1,
+              "createdAt": "1797120003000",
+              "id": "se_02",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "kind": "github.pr",
+              "originId": "trn_01J00000000000000000000004",
+              "originKind": "turn",
+              "resolution": "discard",
+              "resolvedBy": "mem_01J00000000000000000000001",
+              "state": "SIDE_EFFECT_STATE_FAILED",
+              "target": "CodeByVoid/app#new",
+              "threadId": "thr_01J00000000000000000000004",
+              "updatedAt": "1797120015000"
+            }
+          },
+          "topic": "thread:thr_01J00000000000000000000004",
+          "type": "side_effect.failed"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": {
+          "confirmed": [
+            "se_01"
+          ],
+          "uncertain": [
+            "se_02"
+          ]
+        },
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 16,
+        "last_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000004",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_INTERRUPTED",
+          "thread_id": "thr_01J00000000000000000000004",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [
+          {
+            "attempts": 1,
+            "created_at": 1797120002000,
+            "id": "se_01",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "git.push",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "",
+            "resolved_by": "",
+            "result": "pushed sha 9f3c1a2",
+            "state": "SIDE_EFFECT_STATE_CONFIRMED",
+            "target": "origin/feat/tag",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120002500
+          },
+          {
+            "attempts": 1,
+            "created_at": 1797120003000,
+            "id": "se_02",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "github.pr",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "discard",
+            "resolved_by": "mem_01J00000000000000000000001",
+            "result": "",
+            "state": "SIDE_EFFECT_STATE_FAILED",
+            "target": "CodeByVoid/app#new",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120015000
+          }
+        ],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000004",
+          "last_seq": 16,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_INTERRUPTED",
+          "title": "Push release tag and open PR",
+          "unread": 0,
+          "updated_at": 1797120015000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000004",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 6,
+      "comment": "New turn starts after Continue; interrupted state clears",
+      "frame": {
+        "event": {
+          "at": "1797120016000",
+          "seq": "17",
+          "topic": "thread:thr_01J00000000000000000000004",
+          "turnStarted": {
+            "turn": {
+              "backend": "hermes",
+              "id": "trn_01J00000000000000000000005",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "startedAt": "1797120016000",
+              "state": "TURN_STATE_RUNNING",
+              "threadId": "thr_01J00000000000000000000004"
+            }
+          },
+          "type": "turn.started"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 17,
+        "last_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000004",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_INTERRUPTED",
+          "thread_id": "thr_01J00000000000000000000004",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000005",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120016000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000004",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [
+          {
+            "attempts": 1,
+            "created_at": 1797120002000,
+            "id": "se_01",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "git.push",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "",
+            "resolved_by": "",
+            "result": "pushed sha 9f3c1a2",
+            "state": "SIDE_EFFECT_STATE_CONFIRMED",
+            "target": "origin/feat/tag",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120002500
+          },
+          {
+            "attempts": 1,
+            "created_at": 1797120003000,
+            "id": "se_02",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "github.pr",
+            "origin_id": "trn_01J00000000000000000000004",
+            "origin_kind": "turn",
+            "resolution": "discard",
+            "resolved_by": "mem_01J00000000000000000000001",
+            "result": "",
+            "state": "SIDE_EFFECT_STATE_FAILED",
+            "target": "CodeByVoid/app#new",
+            "thread_id": "thr_01J00000000000000000000004",
+            "updated_at": 1797120015000
+          }
+        ],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000004",
+          "last_seq": 17,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Push release tag and open PR",
+          "unread": 0,
+          "updated_at": 1797120016000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000004",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    }
+  ]
+}

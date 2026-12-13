@@ -1,0 +1,15 @@
+id: "backend-013"
+project_type: "backend"
+title: "Nullable unlimited API spend budget"
+prompt: "Allow turns without banners or budget_cap errors whenever organization and project budget fields are NULL."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/providers/..."
+  must_change_globs:
+    - "internal/providers/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

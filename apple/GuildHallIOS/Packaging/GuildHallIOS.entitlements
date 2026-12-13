@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Shared Keychain access group for AuthTokens and Secure Enclave P-256 emergency signing key (WP-203, WP-206). -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.guildhall.ios.keychain</string>
+	</array>
+	<!-- Optional APNs entitlement populated for TestFlight / release builds when WP-223 push is enabled; Feishu remains primary channel. -->
+	<key>aps-environment</key>
+	<string>production</string>
+	<!-- Deep links use the custom URL scheme `guildhall://` per Master Plan R23 (associated domains omitted for tailnet-only hub). -->
+</dict>
+</plist>

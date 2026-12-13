@@ -1,0 +1,84 @@
+<!-- P13 Library & P12 Prompt Statistics page (WP-306): templates CRUD, agents/skills catalog, strict D2 private-thread exclusion. -->
+<UserControl
+    x:Class="GuildHall.App.Pages.Phase3.LibraryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:GuildHall.Design.Controls">
+
+    <Grid Background="{ThemeResource GhSurfaceCanvasBrush}" Padding="{StaticResource GhPaddingS6}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="PageTitleText" Style="{StaticResource GhTitleLargeTextStyle}" />
+                <TextBlock x:Name="P12NoticeText" Style="{StaticResource GhCaptionTextStyle}" Foreground="{ThemeResource GhTextSecondaryBrush}" />
+            </StackPanel>
+            <Button x:Name="RefreshButton" Grid.Column="1" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnRefreshClicked" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Sub-view tabs: Templates / Agents / Skills -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+            <Button x:Name="TabTemplatesButton" Tag="templates" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnSectionTabClicked" />
+            <Button x:Name="TabAgentsButton" Tag="agents" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnSectionTabClicked" />
+            <Button x:Name="TabSkillsButton" Tag="skills" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnSectionTabClicked" />
+        </StackPanel>
+
+        <design:FourStateHost x:Name="PageStateHost" Grid.Row="2" RetryRequested="OnRetryRequested">
+            <design:FourStateHost.BodyContent>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Active Section List + Quick Template Create -->
+                    <StackPanel Grid.Column="0" Spacing="12">
+                        <Border x:Name="TemplatesPanel" Style="{StaticResource GhCardBorderStyle}">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="TemplatesHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBox x:Name="NewTemplateNameBox" Style="{StaticResource GhInputTextBoxStyle}" Width="180" />
+                                    <TextBox x:Name="NewTemplateBodyBox" Style="{StaticResource GhInputTextBoxStyle}" Width="240" />
+                                    <Button x:Name="CreateTemplateButton" Style="{StaticResource GhPrimaryButtonStyle}" Click="OnCreateTemplateClicked" />
+                                </StackPanel>
+                                <ListView x:Name="TemplatesList" SelectionMode="Single" SelectionChanged="OnTemplateSelected" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="AgentsPanel" Style="{StaticResource GhCardBorderStyle}" Visibility="Collapsed">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="AgentsHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                                <ListView x:Name="AgentsList" SelectionMode="None" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="SkillsPanel" Style="{StaticResource GhCardBorderStyle}" Visibility="Collapsed">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="SkillsHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                                <ListView x:Name="SkillsList" SelectionMode="None" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Right: P12 Prompt Stats Drawer (strict D2 shared-only) -->
+                    <Border Grid.Column="1" Style="{StaticResource GhCardBorderStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="PromptStatsHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                            <TextBlock x:Name="PromptStatsSummaryText" Style="{StaticResource GhBodyTextStyle}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="PromptStatsThreadsHeading" Style="{StaticResource GhLabelTextStyle}" />
+                            <ListView x:Name="PromptStatsSharedThreadsList" SelectionMode="None" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </design:FourStateHost.BodyContent>
+        </design:FourStateHost>
+    </Grid>
+</UserControl>

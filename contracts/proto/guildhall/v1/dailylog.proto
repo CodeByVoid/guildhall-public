@@ -1,0 +1,55 @@
+// DailyLogService: the per-project daily log (Dev Plan §2.3; table `daily_log_entry`).
+syntax = "proto3";
+
+package guildhall.v1;
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Read access to the project daily log.
+service DailyLogService {
+  // Returns the daily log of a project and date.
+  rpc GetDailyLog(GetDailyLogRequest) returns (GetDailyLogResponse);
+  // Lists entries across dates.
+  rpc ListEntries(ListEntriesRequest) returns (ListEntriesResponse);
+}
+
+// One daily log entry.
+message DailyLogEntry {
+  string id = 1;
+  string project_id = 2;
+  string day = 3;
+  // `commit`, `pr`, `build`, `decision`, `stage`, `note`.
+  string kind = 4;
+  string ref = 5;
+  string body = 6;
+  int64 at = 7;
+}
+
+// Request of DailyLogService.GetDailyLog.
+message GetDailyLogRequest {
+  string project = 1;
+  // YYYY-MM-DD.
+  string date = 2;
+}
+
+// Response of DailyLogService.GetDailyLog.
+message GetDailyLogResponse {
+  repeated DailyLogEntry entries = 1;
+  // Summary written by the reporter, if any.
+  string summary = 2;
+}
+
+// Request of DailyLogService.ListEntries.
+message ListEntriesRequest {
+  string project = 1;
+  string from_date = 2;
+  string to_date = 3;
+  repeated string kind = 4;
+  string page_token = 5;
+}
+
+// Response of DailyLogService.ListEntries.
+message ListEntriesResponse {
+  repeated DailyLogEntry entries = 1;
+  string next_page_token = 2;
+}

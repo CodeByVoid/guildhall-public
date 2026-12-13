@@ -1,0 +1,71 @@
+// LedgerService: active-time and usage ledger (Dev Plan §2.3; Master Plan 16.3, C26). Active time is
+// foreground app time in Guild Hall only (R38).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Ledger views and export.
+service LedgerService {
+  // The caller's own ledger.
+  rpc GetMyLedger(GetMyLedgerRequest) returns (GetMyLedgerResponse);
+  // The team ledger (lead, admin).
+  rpc GetTeamLedger(GetTeamLedgerRequest) returns (GetTeamLedgerResponse);
+  // Exports the ledger as CSV (admin); returns a blob.
+  rpc ExportLedger(ExportLedgerRequest) returns (ExportLedgerResponse);
+}
+
+// One day of one member's ledger.
+message LedgerDay {
+  string date = 1;
+  int32 active_minutes = 2;
+  int32 prompts = 3;
+  int32 turns = 4;
+  int64 tokens_in = 5;
+  int64 tokens_out = 6;
+  int64 cost_micro = 7;
+}
+
+// A member's ledger over a range.
+message MemberLedger {
+  MemberRef member = 1;
+  repeated LedgerDay days = 2;
+  int32 total_active_minutes = 3;
+  int64 total_cost_micro = 4;
+}
+
+// Request of LedgerService.GetMyLedger.
+message GetMyLedgerRequest {
+  TimeRange time = 1;
+}
+
+// Response of LedgerService.GetMyLedger.
+message GetMyLedgerResponse {
+  MemberLedger ledger = 1;
+}
+
+// Request of LedgerService.GetTeamLedger.
+message GetTeamLedgerRequest {
+  TimeRange time = 1;
+  string project_id = 2;
+  string department_id = 3;
+}
+
+// Response of LedgerService.GetTeamLedger.
+message GetTeamLedgerResponse {
+  repeated MemberLedger members = 1;
+}
+
+// Request of LedgerService.ExportLedger.
+message ExportLedgerRequest {
+  string idempotency_key = 1;
+  TimeRange time = 2;
+}
+
+// Response of LedgerService.ExportLedger.
+message ExportLedgerResponse {
+  BlobRef csv = 1;
+}

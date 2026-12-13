@@ -1,0 +1,149 @@
+// BacklogService: backlog items mirrored with Feishu Base and the board P22/P29 (Dev Plan §2.3).
+syntax = "proto3";
+
+package guildhall.v1;
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Backlog items and board cards; edits are versioned (`expected_version`).
+service BacklogService {
+  // Lists items of a project.
+  rpc ListItems(ListItemsRequest) returns (ListItemsResponse);
+  // Returns one item.
+  rpc GetItem(GetItemRequest) returns (GetItemResponse);
+  // Creates an item.
+  rpc CreateItem(CreateItemRequest) returns (CreateItemResponse);
+  // Patches an item.
+  rpc UpdateItem(UpdateItemRequest) returns (UpdateItemResponse);
+  // Moves a board card to a column, before another card.
+  rpc MoveCard(MoveCardRequest) returns (MoveCardResponse);
+  // Resolves a Feishu sync conflict on one field.
+  rpc ResolveSyncConflict(ResolveSyncConflictRequest) returns (ResolveSyncConflictResponse);
+}
+
+// Feishu sync state of an item.
+enum SyncState {
+  SYNC_STATE_UNSPECIFIED = 0;
+  SYNC_STATE_SYNCED = 1;
+  SYNC_STATE_PENDING = 2;
+  SYNC_STATE_CONFLICT = 3;
+  SYNC_STATE_LOCAL_ONLY = 4;
+}
+
+// A field in conflict between Guild Hall and Feishu.
+message SyncConflict {
+  string field = 1;
+  string local_json = 2;
+  string remote_json = 3;
+  string base_json = 4;
+}
+
+// A backlog item (table `backlog_item`). `fields_json` holds the Base fields.
+message BacklogItem {
+  string id = 1;
+  string project_id = 2;
+  string key = 3;
+  string title = 4;
+  string fields_json = 5;
+  int64 version = 6;
+  string feishu_record_id = 7;
+  SyncState sync_state = 8;
+  repeated SyncConflict conflicts = 9;
+  string updated_by = 10;
+  int64 updated_at = 11;
+  BoardCard card = 12;
+}
+
+// Board placement (table `board_card`).
+message BoardCard {
+  string backlog_item_id = 1;
+  string column = 2;
+  string sort_key = 3;
+  int64 version = 4;
+}
+
+// Request of BacklogService.ListItems.
+message ListItemsRequest {
+  string project_id = 1;
+  string query = 2;
+  string column = 3;
+  string page_token = 4;
+}
+
+// Response of BacklogService.ListItems.
+message ListItemsResponse {
+  repeated BacklogItem items = 1;
+  string next_page_token = 2;
+}
+
+// Request of BacklogService.GetItem.
+message GetItemRequest {
+  string id = 1;
+}
+
+// Response of BacklogService.GetItem.
+message GetItemResponse {
+  BacklogItem item = 1;
+}
+
+// Request of BacklogService.CreateItem.
+message CreateItemRequest {
+  string idempotency_key = 1;
+  string project_id = 2;
+  string title = 3;
+  string fields_json = 4;
+  string column = 5;
+}
+
+// Response of BacklogService.CreateItem.
+message CreateItemResponse {
+  BacklogItem item = 1;
+}
+
+// Request of BacklogService.UpdateItem. `patch_json` is a JSON merge patch of the fields.
+message UpdateItemRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  string patch_json = 4;
+}
+
+// Response of BacklogService.UpdateItem.
+message UpdateItemResponse {
+  BacklogItem item = 1;
+}
+
+// Request of BacklogService.MoveCard.
+message MoveCardRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  string column = 3;
+  // Empty = end of the column.
+  string before_id = 4;
+  int64 expected_version = 5;
+}
+
+// Response of BacklogService.MoveCard.
+message MoveCardResponse {
+  BoardCard card = 1;
+}
+
+// Which side wins a sync conflict.
+enum SyncChoice {
+  SYNC_CHOICE_UNSPECIFIED = 0;
+  SYNC_CHOICE_LOCAL = 1;
+  SYNC_CHOICE_REMOTE = 2;
+}
+
+// Request of BacklogService.ResolveSyncConflict.
+message ResolveSyncConflictRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  string field = 3;
+  SyncChoice choice = 4;
+}
+
+// Response of BacklogService.ResolveSyncConflict.
+message ResolveSyncConflictResponse {
+  BacklogItem item = 1;
+}

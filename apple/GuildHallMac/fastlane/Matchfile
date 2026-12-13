@@ -1,0 +1,13 @@
+# Guild Hall macOS Fastlane Matchfile (WP-147, Master Plan Part 22.3 / 22.8, R23).
+# Uses Developer ID certificates and profiles stored on branch `match/<APPLE_TEAM_ID>`
+# in the team's private `guild-devinfo` repository. Always readonly during `package` and
+# `release` jobs; `MATCH_PASSWORD` and the local bare mirror URL are injected by `guild-signer`.
+
+git_url(ENV.fetch("GUILD_MATCH_GIT_URL", ""))
+git_branch("match/#{ENV.fetch('GUILD_APPLE_TEAM_ID', 'UNCONFIGURED')}")
+storage_mode("git")
+type("developer_id")
+platform("macos")
+app_identifier([ENV.fetch("GUILDHALL_MAC_BUNDLE_ID", ENV.fetch("GUILD_MAC_BUNDLE_ID", "com.guildhall.mac.unconfigured"))])
+readonly(true)
+skip_docs(true)

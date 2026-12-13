@@ -1,0 +1,146 @@
+// RunService: runs (agent turns, automations, reports), their steps and side effects (Dev Plan §2.3, P12).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+import "guildhall/v1/thread.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Read access to runs.
+service RunService {
+  // Returns one run.
+  rpc GetRun(GetRunRequest) returns (GetRunResponse);
+  // Lists runs with the P12 filters.
+  rpc ListRuns(RunServiceListRunsRequest) returns (RunServiceListRunsResponse);
+  // Returns the steps of a run.
+  rpc GetRunSteps(GetRunStepsRequest) returns (GetRunStepsResponse);
+  // Lists side effects of a run or thread.
+  rpc ListSideEffects(ListSideEffectsRequest) returns (ListSideEffectsResponse);
+}
+
+// Kind of run.
+enum RunKind {
+  RUN_KIND_UNSPECIFIED = 0;
+  RUN_KIND_TURN = 1;
+  RUN_KIND_AUTOMATION = 2;
+  RUN_KIND_REPORT = 3;
+}
+
+// Turn state (Master Plan 7.3).
+enum TurnState {
+  TURN_STATE_UNSPECIFIED = 0;
+  TURN_STATE_PENDING = 1;
+  TURN_STATE_STARTING = 2;
+  TURN_STATE_RUNNING = 3;
+  TURN_STATE_STEERING = 4;
+  TURN_STATE_WAITING = 5;
+  TURN_STATE_COMPLETED = 6;
+  TURN_STATE_FAILED = 7;
+  TURN_STATE_STOPPED = 8;
+  TURN_STATE_INTERRUPTED = 9;
+}
+
+// One agent turn (table `turn`).
+message Turn {
+  string id = 1;
+  string thread_id = 2;
+  string initiator_id = 3;
+  repeated string cosender_ids = 4;
+  TurnState state = 5;
+  string backend = 6;
+  string profile = 7;
+  string model = 8;
+  string effort = 9;
+  optional int64 started_at = 10;
+  optional int64 ended_at = 11;
+  int64 tokens_in = 12;
+  int64 tokens_out = 13;
+  int64 cost_micro = 14;
+  // lower_snake end reason (errors.md), for example `budget_cap` (only when a cap is set).
+  string end_reason = 15;
+  // Q16: seqs of queued messages merged into this turn.
+  repeated int64 merged_message_seqs = 16;
+}
+
+// A run (table `run`).
+message Run {
+  string id = 1;
+  RunKind kind = 2;
+  // Turn id, automation id or report id.
+  string ref_id = 3;
+  string initiator_id = 4;
+  string state = 5;
+  optional int64 started_at = 6;
+  optional int64 ended_at = 7;
+  string summary = 8;
+  string project_id = 9;
+  string thread_id = 10;
+  Turn turn = 11;
+  int64 cost_micro = 12;
+}
+
+// One step of a run (tool call, plan step, build job).
+message RunStep {
+  int32 index = 1;
+  // `tool`, `plan`, `build_job`, `approval`, `text`.
+  string kind = 2;
+  string title = 3;
+  string state = 4;
+  optional int64 started_at = 5;
+  optional int64 ended_at = 6;
+  string detail = 7;
+  string ref_id = 8;
+}
+
+// Request of RunService.GetRun.
+message GetRunRequest {
+  string run_id = 1;
+}
+
+// Response of RunService.GetRun.
+message GetRunResponse {
+  Run run = 1;
+}
+
+// Request of RunService.ListRuns.
+message RunServiceListRunsRequest {
+  RunKind kind = 1;
+  string project_id = 2;
+  string member_id = 3;
+  string state = 4;
+  string backend = 5;
+  string model = 6;
+  TimeRange time = 7;
+  string page_token = 8;
+  int32 page_size = 9;
+}
+
+// Response of RunService.ListRuns.
+message RunServiceListRunsResponse {
+  repeated Run runs = 1;
+  string next_page_token = 2;
+}
+
+// Request of RunService.GetRunSteps.
+message GetRunStepsRequest {
+  string run_id = 1;
+}
+
+// Response of RunService.GetRunSteps.
+message GetRunStepsResponse {
+  repeated RunStep steps = 1;
+}
+
+// Request of RunService.ListSideEffects.
+message ListSideEffectsRequest {
+  string run_id = 1;
+  string thread_id = 2;
+  repeated SideEffectState state = 3;
+}
+
+// Response of RunService.ListSideEffects.
+message ListSideEffectsResponse {
+  repeated SideEffect side_effects = 1;
+}

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Guild Hall hub service LaunchAgent (Master Plan 11.5, Part 20 C23, Dev Plan §3.3 & R2).
+  Rendered by guildctl into /Users/guildhall/Library/LaunchAgents/com.guildhall.guildd.plist.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>{{xml .Label}}</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>{{xml .Binary}}</string>
+		<string>--config</string>
+		<string>{{xml .ConfigPath}}</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>{{xml .HubRoot}}</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>{{.ThrottleInterval}}</integer>
+	<key>ExitTimeOut</key>
+	<integer>{{.ExitTimeOut}}</integer>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>SoftResourceLimits</key>
+	<dict>
+		<key>NumberOfFiles</key>
+		<integer>{{.NumberOfFiles}}</integer>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>{{xml .StdOutPath}}</string>
+	<key>StandardErrorPath</key>
+	<string>{{xml .StdErrPath}}</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>{{xml .HomeDir}}</string>
+		<key>PATH</key>
+		<string>{{xml .Path}}</string>{{if .GoMemLimit}}
+		<key>GOMEMLIMIT</key>
+		<string>{{xml .GoMemLimit}}</string>{{end}}
+	</dict>
+</dict>
+</plist>

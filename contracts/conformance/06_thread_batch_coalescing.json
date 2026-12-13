@@ -1,0 +1,778 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "06_thread_batch_coalescing",
+  "description": "Coalesced 50 ms Batch frames with ordered inner seqs (text deltas and terminal output chunks), plus ephemeral PresenceUpdate and TypingUpdate that never alter last_seq.",
+  "topic": "thread:thr_01J00000000000000000000006",
+  "topic_kind": "thread",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Snapshot at seq 1",
+      "frame": {
+        "snapshot": {
+          "seq": "1",
+          "thread": {
+            "thread": {
+              "createdAt": "1797120000000",
+              "creatorId": "mem_01J00000000000000000000001",
+              "id": "thr_01J00000000000000000000006",
+              "lastSeq": "1",
+              "projectId": "prj_01J00000000000000000000001",
+              "status": "THREAD_STATUS_IDLE",
+              "title": "Batch delta streaming",
+              "updatedAt": "1797120000000",
+              "visibility": "THREAD_VISIBILITY_SHARED"
+            }
+          },
+          "topic": "thread:thr_01J00000000000000000000006"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000006",
+          "last_seq": 1,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Batch delta streaming",
+          "unread": 0,
+          "updated_at": 1797120000000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000006",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 2,
+      "comment": "Ephemeral PresenceUpdate (unsorted input -\u003e canonical sorted member_id, last_seq unchanged)",
+      "frame": {
+        "presenceUpdate": {
+          "members": [
+            {
+              "memberId": "mem_01J00000000000000000000002",
+              "state": "PRESENCE_STATE_OPEN"
+            },
+            {
+              "memberId": "mem_01J00000000000000000000001",
+              "state": "PRESENCE_STATE_FOCUSED"
+            }
+          ],
+          "threadId": "thr_01J00000000000000000000006"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "ephemeral",
+        "last_seq": 1,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [
+          {
+            "member_id": "mem_01J00000000000000000000001",
+            "state": "PRESENCE_STATE_FOCUSED"
+          },
+          {
+            "member_id": "mem_01J00000000000000000000002",
+            "state": "PRESENCE_STATE_OPEN"
+          }
+        ],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000006",
+          "last_seq": 1,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Batch delta streaming",
+          "unread": 0,
+          "updated_at": 1797120000000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000006",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Ephemeral TypingUpdate records typing member without changing last_seq",
+      "frame": {
+        "typingUpdate": {
+          "memberId": "mem_01J00000000000000000000001",
+          "threadId": "thr_01J00000000000000000000006"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "ephemeral",
+        "last_seq": 1,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [
+          {
+            "member_id": "mem_01J00000000000000000000001",
+            "state": "PRESENCE_STATE_FOCUSED"
+          },
+          {
+            "member_id": "mem_01J00000000000000000000002",
+            "state": "PRESENCE_STATE_OPEN"
+          }
+        ],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000006",
+          "last_seq": 1,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Batch delta streaming",
+          "unread": 0,
+          "updated_at": 1797120000000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000006",
+        "typing_member_ids": [
+          "mem_01J00000000000000000000001"
+        ],
+        "waiting": null
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Turn starts at seq 2",
+      "frame": {
+        "event": {
+          "at": "1797120001000",
+          "seq": "2",
+          "topic": "thread:thr_01J00000000000000000000006",
+          "turnStarted": {
+            "turn": {
+              "backend": "hermes",
+              "id": "trn_01J00000000000000000000006",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "startedAt": "1797120001000",
+              "state": "TURN_STATE_RUNNING",
+              "threadId": "thr_01J00000000000000000000006"
+            }
+          },
+          "type": "turn.started"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [
+          {
+            "member_id": "mem_01J00000000000000000000001",
+            "state": "PRESENCE_STATE_FOCUSED"
+          },
+          {
+            "member_id": "mem_01J00000000000000000000002",
+            "state": "PRESENCE_STATE_OPEN"
+          }
+        ],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000006",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000006",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000006",
+          "last_seq": 2,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Batch delta streaming",
+          "unread": 0,
+          "updated_at": 1797120001000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000006",
+        "typing_member_ids": [
+          "mem_01J00000000000000000000001"
+        ],
+        "waiting": null
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Coalesced Batch of 4 text deltas (seqs 3..6)",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "agentTextDelta": {
+                "itemId": "it_1",
+                "text": "Running ",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001010",
+              "seq": "3",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.text.delta"
+            },
+            {
+              "agentTextDelta": {
+                "itemId": "it_1",
+                "text": "the ",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001020",
+              "seq": "4",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.text.delta"
+            },
+            {
+              "agentTextDelta": {
+                "itemId": "it_1",
+                "text": "conformance ",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001030",
+              "seq": "5",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.text.delta"
+            },
+            {
+              "agentTextDelta": {
+                "itemId": "it_1",
+                "text": "suite.",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001040",
+              "seq": "6",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.text.delta"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 6,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [
+          {
+            "member_id": "mem_01J00000000000000000000001",
+            "state": "PRESENCE_STATE_FOCUSED"
+          },
+          {
+            "member_id": "mem_01J00000000000000000000002",
+            "state": "PRESENCE_STATE_OPEN"
+          }
+        ],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000006",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000006",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "it_1",
+            "kind": "text",
+            "text": "Running the conformance suite.",
+            "turn_id": "trn_01J00000000000000000000006"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000006",
+          "last_seq": 6,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Batch delta streaming",
+          "unread": 0,
+          "updated_at": 1797120001040,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000006",
+        "typing_member_ids": [
+          "mem_01J00000000000000000000001"
+        ],
+        "waiting": null
+      }
+    },
+    {
+      "step": 6,
+      "comment": "Coalesced Batch of tool start, 2 terminal chunks, tool update, and tool end (seqs 7..11)",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "agentToolStarted": {
+                "callId": "c_batch",
+                "state": "running",
+                "title": "make conformance",
+                "tool": "shell",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001100",
+              "seq": "7",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.tool.started"
+            },
+            {
+              "agentTerminalOutput": {
+                "callId": "c_batch",
+                "data": "UEFTUyA=",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001110",
+              "seq": "8",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.terminal.output"
+            },
+            {
+              "agentTerminalOutput": {
+                "callId": "c_batch",
+                "data": "MTQvMTQK",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001120",
+              "seq": "9",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.terminal.output"
+            },
+            {
+              "agentToolUpdated": {
+                "callId": "c_batch",
+                "outputSummary": "14/14 fixtures checked",
+                "state": "running",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001130",
+              "seq": "10",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.tool.updated"
+            },
+            {
+              "agentToolEnded": {
+                "callId": "c_batch",
+                "exitCode": 0,
+                "outputSummary": "14/14 fixtures passed",
+                "state": "succeeded",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001140",
+              "seq": "11",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.tool.ended"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 11,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [
+          {
+            "member_id": "mem_01J00000000000000000000001",
+            "state": "PRESENCE_STATE_FOCUSED"
+          },
+          {
+            "member_id": "mem_01J00000000000000000000002",
+            "state": "PRESENCE_STATE_OPEN"
+          }
+        ],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000006",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000006",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "it_1",
+            "kind": "text",
+            "text": "Running the conformance suite.",
+            "turn_id": "trn_01J00000000000000000000006"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000006",
+          "last_seq": 11,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Batch delta streaming",
+          "unread": 0,
+          "updated_at": 1797120001140,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "c_batch",
+            "exit_code": 0,
+            "input_summary": "",
+            "output_summary": "14/14 fixtures passed",
+            "state": "succeeded",
+            "terminal_output_base64": "UEFTUyAxNC8xNAo=",
+            "title": "make conformance",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000006"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000006",
+        "typing_member_ids": [
+          "mem_01J00000000000000000000001"
+        ],
+        "waiting": null
+      }
+    },
+    {
+      "step": 7,
+      "comment": "Final text and turn completion",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "agentTextFinal": {
+                "itemId": "it_1",
+                "messageId": "msg_01J00000000000000000000020",
+                "text": "Running the conformance suite. All 14 fixtures passed.",
+                "turnId": "trn_01J00000000000000000000006"
+              },
+              "at": "1797120001200",
+              "seq": "12",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "type": "agent.text.final"
+            },
+            {
+              "at": "1797120001300",
+              "seq": "13",
+              "topic": "thread:thr_01J00000000000000000000006",
+              "turnEnded": {
+                "turn": {
+                  "backend": "hermes",
+                  "endedAt": "1797120001300",
+                  "id": "trn_01J00000000000000000000006",
+                  "initiatorId": "mem_01J00000000000000000000001",
+                  "startedAt": "1797120001000",
+                  "state": "TURN_STATE_COMPLETED",
+                  "threadId": "thr_01J00000000000000000000006"
+                }
+              },
+              "type": "turn.ended"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 13,
+        "last_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": 1797120001300,
+          "id": "trn_01J00000000000000000000006",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_COMPLETED",
+          "thread_id": "thr_01J00000000000000000000006",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "",
+            "created_at": 1797120001200,
+            "id": "msg_01J00000000000000000000020",
+            "kind": "MESSAGE_KIND_AGENT",
+            "mode": "MESSAGE_MODE_UNSPECIFIED",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "",
+            "seq": 12,
+            "state": "MESSAGE_STATE_ANSWERED",
+            "text": "Running the conformance suite. All 14 fixtures passed.",
+            "thread_id": "thr_01J00000000000000000000006",
+            "turn_id": "trn_01J00000000000000000000006"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [
+          {
+            "member_id": "mem_01J00000000000000000000001",
+            "state": "PRESENCE_STATE_FOCUSED"
+          },
+          {
+            "member_id": "mem_01J00000000000000000000002",
+            "state": "PRESENCE_STATE_OPEN"
+          }
+        ],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000006",
+          "last_seq": 13,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Batch delta streaming",
+          "unread": 0,
+          "updated_at": 1797120001300,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "c_batch",
+            "exit_code": 0,
+            "input_summary": "",
+            "output_summary": "14/14 fixtures passed",
+            "state": "succeeded",
+            "terminal_output_base64": "UEFTUyAxNC8xNAo=",
+            "title": "make conformance",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000006"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000006",
+        "typing_member_ids": [
+          "mem_01J00000000000000000000001"
+        ],
+        "waiting": null
+      }
+    }
+  ]
+}

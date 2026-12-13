@@ -1,0 +1,15 @@
+id: "web-009"
+project_type: "web"
+title: "H5 embed deep link routing from Feishu cards"
+prompt: "Route Feishu card deep links to /thread/:id and /admin/alerts/:id while preserving Feishu JSAPI auth context."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- feishu-deeplink"
+  must_change_globs:
+    - "web/src/router/**/*.ts"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

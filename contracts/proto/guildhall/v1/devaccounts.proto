@@ -1,0 +1,123 @@
+// Developer accounts (V6-11, R44; table `developer_account`; Dev Plan §21.18). Message file for
+// SigningService. Fields hold devinfo paths only, never secret values.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Store platform of a developer account.
+enum DeveloperPlatform {
+  DEVELOPER_PLATFORM_UNSPECIFIED = 0;
+  DEVELOPER_PLATFORM_APPLE = 1;
+  DEVELOPER_PLATFORM_GOOGLE_PLAY = 2;
+}
+
+// Status of a developer account (Master Plan 7.16).
+enum DeveloperAccountStatus {
+  DEVELOPER_ACCOUNT_STATUS_UNSPECIFIED = 0;
+  DEVELOPER_ACCOUNT_STATUS_UNCONFIGURED = 1;
+  DEVELOPER_ACCOUNT_STATUS_CONFIGURED = 2;
+  DEVELOPER_ACCOUNT_STATUS_CONFIRMED = 3;
+  DEVELOPER_ACCOUNT_STATUS_FAILED = 4;
+}
+
+// Apple Developer Program type.
+enum AppleProgramType {
+  APPLE_PROGRAM_TYPE_UNSPECIFIED = 0;
+  APPLE_PROGRAM_TYPE_ORGANIZATION = 1;
+  APPLE_PROGRAM_TYPE_INDIVIDUAL = 2;
+  APPLE_PROGRAM_TYPE_ENTERPRISE = 3;
+}
+
+// Apple account fields.
+message AppleAccountFields {
+  AppleProgramType program_type = 1;
+  string team_id = 2;
+  string account_holder_name = 3;
+  string account_holder_apple_id = 4;
+  // devinfo path of the App Store Connect API key (never the key).
+  string asc_api_key_path = 5;
+}
+
+// Google Play account fields.
+message GooglePlayAccountFields {
+  string developer_account_id = 1;
+  string account_owner = 2;
+  // devinfo path of the Play service account (never the JSON).
+  string service_account_path = 3;
+  // Setting `distribution.android.play_internal` (default off, R23).
+  bool play_internal_enabled = 4;
+  // Package used by "Check access"; empty = list apps.
+  string check_package = 5;
+}
+
+// A developer account.
+message DeveloperAccount {
+  string id = 1;
+  DeveloperPlatform platform = 2;
+  // Apple team ID or Play developer account ID.
+  string account_key = 3;
+  // Platform-specific fields.
+  oneof fields {
+    AppleAccountFields apple = 4;
+    GooglePlayAccountFields google_play = 5;
+  }
+  DeveloperAccountStatus status = 6;
+  TestResult last_check = 7;
+  MemberRef confirmed_by = 8;
+  optional int64 confirmed_at = 9;
+  int64 version = 10;
+}
+
+// Request of SigningService.ListDeveloperAccounts.
+message ListDeveloperAccountsRequest {}
+
+// Response of SigningService.ListDeveloperAccounts.
+message ListDeveloperAccountsResponse {
+  repeated DeveloperAccount accounts = 1;
+}
+
+// Request of SigningService.SaveDeveloperAccount. A confirmed account that is edited goes back to
+// `configured`.
+message SaveDeveloperAccountRequest {
+  string idempotency_key = 1;
+  optional string id = 2;
+  DeveloperPlatform platform = 3;
+  // Platform-specific fields.
+  oneof fields {
+    AppleAccountFields apple = 4;
+    GooglePlayAccountFields google_play = 5;
+  }
+  int64 expected_version = 6;
+}
+
+// Response of SigningService.SaveDeveloperAccount.
+message SaveDeveloperAccountResponse {
+  DeveloperAccount account = 1;
+}
+
+// Request of SigningService.CheckDeveloperAccount: read-only vendor API calls.
+message CheckDeveloperAccountRequest {
+  string idempotency_key = 1;
+  string id = 2;
+}
+
+// Response of SigningService.CheckDeveloperAccount (synchronous, 90 s deadline).
+message CheckDeveloperAccountResponse {
+  TestResult result = 1;
+  DeveloperAccount account = 2;
+}
+
+// Request of SigningService.ConfirmDeveloperAccount. Needs a passed check in the last 24 h.
+message ConfirmDeveloperAccountRequest {
+  string idempotency_key = 1;
+  string id = 2;
+}
+
+// Response of SigningService.ConfirmDeveloperAccount.
+message ConfirmDeveloperAccountResponse {
+  DeveloperAccount account = 1;
+}

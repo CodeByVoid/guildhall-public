@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","session_id":"cc_quota_01","model":"claude-sonnet-4-6"}
+{"type":"result","subtype":"error_rate_limit","session_id":"cc_quota_01","is_error":true,"error_code":"rate_limit_exceeded","error":"429 rate limit exceeded","reset_at":1799999999000}

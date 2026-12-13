@@ -1,0 +1,16 @@
+id: "backend-008"
+project_type: "backend"
+title: "Private thread isolation from team dashboards"
+prompt: "Guarantee private-thread titles and messages never leak into team reports or wall snapshots."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/reports/... ./internal/wall/..."
+  must_change_globs:
+    - "internal/reports/*.go"
+    - "internal/wall/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

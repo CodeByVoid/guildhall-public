@@ -1,0 +1,171 @@
+# Guild Hall Android Fastlane Fastfile (Dev Plan §10.9, Master Plan Part 22.8, Q39 / R23 / R44, WP-214).
+#
+# Distribution policy:
+# - Default pilot channel (`distribution.android.play_internal == false`):
+#   Builds the signed release APK (<= 15 MiB) for Feishu app distribution and the tailnet
+#   download page (`/updates/android/latest.json`). Creates NO Google Play upload job.
+# - Optional Play internal testing (`distribution.android.play_internal == true`):
+#   Requires `GUILDHALL_PLAY_ACCOUNT_STATUS=confirmed`; otherwise fails early with
+#   `developer_account_unconfirmed`. When confirmed, runs `supply` for the AAB to track `internal`.
+#
+# Signing secrets live strictly on the job's ephemeral RAM disk (passed via env vars);
+# never commit or hardcode credentials here.
+
+default_platform(:android)
+
+platform :android do
+  def android_root
+    File.expand_path("..", __dir__)
+  end
+
+  def resolve_release_apk
+    candidates = [
+      File.join(android_root, "build", "modules", "app", "outputs", "apk", "release", "app-release.apk"),
+      File.join(android_root, "build", "modules", "app", "outputs", "apk", "release", "app-release-unsigned.apk"),
+      File.join(android_root, "app", "build", "outputs", "apk", "release", "app-release.apk"),
+      File.join(android_root, "app", "build", "outputs", "apk", "release", "app-release-unsigned.apk"),
+    ]
+    candidates.find { |path| File.file?(path) }
+  end
+
+  def resolve_release_aab
+    candidates = [
+      File.join(android_root, "build", "modules", "app", "outputs", "bundle", "release", "app-release.aab"),
+      File.join(android_root, "app", "build", "outputs", "bundle", "release", "app-release.aab"),
+    ]
+    candidates.find { |path| File.file?(path) }
+  end
+
+  def resolve_r8_mapping
+    candidates = [
+      File.join(android_root, "build", "modules", "app", "outputs", "mapping", "release", "mapping.txt"),
+      File.join(android_root, "app", "build", "outputs", "mapping", "release", "mapping.txt"),
+    ]
+    candidates.find { |path| File.file?(path) }
+  end
+
+  def play_internal_enabled?
+    ENV.fetch("GUILDHALL_PLAY_INTERNAL_ENABLED", "false").strip.downcase == "true"
+  end
+
+  def play_account_confirmed?
+    ENV.fetch("GUILDHALL_PLAY_ACCOUNT_STATUS", "unconfigured").strip.downcase == "confirmed"
+  end
+
+  desc "Build pilot release APK for Feishu app distribution & tailnet download page (no Play upload)"
+  lane :pilot_apk do |options|
+    app_id = options[:application_id] || ENV.fetch("GUILDHALL_APPLICATION_ID", "com.guildhall.android")
+    gradle(
+      project_dir: android_root,
+      task: ":app:assembleRelease",
+      flags: "--no-daemon",
+      properties: {
+        "GUILDHALL_APPLICATION_ID" => app_id,
+      },
+    )
+
+    apk_path = resolve_release_apk
+    UI.user_error!("Release APK not found after :app:assembleRelease") unless apk_path
+
+    size_script = File.join(android_root, "scripts", "check-release-size.sh")
+    sh(size_script, apk_path)
+
+    mapping_path = resolve_r8_mapping
+    UI.message("Pilot APK ready for Feishu distribution: #{apk_path}")
+    UI.message("R8 mapping file for crash symbolication: #{mapping_path}") if mapping_path
+    UI.message("No Google Play upload job created (pilot channel = feishu_apk).")
+  end
+
+  desc "Upload AAB to Google Play internal track via fastlane supply (requires play_internal=true & confirmed account)"
+  lane :play_internal do |options|
+    unless play_internal_enabled?
+      UI.user_error!(
+        "channel_disabled: distribution.android.play_internal is false; " \
+        "use the pilot_apk lane for Feishu distribution instead."
+      )
+    end
+
+    unless play_account_confirmed?
+      status = ENV.fetch("GUILDHALL_PLAY_ACCOUNT_STATUS", "unconfigured")
+      UI.user_error!(
+        "developer_account_unconfirmed: Google Play developer account status is '#{status}'. " \
+        "Confirm it in P19 › Developer info and signing › Google Play before uploading."
+      )
+    end
+
+    service_account_json = ENV.fetch("GUILDHALL_PLAY_SERVICE_ACCOUNT_JSON", "").strip
+    if service_account_json.empty? || !File.file?(service_account_json)
+      UI.user_error!(
+        "missing_play_service_account: GUILDHALL_PLAY_SERVICE_ACCOUNT_JSON must point to " \
+        "the decrypted service account JSON on the job RAM disk."
+      )
+    end
+
+    app_id = options[:application_id] || ENV.fetch("GUILDHALL_APPLICATION_ID", "com.guildhall.android")
+    aab_path = options[:aab] || resolve_release_aab
+    unless aab_path && File.file?(aab_path)
+      gradle(
+        project_dir: android_root,
+        task: ":app:bundleRelease",
+        flags: "--no-daemon",
+        properties: {
+          "GUILDHALL_APPLICATION_ID" => app_id,
+        },
+      )
+      aab_path = resolve_release_aab
+    end
+    UI.user_error!("Release AAB not found for Google Play internal upload") unless aab_path && File.file?(aab_path)
+
+    mapping_path = resolve_r8_mapping
+    supply_params = {
+      package_name: app_id,
+      json_key: service_account_json,
+      track: options[:track] || "internal",
+      release_status: options[:release_status] || "draft",
+      aab: aab_path,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    }
+    supply_params[:mapping] = mapping_path if mapping_path && File.file?(mapping_path)
+
+    upload_to_play_store(supply_params)
+  end
+
+  desc "Release dispatcher enforcing V6 Q39 / R23 / R44: always builds pilot APK; uploads AAB only if play_internal=true & confirmed"
+  lane :release do |options|
+    if play_internal_enabled? && !play_account_confirmed?
+      status = ENV.fetch("GUILDHALL_PLAY_ACCOUNT_STATUS", "unconfigured")
+      UI.user_error!(
+        "developer_account_unconfirmed: Google Play developer account status is '#{status}'. " \
+        "Confirm it in P19 › Developer info and signing › Google Play before running a Play-enabled release."
+      )
+    end
+
+    pilot_apk(options)
+
+    if play_internal_enabled?
+      play_internal(options)
+    else
+      UI.message("distribution.android.play_internal=false -> skipping Google Play upload (pilot APK via Feishu only).")
+    end
+  end
+
+  desc "Run JVM tests, assemble release APK/AAB, and enforce the <= 15 MiB APK budget"
+  lane :verify do |options|
+    app_id = options[:application_id] || ENV.fetch("GUILDHALL_APPLICATION_ID", "com.guildhall.android")
+    gradle(
+      project_dir: android_root,
+      tasks: ["test", "testDebugUnitTest", ":app:assembleDebug", ":app:assembleRelease", ":app:bundleRelease"],
+      flags: "--no-daemon",
+      properties: {
+        "GUILDHALL_APPLICATION_ID" => app_id,
+      },
+    )
+    apk_path = resolve_release_apk
+    UI.user_error!("Release APK not found after verify build") unless apk_path
+    sh(File.join(android_root, "scripts", "check-release-size.sh"), apk_path)
+  end
+end

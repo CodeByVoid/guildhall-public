@@ -1,0 +1,672 @@
+# Guild Hall 百工坊 — Bilingual Terminology Glossary (v3, v4, v5, v6)
+#
+# Spec: Dev Plan §14.3, Appendix (v4/v5/v6), WP-012, WP-230; Master Plan Part 20 C35, R22, R46.
+# Checked by `i18n/gen lint` (wired into `make lint`).
+# Locale identifier for Simplified Chinese is always `zh-Hans` (R22); `zh-CN` is forbidden.
+
+version: 1
+locales:
+  - en
+  - zh-Hans
+
+terms:
+  # --- Core product & v3/v4 terms ---
+  - id: guild_hall
+    era: v3
+    en: "Guild Hall"
+    zh-Hans: "百工坊"
+    zh_forbidden:
+      - "工会大厅"
+      - "行会大厅"
+    enforce_pair: true
+    notes: "Product name (v3 p.81, DP §14.3)."
+
+  - id: feishu
+    era: v3
+    en: "Feishu"
+    zh-Hans: "飞书"
+    enforce_pair: true
+    notes: "Primary enterprise messaging and identity provider (v3 p.81, DP §14.3)."
+
+  - id: thread
+    era: v3
+    en: "thread"
+    en_aliases:
+      - "threads"
+    zh-Hans: "线程"
+    zh_forbidden:
+      - "话题串"
+      - "会话串"
+    enforce_pair: true
+    notes: "Live shared or private agent session (v3 p.81, DP §14.3)."
+
+  - id: private_thread
+    era: v4
+    en: "private thread"
+    en_aliases:
+      - "private threads"
+      - "private-thread"
+    zh-Hans: "私有线程"
+    zh_forbidden:
+      - "私密线程"
+      - "私人线程"
+      - "私聊线程"
+    enforce_pair: true
+    notes: "Thread only its creator can open (DP Appendix v4)."
+
+  - id: shared_thread
+    era: v4
+    en: "shared thread"
+    en_aliases:
+      - "shared threads"
+    zh-Hans: "共享线程"
+    zh_forbidden:
+      - "公共线程"
+      - "公有线程"
+    enforce_pair: true
+    notes: "Team-visible thread with no per-person secrecy (DP §0.2)."
+
+  - id: hub
+    era: v3
+    en: "hub"
+    zh-Hans: "中枢"
+    zh_forbidden:
+      - "中心节点"
+      - "集线器"
+    enforce_pair: true
+    notes: "The team Mac mini running guildd (v3/v4)."
+
+  - id: agent
+    era: v3
+    en: "agent"
+    en_aliases:
+      - "agents"
+    zh-Hans: "智能体"
+    zh_forbidden:
+      - "代理程序"
+    enforce_pair: true
+    notes: "AI coding or coordination agent (v3/v4)."
+
+  - id: executor
+    era: v4
+    en: "executor"
+    en_aliases:
+      - "executors"
+    zh-Hans: "执行器"
+    enforce_pair: true
+    notes: "Coding agent process behind guildd: Hermes coder, Claude Code, Codex, ACP (DP Appendix v4)."
+
+  - id: build_queue
+    era: v4
+    en: "build queue"
+    zh-Hans: "构建队列"
+    zh_forbidden:
+      - "编译队列"
+    enforce_pair: true
+    notes: "Global build queue feeding the hub slot and build nodes (DP §4)."
+
+  - id: build_slot
+    era: v4
+    en: "build slot"
+    zh-Hans: "构建槽"
+    enforce_pair: true
+    notes: "Single place where a build job runs (DP Appendix v4)."
+
+  - id: shim
+    era: v4
+    en: "shim"
+    zh-Hans: "Shim"
+    enforce_pair: false
+    notes: "Command interceptor sending build commands to the queue (DP Appendix v4)."
+
+  - id: initiator
+    era: v4
+    en: "initiator"
+    zh-Hans: "发起账号"
+    enforce_pair: true
+    notes: "Member whose message started a turn (DP Appendix v4)."
+
+  - id: co_sender
+    era: v4
+    en: "co-sender"
+    en_aliases:
+      - "co-senders"
+    zh-Hans: "共同发送者"
+    enforce_pair: true
+    notes: "Member whose message was steered or merged into a turn (DP Appendix v4)."
+
+  - id: fencing_token
+    era: v4
+    en: "fencing token"
+    zh-Hans: "栅栏令牌"
+    enforce_pair: true
+    notes: "Monotonic lock acquisition number (DP Appendix v4)."
+
+  - id: outbox
+    era: v4
+    en: "outbox"
+    zh-Hans: "发件箱"
+    enforce_pair: true
+    notes: "Record of every external side effect before it happens (DP Appendix v4)."
+
+  - id: stage_archive
+    era: v3
+    en: "stage archive"
+    en_aliases:
+      - "stage archives"
+    zh-Hans: "阶段归档"
+    enforce_pair: true
+    notes: "Permanent milestone archive (DP §14.1, §14.3)."
+
+  - id: worktree
+    era: v4
+    en: "worktree"
+    en_aliases:
+      - "worktrees"
+    zh-Hans: "工作树"
+    enforce_pair: true
+    notes: "Git worktree per coding task."
+
+  - id: clean_up
+    era: v4
+    en: "clean-up"
+    en_aliases:
+      - "clean-ups"
+    zh-Hans: "清理"
+    enforce_pair: true
+    notes: "Artifact and cache clean-up (DP §5)."
+
+  - id: organization
+    era: v4
+    en: "organization"
+    en_aliases:
+      - "organizations"
+    zh-Hans: "组织"
+    enforce_pair: true
+    notes: "Billing entity that owns provider accounts (DP Appendix v4)."
+
+  - id: provider_account
+    era: v4
+    en: "provider account"
+    en_aliases:
+      - "provider accounts"
+    zh-Hans: "服务商账号"
+    zh_aliases:
+      - "提供方账号"
+    enforce_pair: true
+    notes: "One model/vendor credential set (DP §14.3 uses 服务商账号; Appendix uses 提供方账号)."
+
+  - id: morning_brief
+    era: v3
+    en: "morning brief"
+    zh-Hans: "晨报"
+    enforce_pair: true
+    notes: "Daily P23 morning brief (DP §14.1)."
+
+  - id: tv_wall
+    era: v3
+    en: "TV wall"
+    zh-Hans: "电视墙"
+    zh_forbidden:
+      - "大屏墙"
+    enforce_pair: true
+    notes: "Room display showing team work in P27 (MP C35)."
+
+  - id: guildd
+    era: v4
+    en: "guildd"
+    zh-Hans: "guildd"
+    enforce_pair: false
+    notes: "Resident backend service on the hub; technical name kept unchanged."
+
+  # --- v5 terms ---
+  - id: hub_profile
+    era: v5
+    en: "hub profile"
+    zh-Hans: "中枢运行档位"
+    zh_aliases:
+      - "中枢配置"
+    enforce_pair: true
+    notes: "Hardware memory profile: lean / standard / plus (DP Appendix v5, §14.3, §19.19)."
+
+  - id: disk_class
+    era: v5
+    en: "disk class"
+    zh-Hans: "磁盘类别"
+    enforce_pair: true
+    notes: "disk-small (< 400 GB usable) or disk-normal (DP Appendix v5)."
+
+  - id: resource_class
+    era: v5
+    en: "resource class"
+    zh-Hans: "资源类别"
+    enforce_pair: true
+    notes: "light, standard, or heavy build job class (DP Appendix v5)."
+
+  - id: build_node
+    era: v5
+    en: "build node"
+    en_aliases:
+      - "build nodes"
+    zh-Hans: "构建节点"
+    zh_forbidden:
+      - "编译节点"
+      - "远程构建节点"
+      - "构建机器节点"
+    enforce_pair: true
+    notes: "Always-on Mac, Windows, or Linux machine running guild-buildd --node (WP-012, MP C35, Appendix v5)."
+
+  - id: exclusive_window
+    era: v5
+    en: "exclusive window"
+    zh-Hans: "独占窗口"
+    zh_forbidden:
+      - "专用窗口"
+      - "排他窗口"
+      - "独占时段"
+    enforce_pair: true
+    notes: "Configurable nightly window for heavy jobs on an 8 GB hub (WP-012, DP §14.3, Appendix v5)."
+
+  - id: heavy_job_window
+    era: v5
+    en: "heavy-job window"
+    zh-Hans: "重型任务窗口"
+    zh_forbidden:
+      - "重任务窗口"
+    enforce_pair: true
+    notes: "Member-facing name of the exclusive heavy-job window (DP §2.8, §14.3, MP 21.12)."
+
+  - id: release_manager
+    era: v5
+    en: "release manager"
+    en_aliases:
+      - "release managers"
+    zh-Hans: "发布负责人"
+    zh_forbidden:
+      - "发布经理"
+      - "发版管理员"
+      - "发布管理员"
+    enforce_pair: true
+    notes: "Add-on role for release sign-off, signing maintenance, and devinfo approval (WP-012, MP C35, R29)."
+
+  - id: signing
+    era: v5
+    en: "signing"
+    zh-Hans: "签名"
+    enforce_pair: true
+    notes: "Code and store artifact signing (WP-012, MP C35)."
+
+  - id: sign_off_release
+    era: v5
+    en: "Sign off release"
+    zh-Hans: "签署发布"
+    zh_forbidden:
+      - "批准发布"
+      - "审批发布"
+    enforce_pair: true
+    notes: "Role-gated action releasing a Held release/upload job; never labelled Approve (R6, §0.2 item 13)."
+
+  - id: guild_devinfo
+    era: v5
+    en: "guild-devinfo"
+    zh-Hans: "guild-devinfo"
+    enforce_pair: false
+    notes: "Private signing registry repository; technical name kept unchanged (DP Appendix v5)."
+
+  - id: devinfo_repo
+    era: v5
+    en: "developer-info repository"
+    zh-Hans: "开发者信息仓库"
+    enforce_pair: true
+    notes: "Human-readable name for guild-devinfo (MP C35)."
+
+  - id: signerd
+    era: v5
+    en: "signerd"
+    zh-Hans: "signerd"
+    enforce_pair: false
+    notes: "Root-installed LaunchDaemon running as guildsign; technical name kept unchanged (DP Appendix v5)."
+
+  # --- v6 terms (DP §14.3, Appendix v6, WP-012, MP C35) ---
+  - id: super_admin
+    era: v6
+    en: "super_admin"
+    en_aliases:
+      - "super admin"
+    zh-Hans: "超级管理员"
+    zh_forbidden:
+      - "超管"
+      - "总管理员"
+      - "最高管理员"
+    enforce_pair: true
+    notes: "Top role in R29 hierarchy (DP §14.3, WP-012, Appendix v6)."
+
+  - id: owner
+    era: v6
+    en: "owner"
+    en_aliases:
+      - "owner designation"
+    zh-Hans: "所有者"
+    zh_forbidden:
+      - "拥有者"
+      - "群主"
+      - "所有者角色"
+    enforce_pair: true
+    notes: "Designation on one super_admin account in hub_owner, never a separate role level (DP §14.3, WP-012, WP-230, R29)."
+
+  - id: executive
+    era: v6
+    en: "executive"
+    en_aliases:
+      - "executives"
+    zh-Hans: "高管"
+    zh_forbidden:
+      - "执行官"
+    enforce_pair: true
+    notes: "Read-all and red-line approval add-on role (WP-012, DP §14.3, R29)."
+
+  - id: two_person_action
+    era: v6
+    en: "two-person action"
+    en_aliases:
+      - "two-person actions"
+    zh-Hans: "双人操作"
+    enforce_pair: true
+    notes: "Action requiring initiator plus second admin-level person (R30, Appendix v6)."
+
+  - id: on_duty_roster
+    era: v6
+    en: "on-duty roster"
+    zh-Hans: "值班表"
+    zh_forbidden:
+      - "排班表"
+      - "当班表"
+      - "值班名单"
+    enforce_pair: true
+    notes: "Primary/backup rotation for alert routing (WP-012, DP §14.3, MP C35)."
+
+  - id: on_duty
+    era: v6
+    en: "on-duty"
+    en_aliases:
+      - "on duty"
+    zh-Hans: "值班"
+    zh_forbidden:
+      - "当班"
+      - "在班"
+    enforce_pair: true
+    notes: "Member holding current alert-routing slot (DP §14.3, WP-012, R32)."
+
+  - id: handover
+    era: v6
+    en: "handover"
+    en_aliases:
+      - "handovers"
+    zh-Hans: "交接"
+    zh_forbidden:
+      - "工作转交"
+    enforce_pair: true
+    notes: "Checklist reassigning owned items on deactivation or role removal (DP §14.3, WP-012, R31)."
+
+  - id: alert_inbox
+    era: v6
+    en: "alert inbox"
+    zh-Hans: "告警收件箱"
+    zh_forbidden:
+      - "警报收件箱"
+      - "报警收件箱"
+      - "告警箱"
+    enforce_pair: true
+    notes: "P18 alert management list (DP §14.3, WP-012, R32)."
+
+  - id: alert
+    era: v6
+    en: "alert"
+    en_aliases:
+      - "alerts"
+    zh-Hans: "告警"
+    zh_forbidden:
+      - "警报"
+      - "报警"
+    enforce_pair: true
+    notes: "Operational alert routed through on-duty roster (MP C35, R32)."
+
+  - id: acknowledge_alert
+    era: v6
+    en: "acknowledge"
+    en_aliases:
+      - "acknowledged"
+    zh-Hans: "确认收到"
+    zh_aliases:
+      - "确认"
+    zh_forbidden:
+      - "已阅"
+      - "知晓"
+    enforce_pair: true
+    key_prefixes:
+      - "admin.alerts."
+      - "admin.emergency.ack."
+      - "admin.emergency.already"
+      - "emergency.confirm.ack"
+      - "feishu.card.alert."
+    notes: "Acknowledging an alert stops escalation (DP §14.3 [A]; privacy notice uses 已阅读)."
+
+  - id: emergency_action
+    era: v6
+    en: "emergency action"
+    en_aliases:
+      - "emergency actions"
+    zh-Hans: "紧急操作"
+    zh_forbidden:
+      - "应急操作"
+      - "紧急动作"
+    enforce_pair: true
+    notes: "Confirmed re-authenticated admin actions on mobile and H5 (DP §14.3, R36)."
+
+  - id: e_level
+    era: v6
+    en: "E level"
+    en_aliases:
+      - "level E"
+    zh-Hans: "E 级"
+    zh_forbidden:
+      - "E 等级"
+      - "E 级别"
+      - "应急级别"
+    enforce_pair: true
+    notes: "Screen matrix level: read-only plus confirmed emergency actions (DP Appendix v6, §14.1, WP-230)."
+
+  - id: developer_info_and_signing
+    era: v6
+    en: "Developer info and signing"
+    zh-Hans: "开发者信息与签名"
+    zh_forbidden:
+      - "开发信息与签名"
+      - "开发者资料与签名"
+    enforce_pair: true
+    notes: "P19 tab name (DP §14.3, R44)."
+
+  - id: developer_accounts
+    era: v6
+    en: "developer account"
+    en_aliases:
+      - "developer accounts"
+    zh-Hans: "开发者账号"
+    zh_forbidden:
+      - "开发者账户"
+      - "开发账号"
+    enforce_pair: true
+    notes: "Apple and Google Play platform accounts (WP-012, DP §14.3, R44)."
+
+  - id: archive_remote
+    era: v6
+    en: "archive remote"
+    zh-Hans: "归档远程仓库"
+    zh_forbidden:
+      - "归档远端"
+      - "远程归档库"
+    enforce_pair: true
+    notes: "Git remote for permanent stage archive push (DP §14.3, WP-012, R40)."
+
+  - id: backup_target
+    era: v6
+    en: "backup target"
+    en_aliases:
+      - "backup targets"
+    zh-Hans: "备份目标"
+    zh_forbidden:
+      - "备份目的地"
+      - "备份终点"
+    enforce_pair: true
+    notes: "Off-site encrypted backup target (DP §14.3, WP-012, R41)."
+
+  - id: cloud_runner
+    era: v6
+    en: "cloud runner"
+    en_aliases:
+      - "cloud runners"
+    zh-Hans: "云端构建器"
+    zh_forbidden:
+      - "云构建器"
+      - "云端运行器"
+      - "云运行器"
+    enforce_pair: true
+    notes: "Hosted build runner such as GitHub Actions (DP §14.3, WP-012, R42)."
+
+  - id: unlimited
+    era: v6
+    en: "Unlimited"
+    zh-Hans: "不限"
+    zh_forbidden:
+      - "无限制"
+      - "无限额"
+      - "不限制"
+    enforce_pair: true
+    notes: "Displayed when any nullable budget field is null (DP §14.3, WP-012, R50)."
+
+  - id: baseline_8gb
+    era: v6
+    en: "8 GB baseline"
+    en_forbidden:
+      - "Lean hub"
+      - "lean hub"
+    zh-Hans: "8 GB 基准"
+    zh_forbidden:
+      - "精简档"
+      - "精简中枢"
+      - "8 GB 基线"
+      - "低配模式"
+    enforce_pair: true
+    notes: "Neutral display name for the lean hub profile; replaces v5 Lean hub / 精简档 (DP §14.3, WP-012, R46)."
+
+  - id: kill_switch
+    era: v6
+    en: "kill switch"
+    zh-Hans: "紧急停止开关"
+    zh_forbidden:
+      - "熔断开关"
+      - "总闸"
+      - "急停开关"
+    enforce_pair: true
+    notes: "Emergency switch halting new agent turns and automations (DP §14.3 [A])."
+
+  - id: wall_device
+    era: v6
+    en: "wall device"
+    en_aliases:
+      - "wall devices"
+    zh-Hans: "电视墙设备"
+    zh_forbidden:
+      - "大屏设备"
+      - "墙屏设备"
+    enforce_pair: true
+    notes: "Paired Apple TV or web browser display (DP §14.3 [A], R51)."
+
+  - id: wall_mode
+    era: v6
+    en: "wall mode"
+    zh-Hans: "电视墙模式"
+    zh_forbidden:
+      - "大屏模式"
+      - "墙屏模式"
+    enforce_pair: true
+    notes: "Per-device wall_device.mode: full (default), summary, ambient (DP Appendix v6, R51)."
+
+  - id: crash_reports
+    era: v6
+    en: "crash report"
+    en_aliases:
+      - "crash reports"
+    zh-Hans: "崩溃报告"
+    zh_forbidden:
+      - "闪退报告"
+      - "宕机报告"
+      - "崩溃日志"
+    enforce_pair: true
+    notes: "Allowlist-only diagnostic reports, on by default with member opt-out (WP-012, DP §14.3, R39)."
+
+  - id: my_diagnostics
+    era: v6
+    en: "My diagnostics"
+    zh-Hans: "我的诊断"
+    zh_aliases:
+      - "我的诊断数据"
+    zh_forbidden:
+      - "我的诊断日志"
+      - "个人诊断"
+    enforce_pair: true
+    notes: "Member's own crash report list in P17; DP §14.3 & MP C35 use 我的诊断, WP-012 draft noted 我的诊断数据 [A] (ADR 0065)."
+
+  - id: privacy_notice
+    era: v6
+    en: "privacy notice"
+    zh-Hans: "隐私说明"
+    zh_aliases:
+      - "隐私告知"
+    enforce_pair: true
+    notes: "Versioned bilingual recording disclosure acknowledged at first sign-in (DP §14.3, MP C35, R38)."
+
+  - id: windows_signing_provider
+    era: v6
+    en: "Windows signing provider"
+    en_aliases:
+      - "Windows signing providers"
+    zh-Hans: "Windows 签名提供方"
+    zh_forbidden:
+      - "Windows 签名服务商"
+      - "Windows 签名供应商"
+      - "Windows 签名器"
+    enforce_pair: true
+    notes: "Pluggable Windows signer: none, self_signed_test, local_pfx, external (DP Appendix v6, WP-230, R45)."
+
+  - id: unsigned
+    era: v6
+    en: "Unsigned"
+    zh-Hans: "未签名"
+    enforce_pair: true
+    key_prefixes:
+      - "signing.windows."
+    notes: "Artifact label when Windows signing provider is none (R45, MP C35)."
+
+  - id: test_signed_internal
+    era: v6
+    en: "Test-signed, internal only"
+    zh-Hans: "测试签名，仅限内部使用"
+    zh_aliases:
+      - "测试签名，仅限内部"
+    enforce_pair: true
+    notes: "Artifact label when Windows signing provider is self_signed_test (R45, DP §14.3)."
+
+  - id: hub_and_operations
+    era: v6
+    en: "Hub and operations"
+    zh-Hans: "中枢与运维"
+    enforce_pair: true
+    notes: "P18 admin screen title (DP §14.3, MP C35)."
+
+  - id: people_accounts_policies
+    era: v6
+    en: "People, accounts and policies"
+    zh-Hans: "人员、账号与策略"
+    enforce_pair: true
+    notes: "P19 admin screen title (DP §14.3, R34)."

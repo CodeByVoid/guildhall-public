@@ -1,0 +1,165 @@
+// ProjectService: projects, project membership and the project overview P04 (Dev Plan §2.3).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Projects and their members.
+service ProjectService {
+  // Lists projects the caller can see.
+  rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse);
+  // Returns one project.
+  rpc GetProject(GetProjectRequest) returns (GetProjectResponse);
+  // Creates a project (lead of the organization, admin).
+  rpc CreateProject(CreateProjectRequest) returns (CreateProjectResponse);
+  // Updates a project.
+  rpc UpdateProject(UpdateProjectRequest) returns (UpdateProjectResponse);
+  // Lists the project's members.
+  rpc ListMembers(ProjectServiceListMembersRequest) returns (ProjectServiceListMembersResponse);
+  // Adds a member to the project (lead, admin).
+  rpc AddMember(AddMemberRequest) returns (AddMemberResponse);
+  // Removes a member from the project (lead, admin).
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+  // P04 project overview.
+  rpc GetOverview(GetOverviewRequest) returns (GetOverviewResponse);
+}
+
+// A project (table `project`).
+message Project {
+  string id = 1;
+  string organization_id = 2;
+  string name = 3;
+  // Current archive stage key.
+  string stage = 4;
+  // Default backend: `hermes`, `claude_code`, `codex`, `acp:<name>`.
+  string default_backend = 5;
+  string feishu_group_id = 6;
+  string feishu_base_app = 7;
+  repeated string repository_ids = 8;
+  int64 created_at = 9;
+  int64 version = 10;
+  // Department the project belongs to, for `dept_lead` scope.
+  string department_id = 11;
+}
+
+// A project member (table `project_member`).
+message ProjectMember {
+  MemberRef member = 1;
+  // Optional project-level role override.
+  string role_override = 2;
+  repeated Role roles = 3;
+}
+
+// Request of ProjectService.ListProjects.
+message ListProjectsRequest {
+  string query = 1;
+  bool include_archived = 2;
+  string page_token = 3;
+}
+
+// Response of ProjectService.ListProjects.
+message ListProjectsResponse {
+  repeated Project projects = 1;
+  string next_page_token = 2;
+}
+
+// Request of ProjectService.GetProject.
+message GetProjectRequest {
+  string project_id = 1;
+}
+
+// Response of ProjectService.GetProject.
+message GetProjectResponse {
+  Project project = 1;
+}
+
+// Request of ProjectService.CreateProject.
+message CreateProjectRequest {
+  string idempotency_key = 1;
+  string organization_id = 2;
+  string name = 3;
+  string default_backend = 4;
+  string feishu_group_id = 5;
+  string department_id = 6;
+  // Remote URL of the first repository, if any.
+  string repository_url = 7;
+}
+
+// Response of ProjectService.CreateProject.
+message CreateProjectResponse {
+  Project project = 1;
+}
+
+// Request of ProjectService.UpdateProject. Absent fields are unchanged.
+message UpdateProjectRequest {
+  string idempotency_key = 1;
+  string project_id = 2;
+  int64 expected_version = 3;
+  optional string name = 4;
+  optional string default_backend = 5;
+  optional string feishu_group_id = 6;
+  optional string feishu_base_app = 7;
+  optional string department_id = 8;
+}
+
+// Response of ProjectService.UpdateProject.
+message UpdateProjectResponse {
+  Project project = 1;
+}
+
+// Request of ProjectService.ListMembers.
+message ProjectServiceListMembersRequest {
+  string project_id = 1;
+}
+
+// Response of ProjectService.ListMembers.
+message ProjectServiceListMembersResponse {
+  repeated ProjectMember members = 1;
+}
+
+// Request of ProjectService.AddMember.
+message AddMemberRequest {
+  string idempotency_key = 1;
+  string project_id = 2;
+  string member_id = 3;
+  string role_override = 4;
+}
+
+// Response of ProjectService.AddMember.
+message AddMemberResponse {
+  ProjectMember member = 1;
+}
+
+// Request of ProjectService.RemoveMember.
+message RemoveMemberRequest {
+  string idempotency_key = 1;
+  string project_id = 2;
+  string member_id = 3;
+}
+
+// Response of ProjectService.RemoveMember.
+message RemoveMemberResponse {}
+
+// Request of ProjectService.GetOverview.
+message GetOverviewRequest {
+  string project_id = 1;
+}
+
+// Response of ProjectService.GetOverview (P04).
+message GetOverviewResponse {
+  Project project = 1;
+  int32 open_threads = 2;
+  int32 running_turns = 3;
+  int32 queued_jobs = 4;
+  int32 open_backlog_items = 5;
+  // Stage documents still missing for the current stage.
+  int32 missing_documents = 6;
+  repeated string recent_thread_ids = 7;
+  // Spend this period; `cap_micro` absent = Unlimited.
+  int64 spend_micro = 8;
+  optional int64 cap_micro = 9;
+  repeated ProjectMember members = 10;
+}

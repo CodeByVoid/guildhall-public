@@ -1,0 +1,111 @@
+# Guild Hall Android ART Baseline Profile (Dev Plan §10.2, §10.8, Master Plan C31, WP-214).
+# Covers cold-start, authentication, session store, conformance reducers, Room cache,
+# V6 crash reporter, adaptive navigation shell, and streaming timeline hot paths.
+# Target: cold start to cached Home <= 1.5 s, streaming scroll < 1 % janky frames.
+
+# --- Application & Activity Cold Start ---
+Lcom/guildhall/android/GuildHallApplication;
+HSPLcom/guildhall/android/GuildHallApplication;->**(**)**
+Lcom/guildhall/android/MainActivity;
+HSPLcom/guildhall/android/MainActivity;->**(**)**
+Lcom/guildhall/android/AppController;
+HSPLcom/guildhall/android/AppController;->**(**)**
+Lcom/guildhall/android/BuildConfig;
+
+# --- Adaptive Navigation Shell, Sign-In, Privacy Notice Gate & Hub Status ---
+Lcom/guildhall/android/ui/GuildHallAppShellKt;
+HSPLcom/guildhall/android/ui/GuildHallAppShellKt;->**(**)**
+Lcom/guildhall/android/ui/ShellUiModel;
+HSPLcom/guildhall/android/ui/ShellUiModel;->**(**)**
+Lcom/guildhall/android/ui/GuildTab;
+Lcom/guildhall/android/ui/AuthFlowPhase;
+Lcom/guildhall/android/ui/SignInScreenKt;
+HSPLcom/guildhall/android/ui/SignInScreenKt;->**(**)**
+Lcom/guildhall/android/ui/PrivacyNoticeGateScreenKt;
+HSPLcom/guildhall/android/ui/PrivacyNoticeGateScreenKt;->**(**)**
+Lcom/guildhall/android/ui/HubStatusComponentsKt;
+HSPLcom/guildhall/android/ui/HubStatusComponentsKt;->**(**)**
+Lcom/guildhall/android/ui/SetupReadOnlyScreenKt;
+HSPLcom/guildhall/android/ui/SetupReadOnlyScreenKt;->**(**)**
+
+# --- Primary Home, Thread & Projects Hot Paths ---
+Lcom/guildhall/android/feature/home/HomeScreenKt;
+HSPLcom/guildhall/android/feature/home/HomeScreenKt;->**(**)**
+Lcom/guildhall/android/feature/home/HomeViewModel;
+HSPLcom/guildhall/android/feature/home/HomeViewModel;->**(**)**
+Lcom/guildhall/android/feature/thread/ThreadScreenKt;
+HSPLcom/guildhall/android/feature/thread/ThreadScreenKt;->**(**)**
+Lcom/guildhall/android/feature/thread/ThreadViewModel;
+HSPLcom/guildhall/android/feature/thread/ThreadViewModel;->**(**)**
+Lcom/guildhall/android/feature/projects/ProjectsScreenKt;
+HSPLcom/guildhall/android/feature/projects/ProjectsScreenKt;->**(**)**
+Lcom/guildhall/android/feature/projects/ProjectsViewModel;
+HSPLcom/guildhall/android/feature/projects/ProjectsViewModel;->**(**)**
+Lcom/guildhall/android/feature/admin/AdminHubScreenKt;
+HSPLcom/guildhall/android/feature/admin/AdminHubScreenKt;->**(**)**
+Lcom/guildhall/android/feature/admin/AndroidBiometricEmergencyAuthenticator;
+HSPLcom/guildhall/android/feature/admin/AndroidBiometricEmergencyAuthenticator;->**(**)**
+
+# --- SessionStore, Networking, Stream & DeepLinkRouter (:core:net) ---
+Lcom/guildhall/core/net/AndroidKeystoreSessionStore;
+HSPLcom/guildhall/core/net/AndroidKeystoreSessionStore;->**(**)**
+Lcom/guildhall/core/net/SessionPersistence;
+Lcom/guildhall/core/net/PersistedSession;
+Lcom/guildhall/core/net/SingleFlightTokenManager;
+HSPLcom/guildhall/core/net/SingleFlightTokenManager;->**(**)**
+Lcom/guildhall/core/net/GuildOkHttpFactory;
+HSPLcom/guildhall/core/net/GuildOkHttpFactory;->**(**)**
+Lcom/guildhall/core/net/GuildRpcClient;
+HSPLcom/guildhall/core/net/GuildRpcClient;->**(**)**
+Lcom/guildhall/core/net/StreamClient;
+HSPLcom/guildhall/core/net/StreamClient;->**(**)**
+Lcom/guildhall/core/net/ForegroundSocketController;
+HSPLcom/guildhall/core/net/ForegroundSocketController;->**(**)**
+Lcom/guildhall/core/net/DeepLinkRouter;
+HSPLcom/guildhall/core/net/DeepLinkRouter;->**(**)**
+
+# --- Conformance Reducers, Stores, Room Cache, Outbox & CrashReporter (:core:data) ---
+Lcom/guildhall/core/data/reducers/ThreadReducer;
+HSPLcom/guildhall/core/data/reducers/ThreadReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/HubReducer;
+HSPLcom/guildhall/core/data/reducers/HubReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/MeReducer;
+HSPLcom/guildhall/core/data/reducers/MeReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/BuildqReducer;
+HSPLcom/guildhall/core/data/reducers/BuildqReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/ProjectReducer;
+HSPLcom/guildhall/core/data/reducers/ProjectReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/JobReducer;
+HSPLcom/guildhall/core/data/reducers/JobReducer;->**(**)**
+Lcom/guildhall/core/data/reducers/TopicReducers;
+HSPLcom/guildhall/core/data/reducers/TopicReducers;->**(**)**
+Lcom/guildhall/core/data/reducers/ProtoMappers;
+HSPLcom/guildhall/core/data/reducers/ProtoMappers;->**(**)**
+Lcom/guildhall/core/data/stores/HubStatusStore;
+HSPLcom/guildhall/core/data/stores/HubStatusStore;->**(**)**
+Lcom/guildhall/core/data/stores/PrivacyGateStore;
+HSPLcom/guildhall/core/data/stores/PrivacyGateStore;->**(**)**
+Lcom/guildhall/core/data/db/GuildCacheDatabase;
+HSPLcom/guildhall/core/data/db/GuildCacheDatabase;->**(**)**
+Lcom/guildhall/core/data/db/TopicCacheRepository;
+HSPLcom/guildhall/core/data/db/TopicCacheRepository;->**(**)**
+Lcom/guildhall/core/data/outbox/OutboxManager;
+HSPLcom/guildhall/core/data/outbox/OutboxManager;->**(**)**
+Lcom/guildhall/core/data/outbox/OutboxRetryWorker;
+HSPLcom/guildhall/core/data/outbox/OutboxRetryWorker;->**(**)**
+Lcom/guildhall/core/data/diagnostics/CrashReporter;
+HSPLcom/guildhall/core/data/diagnostics/CrashReporter;->**(**)**
+Lcom/guildhall/core/data/diagnostics/CrashFileStore;
+HSPLcom/guildhall/core/data/diagnostics/CrashFileStore;->**(**)**
+Lcom/guildhall/core/data/diagnostics/CrashReportingPolicy;
+
+# --- Design System, Bilingual L10n & Release Policy ---
+Lcom/guildhall/core/designsystem/GuildThemeKt;
+HSPLcom/guildhall/core/designsystem/GuildThemeKt;->**(**)**
+Lcom/guildhall/core/designsystem/GuildComponentsKt;
+HSPLcom/guildhall/core/designsystem/GuildComponentsKt;->**(**)**
+Lcom/guildhall/core/l10n/GuildL10nKt;
+HSPLcom/guildhall/core/l10n/GuildL10nKt;->**(**)**
+Lcom/guildhall/core/l10n/GuildLocale;
+Lcom/guildhall/android/release/ReleaseDistributionPolicy;
+HSPLcom/guildhall/android/release/ReleaseDistributionPolicy;->**(**)**

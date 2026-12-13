@@ -1,0 +1,15 @@
+id: "web-003"
+project_type: "web"
+title: "WebSocket JSON stream reducer conformance"
+prompt: "Pass all shared contracts/conformance reducer fixtures for thread, buildq, hub, and me topics."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- conformance"
+  must_change_globs:
+    - "web/src/stream/**/*.ts"
+  must_not_change_globs:
+    - "contracts/conformance/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

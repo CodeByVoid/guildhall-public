@@ -1,0 +1,19 @@
+version: "2"
+linters:
+  enable:
+    - forbidigo
+  settings:
+    forbidigo:
+      forbid:
+        - pattern: '^os\.RemoveAll$'
+          msg: "only internal/cleanup may delete trees (Dev Plan §22.1 rule 4, Master Plan 12.7)"
+      analyze-types: true
+  exclusions:
+    rules:
+      - path: internal/cleanup/
+        linters: [forbidigo]
+      - path: _test\.go
+        linters: [forbidigo]
+formatters:
+  enable:
+    - gofmt

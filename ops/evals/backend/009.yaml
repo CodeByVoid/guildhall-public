@@ -1,0 +1,15 @@
+id: "backend-009"
+project_type: "backend"
+title: "Hub profile memory cap enforcement"
+prompt: "Refuse config overrides that attempt to raise caps above profile.Caps for the 8 GB lean reference baseline."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/profile/..."
+  must_change_globs:
+    - "internal/profile/*.go"
+  must_not_change_globs:
+    - "internal/profile/caps.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

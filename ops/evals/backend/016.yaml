@@ -1,0 +1,16 @@
+id: "backend-016"
+project_type: "backend"
+title: "Secret redaction in structured logs and audit"
+prompt: "Scrub bearer tokens, API keys, and PEM blocks before writing audit details or slog records."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/audit/... ./internal/secrets/..."
+  must_change_globs:
+    - "internal/audit/*.go"
+    - "internal/secrets/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

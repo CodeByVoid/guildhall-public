@@ -1,0 +1,297 @@
+// Git archive remote, off-site backup targets and backups (V6-8, R40, R41; Master Plan C22).
+// Message file for AdminService. Secret values are write-only and never returned.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// How guildd authenticates to a Git remote.
+enum GitAuthKind {
+  GIT_AUTH_KIND_UNSPECIFIED = 0;
+  // The hub generates an ed25519 key and shows the public key to copy.
+  GIT_AUTH_KIND_SSH_DEPLOY_KEY = 1;
+  // Write-only token, never shown again.
+  GIT_AUTH_KIND_HTTPS_TOKEN = 2;
+}
+
+// Archive layout on the remote.
+enum ArchiveLayout {
+  ARCHIVE_LAYOUT_UNSPECIFIED = 0;
+  // URL template containing `{project}`.
+  ARCHIVE_LAYOUT_REPO_PER_PROJECT = 1;
+  // One repository, branch `archive/{project}`.
+  ARCHIVE_LAYOUT_SINGLE_REPO = 2;
+}
+
+// Status of the archive remote (Master Plan 7.14).
+enum ArchiveRemoteStatus {
+  ARCHIVE_REMOTE_STATUS_UNSPECIFIED = 0;
+  ARCHIVE_REMOTE_STATUS_UNCONFIGURED = 1;
+  ARCHIVE_REMOTE_STATUS_UNTESTED = 2;
+  ARCHIVE_REMOTE_STATUS_OK = 3;
+  ARCHIVE_REMOTE_STATUS_FAILING = 4;
+}
+
+// Push state of one project's archive.
+message ArchiveProjectPush {
+  string project_id = 1;
+  string project_name = 2;
+  string last_pushed_commit = 3;
+  optional int64 last_push_at = 4;
+  optional int64 oldest_unpushed_at = 5;
+  int32 consecutive_failures = 6;
+  string last_error = 7;
+}
+
+// The Git archive remote (table `archive_remote`, one per hub).
+message ArchiveRemote {
+  string url = 1;
+  GitAuthKind auth_kind = 2;
+  // True when a token or deploy key is stored; the value is never returned.
+  bool secret_set = 3;
+  // OpenSSH public key to copy into the Git host (ssh_deploy_key only).
+  string ssh_public_key = 4;
+  // Pinned SSH host key fingerprint.
+  string host_key_fingerprint = 5;
+  ArchiveLayout layout = 6;
+  // repo_per_project: URL template; single_repo: branch template (default `archive/{project}`).
+  string url_template = 7;
+  string branch_template = 8;
+  ArchiveRemoteStatus status = 9;
+  optional int64 last_push_at = 10;
+  optional int64 lag_seconds = 11;
+  repeated ArchiveProjectPush projects = 12;
+  TestResult last_test = 13;
+  int64 version = 14;
+}
+
+// A draft Git remote configuration for a Test method without saving.
+message GitRemoteDraft {
+  string url = 1;
+  GitAuthKind auth_kind = 2;
+  // Write-only.
+  string token = 3;
+}
+
+// Request of AdminService.GetArchiveRemote.
+message GetArchiveRemoteRequest {}
+
+// Response of AdminService.GetArchiveRemote.
+message GetArchiveRemoteResponse {
+  // Absent when unconfigured.
+  ArchiveRemote remote = 1;
+}
+
+// Request of AdminService.SaveArchiveRemote. Replacing stored credentials is two-person.
+message SaveArchiveRemoteRequest {
+  string idempotency_key = 1;
+  string url = 2;
+  GitAuthKind auth_kind = 3;
+  // Write-only (https_token).
+  optional string token = 4;
+  // Generate a new deploy key (ssh_deploy_key).
+  bool generate_ssh_key = 5;
+  ArchiveLayout layout = 6;
+  string url_template = 7;
+  string branch_template = 8;
+  // Fingerprint the admin confirmed after the first successful test.
+  optional string confirm_host_key = 9;
+  int64 expected_version = 10;
+}
+
+// Response of AdminService.SaveArchiveRemote.
+message SaveArchiveRemoteResponse {
+  ArchiveRemote remote = 1;
+  TwoPersonPending two_person = 2;
+}
+
+// Request of AdminService.TestArchiveRemote: the saved config or a draft.
+message TestArchiveRemoteRequest {
+  bool use_saved = 1;
+  GitRemoteDraft draft = 2;
+}
+
+// Response of AdminService.TestArchiveRemote: checks dns, tcp_tls or ssh_host_key, auth, read, write.
+message TestArchiveRemoteResponse {
+  TestResult result = 1;
+}
+
+// Kinds of backup target.
+enum BackupTargetKind {
+  BACKUP_TARGET_KIND_UNSPECIFIED = 0;
+  BACKUP_TARGET_KIND_EXTERNAL_DISK = 1;
+  BACKUP_TARGET_KIND_NAS = 2;
+  BACKUP_TARGET_KIND_S3 = 3;
+  BACKUP_TARGET_KIND_GIT = 4;
+}
+
+// Non-secret configuration of an external disk target.
+message ExternalDiskConfig {
+  string mount_path = 1;
+  string volume_uuid = 2;
+}
+
+// Non-secret configuration of a NAS target.
+message NasConfig {
+  // `smb` or `nfs`.
+  string protocol = 1;
+  string path = 2;
+  string username = 3;
+}
+
+// Non-secret configuration of an S3-compatible target.
+message S3Config {
+  string endpoint = 1;
+  string bucket = 2;
+  string prefix = 3;
+  string region = 4;
+  string access_key_id = 5;
+}
+
+// Non-secret configuration of a Git target (small encrypted sets).
+message GitTargetConfig {
+  string url = 1;
+  GitAuthKind auth_kind = 2;
+  string ssh_public_key = 3;
+}
+
+// An off-site backup target (table `backup_target`).
+message BackupTarget {
+  string id = 1;
+  string name = 2;
+  BackupTargetKind kind = 3;
+  // Non-secret configuration for the kind.
+  oneof config {
+    ExternalDiskConfig external_disk = 4;
+    NasConfig nas = 5;
+    S3Config s3 = 6;
+    GitTargetConfig git = 7;
+  }
+  bool secret_set = 8;
+  // Extra age recipients; hub and break-glass are always added.
+  repeated string extra_recipients = 9;
+  bool enabled = 10;
+  TestResult last_test = 11;
+  optional int64 last_backup_at = 12;
+  TestResult last_restore_test = 13;
+  int64 version = 14;
+}
+
+// Request of AdminService.ListBackupTargets.
+message ListBackupTargetsRequest {}
+
+// Response of AdminService.ListBackupTargets.
+message ListBackupTargetsResponse {
+  repeated BackupTarget targets = 1;
+}
+
+// Request of AdminService.SaveBackupTarget. Replacing a stored secret is two-person.
+message SaveBackupTargetRequest {
+  string idempotency_key = 1;
+  optional string id = 2;
+  string name = 3;
+  BackupTargetKind kind = 4;
+  // Non-secret configuration for the kind.
+  oneof config {
+    ExternalDiskConfig external_disk = 5;
+    NasConfig nas = 6;
+    S3Config s3 = 7;
+    GitTargetConfig git = 8;
+  }
+  // Write-only: S3 secret, NAS password or Git token.
+  optional string secret = 9;
+  repeated string extra_recipients = 10;
+  bool enabled = 11;
+  int64 expected_version = 12;
+}
+
+// Response of AdminService.SaveBackupTarget.
+message SaveBackupTargetResponse {
+  BackupTarget target = 1;
+  TwoPersonPending two_person = 2;
+}
+
+// Request of AdminService.DeleteBackupTarget. Sets already on the target are left there.
+message DeleteBackupTargetRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  string confirm_name = 3;
+}
+
+// Response of AdminService.DeleteBackupTarget.
+message DeleteBackupTargetResponse {
+  TwoPersonPending two_person = 1;
+}
+
+// Request of AdminService.TestBackupTarget: a saved target or a draft.
+message TestBackupTargetRequest {
+  string id = 1;
+  SaveBackupTargetRequest draft = 2;
+}
+
+// Response of AdminService.TestBackupTarget: reachability, auth, write_probe, free space.
+message TestBackupTargetResponse {
+  TestResult result = 1;
+}
+
+// Request of AdminService.RunBackupTest (async).
+message RunBackupTestRequest {
+  string idempotency_key = 1;
+  string target_id = 2;
+}
+
+// Response of AdminService.RunBackupTest; progress arrives as `test.progress` and `test.completed`.
+message RunBackupTestResponse {
+  string test_id = 1;
+}
+
+// Request of AdminService.RunRestoreTest (async).
+message RunRestoreTestRequest {
+  string idempotency_key = 1;
+  string target_id = 2;
+  // Default: the latest set.
+  optional string set_id = 3;
+}
+
+// Response of AdminService.RunRestoreTest.
+message RunRestoreTestResponse {
+  string test_id = 1;
+}
+
+// A backup set (Master Plan C22).
+message BackupSet {
+  string id = 1;
+  // `hourly`, `daily`, `weekly`, `manual`.
+  string tier = 2;
+  string target_id = 3;
+  int64 created_at = 4;
+  int64 size_bytes = 5;
+  bool verified = 6;
+}
+
+// Request of AdminService.ListBackups.
+message ListBackupsRequest {
+  string target_id = 1;
+  string page_token = 2;
+}
+
+// Response of AdminService.ListBackups.
+message ListBackupsResponse {
+  repeated BackupSet sets = 1;
+  string next_page_token = 2;
+}
+
+// Request of AdminService.RunBackupNow.
+message RunBackupNowRequest {
+  string idempotency_key = 1;
+  // Empty = every enabled target.
+  string target_id = 2;
+}
+
+// Response of AdminService.RunBackupNow.
+message RunBackupNowResponse {
+  string job_id = 1;
+}

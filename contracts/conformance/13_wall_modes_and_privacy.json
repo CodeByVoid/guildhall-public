@@ -1,0 +1,610 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "13_wall_modes_and_privacy",
+  "description": "TV wall topic: default WALL_MODE_FULL (R51) includes shared thread recent text and build log tail (never private threads, §0.2 item 27), mode change triggers Resync(permission_changed), summary strips recent/log_tail while keeping titles, ambient strips titles, recent and log_tail.",
+  "topic": "wall",
+  "topic_kind": "wall",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Snapshot with UNSPECIFIED mode defaults to WALL_MODE_FULL (R51) showing shared threads only",
+      "frame": {
+        "snapshot": {
+          "seq": "1",
+          "topic": "wall",
+          "wall": {
+            "generatedAt": "1797120002000",
+            "language": "zh-Hans",
+            "projects": [
+              {
+                "name": "Guild Hall Core",
+                "openThreads": 3,
+                "projectId": "prj_01J00000000000000000000001",
+                "runningTurns": 1,
+                "stage": "phase-0"
+              }
+            ],
+            "queue": {
+              "heavyWindowEnd": "02:00",
+              "heavyWindowStart": "22:00",
+              "length": 1,
+              "logTail": [
+                "Compiling GuildKitCore...",
+                "Linking GuildHallMac..."
+              ],
+              "runningJobId": "job_01J00000000000000000000001",
+              "runningRouteLabel": "node: Lin's Mac Studio",
+              "runningTitle": "Archive iOS app"
+            },
+            "scope": "all",
+            "threads": [
+              {
+                "activeMemberNames": [
+                  "Lin"
+                ],
+                "projectId": "prj_01J00000000000000000000001",
+                "recent": [
+                  {
+                    "at": "1797120001000",
+                    "senderName": "Lin",
+                    "text": "Add /healthz returning 200 OK"
+                  },
+                  {
+                    "at": "1797120002000",
+                    "isAgent": true,
+                    "senderName": "Hermes",
+                    "text": "Added handler and passing unit test."
+                  }
+                ],
+                "status": "running",
+                "threadId": "thr_01J00000000000000000000001",
+                "title": "Add /healthz endpoint",
+                "updatedAt": "1797120002000"
+              }
+            ]
+          }
+        }
+      },
+      "expect_state": {
+        "generated_at": 1797120002000,
+        "has_snapshot": true,
+        "language": "zh-Hans",
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "mode": "WALL_MODE_FULL",
+        "needs_resync": false,
+        "projects": [
+          {
+            "name": "Guild Hall Core",
+            "open_threads": 3,
+            "project_id": "prj_01J00000000000000000000001",
+            "running_turns": 1,
+            "stage": "phase-0"
+          }
+        ],
+        "queue": {
+          "heavy_window_active": false,
+          "heavy_window_end": "02:00",
+          "heavy_window_start": "22:00",
+          "length": 1,
+          "log_tail": [
+            "Compiling GuildKitCore...",
+            "Linking GuildHallMac..."
+          ],
+          "run_now_at": null,
+          "run_now_by_name": "",
+          "running_job_id": "job_01J00000000000000000000001",
+          "running_route_label": "node: Lin's Mac Studio",
+          "running_title": "Archive iOS app"
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "scope": "all",
+        "threads": [
+          {
+            "active_member_names": [
+              "Lin"
+            ],
+            "project_id": "prj_01J00000000000000000000001",
+            "recent": [
+              {
+                "at": 1797120001000,
+                "is_agent": false,
+                "sender_name": "Lin",
+                "text": "Add /healthz returning 200 OK"
+              },
+              {
+                "at": 1797120002000,
+                "is_agent": true,
+                "sender_name": "Hermes",
+                "text": "Added handler and passing unit test."
+              }
+            ],
+            "status": "running",
+            "thread_id": "thr_01J00000000000000000000001",
+            "title": "Add /healthz endpoint",
+            "updated_at": 1797120002000
+          }
+        ],
+        "topic": "wall"
+      }
+    },
+    {
+      "step": 2,
+      "comment": "wall.updated in WALL_MODE_FULL updates queue with manual run_now attribution",
+      "frame": {
+        "event": {
+          "at": "1797120005000",
+          "seq": "2",
+          "topic": "wall",
+          "type": "wall.updated",
+          "wallUpdated": {
+            "generatedAt": "1797120005000",
+            "language": "zh-Hans",
+            "mode": "WALL_MODE_FULL",
+            "projects": [
+              {
+                "name": "Guild Hall Core",
+                "openThreads": 3,
+                "projectId": "prj_01J00000000000000000000001",
+                "runningTurns": 1,
+                "stage": "phase-0"
+              }
+            ],
+            "queue": {
+              "heavyWindowActive": true,
+              "heavyWindowEnd": "02:00",
+              "heavyWindowStart": "22:00",
+              "length": 1,
+              "logTail": [
+                "Archive succeeded"
+              ],
+              "runNowAt": "1797120004500",
+              "runNowByName": "Lin",
+              "runningJobId": "job_01J00000000000000000000001",
+              "runningRouteLabel": "hub",
+              "runningTitle": "Archive iOS app"
+            },
+            "scope": "all",
+            "threads": [
+              {
+                "activeMemberNames": [
+                  "Lin"
+                ],
+                "projectId": "prj_01J00000000000000000000001",
+                "recent": [
+                  {
+                    "at": "1797120001000",
+                    "senderName": "Lin",
+                    "text": "Add /healthz returning 200 OK"
+                  },
+                  {
+                    "at": "1797120002000",
+                    "isAgent": true,
+                    "senderName": "Hermes",
+                    "text": "Added handler and passing unit test."
+                  }
+                ],
+                "status": "running",
+                "threadId": "thr_01J00000000000000000000001",
+                "title": "Add /healthz endpoint",
+                "updatedAt": "1797120002000"
+              }
+            ]
+          }
+        }
+      },
+      "expect_state": {
+        "generated_at": 1797120005000,
+        "has_snapshot": true,
+        "language": "zh-Hans",
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "mode": "WALL_MODE_FULL",
+        "needs_resync": false,
+        "projects": [
+          {
+            "name": "Guild Hall Core",
+            "open_threads": 3,
+            "project_id": "prj_01J00000000000000000000001",
+            "running_turns": 1,
+            "stage": "phase-0"
+          }
+        ],
+        "queue": {
+          "heavy_window_active": true,
+          "heavy_window_end": "02:00",
+          "heavy_window_start": "22:00",
+          "length": 1,
+          "log_tail": [
+            "Archive succeeded"
+          ],
+          "run_now_at": 1797120004500,
+          "run_now_by_name": "Lin",
+          "running_job_id": "job_01J00000000000000000000001",
+          "running_route_label": "hub",
+          "running_title": "Archive iOS app"
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "scope": "all",
+        "threads": [
+          {
+            "active_member_names": [
+              "Lin"
+            ],
+            "project_id": "prj_01J00000000000000000000001",
+            "recent": [
+              {
+                "at": 1797120001000,
+                "is_agent": false,
+                "sender_name": "Lin",
+                "text": "Add /healthz returning 200 OK"
+              },
+              {
+                "at": 1797120002000,
+                "is_agent": true,
+                "sender_name": "Hermes",
+                "text": "Added handler and passing unit test."
+              }
+            ],
+            "status": "running",
+            "thread_id": "thr_01J00000000000000000000001",
+            "title": "Add /healthz endpoint",
+            "updated_at": 1797120002000
+          }
+        ],
+        "topic": "wall"
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Admin changes wall mode to SUMMARY -\u003e hub sends Resync(permission_changed) per C2",
+      "frame": {
+        "resync": {
+          "reason": "permission_changed",
+          "topic": "wall"
+        }
+      },
+      "expect_state": {
+        "generated_at": 1797120005000,
+        "has_snapshot": true,
+        "language": "zh-Hans",
+        "last_outcome": "resync",
+        "last_seq": 2,
+        "mode": "WALL_MODE_FULL",
+        "needs_resync": true,
+        "projects": [
+          {
+            "name": "Guild Hall Core",
+            "open_threads": 3,
+            "project_id": "prj_01J00000000000000000000001",
+            "running_turns": 1,
+            "stage": "phase-0"
+          }
+        ],
+        "queue": {
+          "heavy_window_active": true,
+          "heavy_window_end": "02:00",
+          "heavy_window_start": "22:00",
+          "length": 1,
+          "log_tail": [
+            "Archive succeeded"
+          ],
+          "run_now_at": 1797120004500,
+          "run_now_by_name": "Lin",
+          "running_job_id": "job_01J00000000000000000000001",
+          "running_route_label": "hub",
+          "running_title": "Archive iOS app"
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "permission_changed",
+        "scope": "all",
+        "threads": [
+          {
+            "active_member_names": [
+              "Lin"
+            ],
+            "project_id": "prj_01J00000000000000000000001",
+            "recent": [
+              {
+                "at": 1797120001000,
+                "is_agent": false,
+                "sender_name": "Lin",
+                "text": "Add /healthz returning 200 OK"
+              },
+              {
+                "at": 1797120002000,
+                "is_agent": true,
+                "sender_name": "Hermes",
+                "text": "Added handler and passing unit test."
+              }
+            ],
+            "status": "running",
+            "thread_id": "thr_01J00000000000000000000001",
+            "title": "Add /healthz endpoint",
+            "updated_at": 1797120002000
+          }
+        ],
+        "topic": "wall"
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Wall reconnects and receives WALL_MODE_SUMMARY snapshot (recent[] and log_tail[] strictly empty)",
+      "frame": {
+        "snapshot": {
+          "seq": "3",
+          "topic": "wall",
+          "wall": {
+            "generatedAt": "1797120006000",
+            "language": "zh-Hans",
+            "mode": "WALL_MODE_SUMMARY",
+            "projects": [
+              {
+                "name": "Guild Hall Core",
+                "openThreads": 3,
+                "projectId": "prj_01J00000000000000000000001",
+                "runningTurns": 1,
+                "stage": "phase-0"
+              }
+            ],
+            "queue": {
+              "heavyWindowEnd": "02:00",
+              "heavyWindowStart": "22:00",
+              "length": 1,
+              "logTail": [
+                "Compiling GuildKitCore...",
+                "Linking GuildHallMac..."
+              ],
+              "runningJobId": "job_01J00000000000000000000001",
+              "runningRouteLabel": "node: Lin's Mac Studio",
+              "runningTitle": "Archive iOS app"
+            },
+            "scope": "all",
+            "threads": [
+              {
+                "activeMemberNames": [
+                  "Lin"
+                ],
+                "projectId": "prj_01J00000000000000000000001",
+                "recent": [
+                  {
+                    "at": "1797120001000",
+                    "senderName": "Lin",
+                    "text": "Add /healthz returning 200 OK"
+                  },
+                  {
+                    "at": "1797120002000",
+                    "isAgent": true,
+                    "senderName": "Hermes",
+                    "text": "Added handler and passing unit test."
+                  }
+                ],
+                "status": "running",
+                "threadId": "thr_01J00000000000000000000001",
+                "title": "Add /healthz endpoint",
+                "updatedAt": "1797120002000"
+              }
+            ]
+          }
+        }
+      },
+      "expect_state": {
+        "generated_at": 1797120006000,
+        "has_snapshot": true,
+        "language": "zh-Hans",
+        "last_outcome": "snapshot",
+        "last_seq": 3,
+        "mode": "WALL_MODE_SUMMARY",
+        "needs_resync": false,
+        "projects": [
+          {
+            "name": "Guild Hall Core",
+            "open_threads": 3,
+            "project_id": "prj_01J00000000000000000000001",
+            "running_turns": 1,
+            "stage": "phase-0"
+          }
+        ],
+        "queue": {
+          "heavy_window_active": false,
+          "heavy_window_end": "02:00",
+          "heavy_window_start": "22:00",
+          "length": 1,
+          "log_tail": [],
+          "run_now_at": null,
+          "run_now_by_name": "",
+          "running_job_id": "job_01J00000000000000000000001",
+          "running_route_label": "node: Lin's Mac Studio",
+          "running_title": "Archive iOS app"
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "scope": "all",
+        "threads": [
+          {
+            "active_member_names": [
+              "Lin"
+            ],
+            "project_id": "prj_01J00000000000000000000001",
+            "recent": [],
+            "status": "running",
+            "thread_id": "thr_01J00000000000000000000001",
+            "title": "Add /healthz endpoint",
+            "updated_at": 1797120002000
+          }
+        ],
+        "topic": "wall"
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Wall mode changes to AMBIENT -\u003e hub sends Resync(permission_changed)",
+      "frame": {
+        "resync": {
+          "reason": "permission_changed",
+          "topic": "wall"
+        }
+      },
+      "expect_state": {
+        "generated_at": 1797120006000,
+        "has_snapshot": true,
+        "language": "zh-Hans",
+        "last_outcome": "resync",
+        "last_seq": 3,
+        "mode": "WALL_MODE_SUMMARY",
+        "needs_resync": true,
+        "projects": [
+          {
+            "name": "Guild Hall Core",
+            "open_threads": 3,
+            "project_id": "prj_01J00000000000000000000001",
+            "running_turns": 1,
+            "stage": "phase-0"
+          }
+        ],
+        "queue": {
+          "heavy_window_active": false,
+          "heavy_window_end": "02:00",
+          "heavy_window_start": "22:00",
+          "length": 1,
+          "log_tail": [],
+          "run_now_at": null,
+          "run_now_by_name": "",
+          "running_job_id": "job_01J00000000000000000000001",
+          "running_route_label": "node: Lin's Mac Studio",
+          "running_title": "Archive iOS app"
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "permission_changed",
+        "scope": "all",
+        "threads": [
+          {
+            "active_member_names": [
+              "Lin"
+            ],
+            "project_id": "prj_01J00000000000000000000001",
+            "recent": [],
+            "status": "running",
+            "thread_id": "thr_01J00000000000000000000001",
+            "title": "Add /healthz endpoint",
+            "updated_at": 1797120002000
+          }
+        ],
+        "topic": "wall"
+      }
+    },
+    {
+      "step": 6,
+      "comment": "Wall reconnects and receives WALL_MODE_AMBIENT snapshot (no titles, recent[], or log_tail[])",
+      "frame": {
+        "snapshot": {
+          "seq": "4",
+          "topic": "wall",
+          "wall": {
+            "generatedAt": "1797120007000",
+            "language": "zh-Hans",
+            "mode": "WALL_MODE_AMBIENT",
+            "projects": [
+              {
+                "name": "Guild Hall Core",
+                "openThreads": 3,
+                "projectId": "prj_01J00000000000000000000001",
+                "runningTurns": 1,
+                "stage": "phase-0"
+              }
+            ],
+            "queue": {
+              "heavyWindowEnd": "02:00",
+              "heavyWindowStart": "22:00",
+              "length": 1,
+              "logTail": [
+                "Compiling GuildKitCore...",
+                "Linking GuildHallMac..."
+              ],
+              "runningJobId": "job_01J00000000000000000000001",
+              "runningRouteLabel": "node: Lin's Mac Studio",
+              "runningTitle": "Archive iOS app"
+            },
+            "scope": "all",
+            "threads": [
+              {
+                "activeMemberNames": [
+                  "Lin"
+                ],
+                "projectId": "prj_01J00000000000000000000001",
+                "recent": [
+                  {
+                    "at": "1797120001000",
+                    "senderName": "Lin",
+                    "text": "Add /healthz returning 200 OK"
+                  },
+                  {
+                    "at": "1797120002000",
+                    "isAgent": true,
+                    "senderName": "Hermes",
+                    "text": "Added handler and passing unit test."
+                  }
+                ],
+                "status": "running",
+                "threadId": "thr_01J00000000000000000000001",
+                "title": "Add /healthz endpoint",
+                "updatedAt": "1797120002000"
+              }
+            ]
+          }
+        }
+      },
+      "expect_state": {
+        "generated_at": 1797120007000,
+        "has_snapshot": true,
+        "language": "zh-Hans",
+        "last_outcome": "snapshot",
+        "last_seq": 4,
+        "mode": "WALL_MODE_AMBIENT",
+        "needs_resync": false,
+        "projects": [
+          {
+            "name": "Guild Hall Core",
+            "open_threads": 3,
+            "project_id": "prj_01J00000000000000000000001",
+            "running_turns": 1,
+            "stage": "phase-0"
+          }
+        ],
+        "queue": {
+          "heavy_window_active": false,
+          "heavy_window_end": "02:00",
+          "heavy_window_start": "22:00",
+          "length": 1,
+          "log_tail": [],
+          "run_now_at": null,
+          "run_now_by_name": "",
+          "running_job_id": "job_01J00000000000000000000001",
+          "running_route_label": "node: Lin's Mac Studio",
+          "running_title": "Archive iOS app"
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "scope": "all",
+        "threads": [
+          {
+            "active_member_names": [
+              "Lin"
+            ],
+            "project_id": "prj_01J00000000000000000000001",
+            "recent": [],
+            "status": "running",
+            "thread_id": "thr_01J00000000000000000000001",
+            "title": "",
+            "updated_at": 1797120002000
+          }
+        ],
+        "topic": "wall"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "volume_name": "Guild Hall",
+  "app_name": "GuildHallMac.app",
+  "window": {
+    "x": 200,
+    "y": 140,
+    "width": 600,
+    "height": 400
+  },
+  "icon_size": 112,
+  "text_size": 13,
+  "contents": [
+    {
+      "name": "GuildHallMac.app",
+      "type": "app",
+      "x": 160,
+      "y": 190
+    },
+    {
+      "name": "Applications",
+      "type": "symlink",
+      "target": "/Applications",
+      "x": 440,
+      "y": 190
+    }
+  ],
+  "filesystem": "APFS",
+  "format": "UDZO",
+  "zlib_level": 9,
+  "max_bundle_size_bytes": 41943040
+}

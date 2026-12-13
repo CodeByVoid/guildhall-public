@@ -1,0 +1,15 @@
+id: "mobile-012"
+project_type: "mobile"
+title: "iOS VoiceOver navigation on P02 home feed"
+prompt: "Group thread cards into single VoiceOver elements with custom actions for mute, pin, and open."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter HomeAccessibilityTests"
+  must_change_globs:
+    - "apple/GuildHall/Features/Home/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

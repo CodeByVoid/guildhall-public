@@ -1,0 +1,111 @@
+// Guided checklist wizards (V6-11, R44; tables `checklist_run`, `checklist_step`; Dev Plan §21.20).
+// Message file for SigningService.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Checklist kinds.
+enum ChecklistKind {
+  CHECKLIST_KIND_UNSPECIFIED = 0;
+  CHECKLIST_KIND_ADD_APP = 1;
+  CHECKLIST_KIND_ADD_RELEASE_MANAGER = 2;
+  CHECKLIST_KIND_REMOVE_RELEASE_MANAGER = 3;
+}
+
+// State of a checklist run.
+enum ChecklistRunStatus {
+  CHECKLIST_RUN_STATUS_UNSPECIFIED = 0;
+  CHECKLIST_RUN_STATUS_RUNNING = 1;
+  CHECKLIST_RUN_STATUS_DONE = 2;
+  CHECKLIST_RUN_STATUS_FAILED = 3;
+  CHECKLIST_RUN_STATUS_CANCELLED = 4;
+}
+
+// State of one step.
+enum ChecklistStepStatus {
+  CHECKLIST_STEP_STATUS_UNSPECIFIED = 0;
+  CHECKLIST_STEP_STATUS_TODO = 1;
+  CHECKLIST_STEP_STATUS_RUNNING = 2;
+  CHECKLIST_STEP_STATUS_DONE = 3;
+  CHECKLIST_STEP_STATUS_FAILED = 4;
+  CHECKLIST_STEP_STATUS_SKIPPED = 5;
+}
+
+// A link shown with a step.
+message ChecklistLink {
+  string title_key = 1;
+  string url = 2;
+}
+
+// One step of a checklist run.
+message ChecklistStep {
+  string run_id = 1;
+  int32 index = 2;
+  string key = 3;
+  ChecklistStepStatus status = 4;
+  // What the step does (i18n key).
+  string description_key = 5;
+  repeated ChecklistLink links = 6;
+  // Exact command with a copy button, if any.
+  string command = 7;
+  string detail = 8;
+  // True when the hub detects completion itself (for example a devinfo commit exists).
+  bool auto_detected = 9;
+  bool required = 10;
+  optional int64 updated_at = 11;
+}
+
+// A checklist run.
+message ChecklistRun {
+  string id = 1;
+  ChecklistKind kind = 2;
+  // App key or member id.
+  string subject = 3;
+  MemberRef started_by = 4;
+  int64 started_at = 5;
+  ChecklistRunStatus status = 6;
+  optional int64 ended_at = 7;
+  repeated ChecklistStep steps = 8;
+}
+
+// Request of SigningService.StartChecklist.
+message StartChecklistRequest {
+  string idempotency_key = 1;
+  ChecklistKind kind = 2;
+  string subject = 3;
+}
+
+// Response of SigningService.StartChecklist.
+message StartChecklistResponse {
+  ChecklistRun run = 1;
+}
+
+// Request of SigningService.GetChecklist.
+message GetChecklistRequest {
+  string run_id = 1;
+}
+
+// Response of SigningService.GetChecklist.
+message GetChecklistResponse {
+  ChecklistRun run = 1;
+}
+
+// Request of SigningService.UpdateChecklistStep. `detail` is required for SKIPPED.
+message UpdateChecklistStepRequest {
+  string idempotency_key = 1;
+  string run_id = 2;
+  int32 index = 3;
+  // DONE, SKIPPED or FAILED.
+  ChecklistStepStatus status = 4;
+  string detail = 5;
+}
+
+// Response of SigningService.UpdateChecklistStep.
+message UpdateChecklistStepResponse {
+  ChecklistStep step = 1;
+  ChecklistRunStatus run_status = 2;
+}

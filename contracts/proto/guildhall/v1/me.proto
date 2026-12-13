@@ -1,0 +1,124 @@
+// MeService: the signed-in member's own profile, privacy notice and diagnostics (Dev Plan §2.3,
+// §2.3.1; Master Plan C35).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/auth.proto";
+import "guildhall/v1/common.proto";
+import "guildhall/v1/diagnostics.proto";
+import "guildhall/v1/members.proto";
+import "guildhall/v1/privacy.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// The member's own data. Every method is allowed on every client.
+service MeService {
+  // Returns the member, their effective roles, owner flag, privacy and crash report state. Exempt from
+  // the privacy gate.
+  rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  // Updates language, git identity link and focus status (P15).
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
+  // Returns the fair-use notice for subscription-backed models (Part 10).
+  rpc GetFairUseNotice(GetFairUseNoticeRequest) returns (GetFairUseNoticeResponse);
+  // [V6] Current privacy notice (exempt from the privacy gate).
+  rpc GetPrivacyNotice(GetPrivacyNoticeRequest) returns (GetPrivacyNoticeResponse);
+  // [V6] Acknowledges the current notice version (exempt from the privacy gate).
+  rpc AckPrivacyNotice(AckPrivacyNoticeRequest) returns (AckPrivacyNoticeResponse);
+  // [V6] Member crash report switch `me.crash_reports` (default on).
+  rpc SetMyCrashReporting(SetMyCrashReportingRequest) returns (SetMyCrashReportingResponse);
+  // [V6] The caller's own crash reports.
+  rpc ListMyDiagnostics(ListMyDiagnosticsRequest) returns (ListMyDiagnosticsResponse);
+  // [V6] Deletes one own crash report.
+  rpc DeleteMyDiagnostic(DeleteMyDiagnosticRequest) returns (DeleteMyDiagnosticResponse);
+  // [V6] Deletes every own crash report.
+  rpc DeleteAllMyDiagnostics(DeleteAllMyDiagnosticsRequest) returns (DeleteAllMyDiagnosticsResponse);
+  // (C35, v5) Registers or replaces this device's push token.
+  rpc RegisterPushToken(RegisterPushTokenRequest) returns (RegisterPushTokenResponse);
+  // (C35, v5) Removes this device's push token.
+  rpc UnregisterPushToken(UnregisterPushTokenRequest) returns (UnregisterPushTokenResponse);
+  // (C35, PROP-A18) Feature flags for this member and client.
+  rpc GetFeatureFlags(GetFeatureFlagsRequest) returns (GetFeatureFlagsResponse);
+}
+
+// An effective role of the member with the grant behind it.
+message MyRole {
+  Role role = 1;
+  string scope = 2;
+  RoleGrant source_grant = 3;
+}
+
+// Request of MeService.GetMe.
+message GetMeRequest {}
+
+// Response of MeService.GetMe.
+message GetMeResponse {
+  Member member = 1;
+  repeated MyRole roles = 2;
+  bool is_owner = 3;
+  PrivacyState privacy = 4;
+  // Member switch `me.crash_reports` and the admin master switch.
+  bool crash_reports = 5;
+  bool crash_reports_admin_enabled = 6;
+  // Capability strings the hub supports (§2.5), same as Welcome.capabilities.
+  repeated string capabilities = 7;
+  // Clock preference for times: true = 24-hour.
+  bool clock_24h = 8;
+}
+
+// Request of MeService.UpdateProfile. Absent fields are unchanged.
+message UpdateProfileRequest {
+  string idempotency_key = 1;
+  optional string language = 2;
+  optional string git_name = 3;
+  optional string git_email = 4;
+  optional string github_login = 5;
+  // P15 focus: hold notifications until this time; 0 clears.
+  optional int64 focus_until = 6;
+  optional bool clock_24h = 7;
+}
+
+// Response of MeService.UpdateProfile.
+message UpdateProfileResponse {
+  Member member = 1;
+}
+
+// Request of MeService.GetFairUseNotice.
+message GetFairUseNoticeRequest {
+  string project_id = 1;
+}
+
+// Response of MeService.GetFairUseNotice.
+message GetFairUseNoticeResponse {
+  bool applies = 1;
+  string text_key = 2;
+  map<string, string> params = 3;
+}
+
+// Request of MeService.RegisterPushToken.
+message RegisterPushTokenRequest {
+  string idempotency_key = 1;
+  PushProvider provider = 2;
+  string token = 3;
+  // `production` or `sandbox` (APNs).
+  string environment = 4;
+}
+
+// Response of MeService.RegisterPushToken.
+message RegisterPushTokenResponse {}
+
+// Request of MeService.UnregisterPushToken.
+message UnregisterPushTokenRequest {
+  string idempotency_key = 1;
+}
+
+// Response of MeService.UnregisterPushToken.
+message UnregisterPushTokenResponse {}
+
+// Request of MeService.GetFeatureFlags.
+message GetFeatureFlagsRequest {}
+
+// Response of MeService.GetFeatureFlags.
+message GetFeatureFlagsResponse {
+  map<string, bool> flags = 1;
+}

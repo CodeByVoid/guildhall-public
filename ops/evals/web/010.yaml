@@ -1,0 +1,15 @@
+id: "web-010"
+project_type: "web"
+title: "Window countdown banner dynamic placeholders"
+prompt: "Render exclusive window wait banners strictly from HubStatus {start}, {end}, and {countdown} with zero hardcoded clock literals."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- window-banner"
+  must_change_globs:
+    - "web/src/components/WindowBanner.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

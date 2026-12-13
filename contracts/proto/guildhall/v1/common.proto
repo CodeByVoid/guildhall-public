@@ -1,0 +1,176 @@
+// Shared primitives of the Guild Hall wire contract (Dev Plan §2, Master Plan Part 20 C1).
+//
+// Conventions used by every file in package guildhall.v1:
+// - IDs are prefixed text ULIDs (`mem_`, `thr_`, `job_` …), carried as strings.
+// - Times are int64 milliseconds since the Unix epoch, UTC. A field that may be absent is `optional`.
+// - Sizes are bytes (binary units). Money is integer micro-units of the account currency (`*_micro`).
+// - Every mutation takes `idempotency_key` (UUIDv7 made by the client, §2.3); edits of versioned rows
+//   take `expected_version` and fail with `aborted/version_conflict` (errors.md).
+// - Budget and spend caps are `optional`; absent (null) means Unlimited (R50).
+// - Secret values are write-only: requests may carry them, no response ever does (`secret_set` instead).
+syntax = "proto3";
+
+package guildhall.v1;
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Role values of the V6-1 hierarchy (R3, R29). `owner` is not a role: see MeSnapshot/GetMeResponse.is_owner.
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_MEMBER = 1;
+  ROLE_BUILDER = 2;
+  ROLE_DEVELOPER = 3;
+  ROLE_LEAD = 4;
+  ROLE_DEPT_LEAD = 5;
+  ROLE_EXECUTIVE = 6;
+  ROLE_RELEASE_MANAGER = 7;
+  ROLE_ADMIN = 8;
+  ROLE_SUPER_ADMIN = 9;
+}
+
+// Client kind recorded per device (Master Plan C1 "Client kind").
+enum ClientKind {
+  CLIENT_KIND_UNSPECIFIED = 0;
+  CLIENT_KIND_MACOS = 1;
+  CLIENT_KIND_WINDOWS = 2;
+  CLIENT_KIND_IOS = 3;
+  CLIENT_KIND_IPADOS = 4;
+  CLIENT_KIND_ANDROID = 5;
+  CLIENT_KIND_H5 = 6;
+  CLIENT_KIND_TVOS = 7;
+  CLIENT_KIND_WEB_WALL = 8;
+  CLIENT_KIND_GUILDCTL = 9;
+}
+
+// Target platform of an app build, signing or developer account.
+enum AppPlatform {
+  APP_PLATFORM_UNSPECIFIED = 0;
+  APP_PLATFORM_APPLE = 1;
+  APP_PLATFORM_ANDROID = 2;
+  APP_PLATFORM_WINDOWS = 3;
+  APP_PLATFORM_WEB = 4;
+}
+
+// Result of one check inside a Test or Check method (§2.3.1).
+enum CheckState {
+  CHECK_STATE_UNSPECIFIED = 0;
+  CHECK_STATE_PENDING = 1;
+  CHECK_STATE_RUNNING = 2;
+  CHECK_STATE_PASS = 3;
+  CHECK_STATE_WARN = 4;
+  CHECK_STATE_FAIL = 5;
+  CHECK_STATE_SKIPPED = 6;
+}
+
+// Overall state of a test run (sync or async).
+enum TestState {
+  TEST_STATE_UNSPECIFIED = 0;
+  TEST_STATE_RUNNING = 1;
+  TEST_STATE_PASSED = 2;
+  TEST_STATE_FAILED = 3;
+}
+
+// Connect error detail carried with every error (§2.6). `reason` is lower_snake (R1) and listed in
+// contracts/errors.md.
+message ErrorDetail {
+  string reason = 1;
+  // Human-readable English text for logs; clients show the i18n text for `reason`.
+  string message = 2;
+  // Correlation id shown to the user for `internal` errors (Master Plan C1).
+  string correlation_id = 3;
+  optional int64 retry_after_ms = 4;
+  repeated FieldError field_errors = 5;
+  // ICU parameters for the client text (for example `platform`, `minutes`).
+  map<string, string> params = 6;
+  // Deep link for the "what you can do" action, for example `guildhall://admin/p19/signing`.
+  string link = 7;
+  // `aborted/version_conflict` carries the current entity, serialized as the owning message type.
+  bytes current_entity = 8;
+  string current_entity_type = 9;
+  // `failed_precondition/client_too_old` carries the update URL.
+  string update_url = 10;
+}
+
+// One field error of `invalid_argument/setting_invalid:<key>` or `window_invalid`.
+message FieldError {
+  string field = 1;
+  // lower_snake sub-reason, for example `too_short`, `too_long`, `start_equals_end`, `bad_days`.
+  string reason = 2;
+  string message = 3;
+}
+
+// Proof of presence for mobile and H5 emergency actions (§2.2 step 9). On iOS, iPadOS and Android
+// `signature` signs `method || idempotency_key || unix_ms` with the device key; H5 leaves it empty and
+// relies on the session's `reauth_at` (fresh Feishu re-authentication within 5 minutes).
+message Reauth {
+  int64 unix_ms = 1;
+  bytes signature = 2;
+}
+
+// Short reference to a member, used wherever a row names a person.
+message MemberRef {
+  string member_id = 1;
+  string name = 2;
+}
+
+// Result of one named check of a Test or Check method.
+message TestCheck {
+  // Check key, for example `dns`, `tcp_tls`, `ssh_host_key`, `auth`, `read`, `write`, `write_probe`.
+  string key = 1;
+  CheckState state = 2;
+  string error_text = 3;
+  int64 duration_ms = 4;
+  // Extra facts for the UI, for example the SSH host key fingerprint to confirm.
+  map<string, string> facts = 5;
+}
+
+// Stored result of the last test of a subject (archive remote, backup target, runner …).
+message TestResult {
+  string test_id = 1;
+  TestState state = 2;
+  repeated TestCheck checks = 3;
+  int64 started_at = 4;
+  optional int64 ended_at = 5;
+  string summary = 6;
+}
+
+// Privacy notice state of the signed-in member (§2.2 step 8).
+message PrivacyState {
+  int32 current_version = 1;
+  int32 acked_version = 2;
+}
+
+// A response of a two-person action that did not act at once (§2.3.1).
+message TwoPersonPending {
+  string two_person_request_id = 1;
+  // Always TWO_PERSON_STATE_PENDING or TWO_PERSON_STATE_SOLO_DELAYED when returned from a mutation.
+  TwoPersonState state = 2;
+  optional int64 solo_due_at = 3;
+  int64 expires_at = 4;
+}
+
+// States of a two-person request (migration 0003_v6 `two_person_request.state`).
+enum TwoPersonState {
+  TWO_PERSON_STATE_UNSPECIFIED = 0;
+  TWO_PERSON_STATE_PENDING = 1;
+  TWO_PERSON_STATE_CONFIRMED = 2;
+  TWO_PERSON_STATE_CANCELLED = 3;
+  TWO_PERSON_STATE_EXPIRED = 4;
+  TWO_PERSON_STATE_SOLO_DELAYED = 5;
+  TWO_PERSON_STATE_DONE = 6;
+  TWO_PERSON_STATE_FAILED = 7;
+}
+
+// A reference to a stored blob (`GET /blob/<sha256>`, §2.1).
+message BlobRef {
+  string sha256 = 1;
+  int64 size_bytes = 2;
+  string content_type = 3;
+  string name = 4;
+}
+
+// Inclusive time range filter.
+message TimeRange {
+  optional int64 from = 1;
+  optional int64 to = 2;
+}

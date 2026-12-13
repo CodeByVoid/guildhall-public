@@ -1,0 +1,13 @@
+{"jsonrpc":"2.0","method":"turn/started","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1"}}
+{"jsonrpc":"2.0","method":"item/reasoning/summaryTextDelta","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","itemId":"rsn_1","delta":"Reviewing failing unit test"}}
+{"jsonrpc":"2.0","method":"turn/plan/updated","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","plan":[{"step":"Edit store.go","status":"in_progress"},{"step":"Run go test","status":"pending"}]}}
+{"jsonrpc":"2.0","method":"item/started","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","item":{"id":"fc_1","type":"fileChange","changes":[{"path":"internal/store/store.go","kind":"modified"}]}}}
+{"jsonrpc":"2.0","method":"item/completed","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","item":{"id":"fc_1","type":"fileChange","status":"completed","changes":[{"path":"internal/store/store.go","kind":"modified","additions":8,"deletions":2}]}}}
+{"jsonrpc":"2.0","method":"item/started","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","item":{"id":"cmd_1","type":"commandExecution","command":"go test ./internal/store/..."}}}
+{"jsonrpc":"2.0","method":"item/commandExecution/outputDelta","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","itemId":"cmd_1","delta":"PASS\nok\tinternal/store\t0.21s\n"}}
+{"jsonrpc":"2.0","method":"item/completed","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","item":{"id":"cmd_1","type":"commandExecution","status":"completed","exitCode":0,"aggregatedOutput":"PASS\n"}}}
+{"jsonrpc":"2.0","method":"item/experimentalTelemetry","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","metric":"gpu_queue_ms","value":7}}
+{"jsonrpc":"2.0","method":"item/agentMessage/delta","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","itemId":"msg_1","delta":"Updated store.go and tests pass."}}
+{"jsonrpc":"2.0","method":"item/completed","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","item":{"id":"msg_1","type":"agentMessage","text":"Updated store.go and tests pass."}}}
+{"jsonrpc":"2.0","method":"thread/tokenUsage/updated","params":{"threadId":"cdx_rec_thr_1","turnId":"trn_rec_1","tokenUsage":{"last":{"inputTokens":320,"outputTokens":75}}}}
+{"jsonrpc":"2.0","method":"turn/completed","params":{"threadId":"cdx_rec_thr_1","turn":{"id":"trn_rec_1","status":"completed"}}}

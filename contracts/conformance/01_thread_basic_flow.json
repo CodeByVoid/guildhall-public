@@ -1,0 +1,2093 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "01_thread_basic_flow",
+  "description": "Thread snapshot with Unlimited (null) budget, prompt message, turn lifecycle, reasoning, plan, tool output, file change, streaming text deltas, final text, usage, completion, comment, reaction, decision, catch-up, and rename.",
+  "topic": "thread:thr_01J00000000000000000000001",
+  "topic_kind": "thread",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Initial thread snapshot at seq 1",
+      "frame": {
+        "snapshot": {
+          "seq": "1",
+          "thread": {
+            "thread": {
+              "branch": "feat/healthcheck",
+              "createdAt": "1797120000000",
+              "creatorId": "mem_01J00000000000000000000001",
+              "id": "thr_01J00000000000000000000001",
+              "lastSeq": "1",
+              "projectId": "prj_01J00000000000000000000001",
+              "repositoryId": "rep_01J00000000000000000000001",
+              "status": "THREAD_STATUS_IDLE",
+              "title": "Add healthcheck endpoint",
+              "updatedAt": "1797120000000",
+              "visibility": "THREAD_VISIBILITY_SHARED"
+            }
+          },
+          "topic": "thread:thr_01J00000000000000000000001"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 1,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120000000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 2,
+      "comment": "Member sends a queued prompt message",
+      "frame": {
+        "event": {
+          "at": "1797120001000",
+          "messageAdded": {
+            "by": "mem_01J00000000000000000000001",
+            "message": {
+              "clientMsgId": "cmsg_001",
+              "createdAt": "1797120001000",
+              "id": "msg_01J00000000000000000000001",
+              "kind": "MESSAGE_KIND_PROMPT",
+              "mode": "MESSAGE_MODE_QUEUE",
+              "senderId": "mem_01J00000000000000000000001",
+              "seq": "2",
+              "state": "MESSAGE_STATE_QUEUED",
+              "text": "Add /healthz returning 200 OK and a unit test.",
+              "threadId": "thr_01J00000000000000000000001"
+            }
+          },
+          "seq": "2",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "message.added"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_QUEUED",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": ""
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_QUEUED",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": ""
+          }
+        ],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 2,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 1,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120001000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Agent turn starts consuming the queued message",
+      "frame": {
+        "event": {
+          "at": "1797120002000",
+          "seq": "3",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "turnStarted": {
+            "turn": {
+              "backend": "hermes",
+              "effort": "medium",
+              "id": "trn_01J00000000000000000000001",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "mergedMessageSeqs": [
+                "2"
+              ],
+              "model": "claude-sonnet-4-5",
+              "profile": "coder",
+              "startedAt": "1797120002000",
+              "state": "TURN_STATE_RUNNING",
+              "threadId": "thr_01J00000000000000000000001"
+            }
+          },
+          "type": "turn.started"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 3,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 3,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120002000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Agent emits reasoning summary",
+      "frame": {
+        "event": {
+          "agentReasoningSummary": {
+            "itemId": "rsn_01",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120002500",
+          "seq": "4",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.reasoning.summary"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 4,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 4,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120002500,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Agent publishes execution plan",
+      "frame": {
+        "event": {
+          "agentPlan": {
+            "steps": [
+              {
+                "state": "in_progress",
+                "title": "Add /healthz handler"
+              },
+              {
+                "state": "pending",
+                "title": "Add unit test"
+              }
+            ],
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120003000",
+          "seq": "5",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.plan"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 5,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 5,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120003000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 6,
+      "comment": "Agent starts shell test tool call",
+      "frame": {
+        "event": {
+          "agentToolStarted": {
+            "callId": "call_01",
+            "inputSummary": "go test ./internal/api/...",
+            "state": "running",
+            "title": "Run go test",
+            "tool": "shell",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120004000",
+          "seq": "6",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.tool.started"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 6,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 6,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120004000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": null,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "",
+            "state": "running",
+            "terminal_output_base64": "",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 7,
+      "comment": "Tool streams terminal output bytes",
+      "frame": {
+        "event": {
+          "agentTerminalOutput": {
+            "callId": "call_01",
+            "data": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120004500",
+          "seq": "7",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.terminal.output"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 7,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 7,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120004500,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": null,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "",
+            "state": "running",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 8,
+      "comment": "Tool finishes successfully",
+      "frame": {
+        "event": {
+          "agentToolEnded": {
+            "callId": "call_01",
+            "exitCode": 0,
+            "outputSummary": "1 test passed",
+            "state": "succeeded",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120005000",
+          "seq": "8",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.tool.ended"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 8,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 8,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120005000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": 0,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "1 test passed",
+            "state": "succeeded",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 9,
+      "comment": "Agent reports modified file",
+      "frame": {
+        "event": {
+          "agentFileChanged": {
+            "additions": 24,
+            "change": "added",
+            "path": "backend/internal/api/healthz.go",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120005500",
+          "seq": "9",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.file.changed"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [
+          {
+            "additions": 24,
+            "change": "added",
+            "deletions": 0,
+            "path": "backend/internal/api/healthz.go",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 9,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 9,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120005500,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": 0,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "1 test passed",
+            "state": "succeeded",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 10,
+      "comment": "Agent streams text delta 1",
+      "frame": {
+        "event": {
+          "agentTextDelta": {
+            "itemId": "txt_01",
+            "text": "Added `/healthz` ",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120006000",
+          "seq": "10",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.text.delta"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [
+          {
+            "additions": 24,
+            "change": "added",
+            "deletions": 0,
+            "path": "backend/internal/api/healthz.go",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 10,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          },
+          {
+            "item_id": "txt_01",
+            "kind": "text",
+            "text": "Added `/healthz` ",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 10,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120006000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": 0,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "1 test passed",
+            "state": "succeeded",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 11,
+      "comment": "Agent streams text delta 2",
+      "frame": {
+        "event": {
+          "agentTextDelta": {
+            "itemId": "txt_01",
+            "text": "and verified tests pass.",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120006100",
+          "seq": "11",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.text.delta"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [
+          {
+            "additions": 24,
+            "change": "added",
+            "deletions": 0,
+            "path": "backend/internal/api/healthz.go",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 11,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          },
+          {
+            "item_id": "txt_01",
+            "kind": "text",
+            "text": "Added `/healthz` and verified tests pass.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 11,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120006100,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": 0,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "1 test passed",
+            "state": "succeeded",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 12,
+      "comment": "Agent finalizes text into stored message",
+      "frame": {
+        "event": {
+          "agentTextFinal": {
+            "itemId": "txt_01",
+            "messageId": "msg_01J00000000000000000000002",
+            "text": "Added `/healthz` and verified tests pass.",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120006500",
+          "seq": "12",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.text.final"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [
+          {
+            "additions": 24,
+            "change": "added",
+            "deletions": 0,
+            "path": "backend/internal/api/healthz.go",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 12,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "",
+            "created_at": 1797120006500,
+            "id": "msg_01J00000000000000000000002",
+            "kind": "MESSAGE_KIND_AGENT",
+            "mode": "MESSAGE_MODE_UNSPECIFIED",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "",
+            "seq": 12,
+            "state": "MESSAGE_STATE_ANSWERED",
+            "text": "Added `/healthz` and verified tests pass.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 12,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120006500,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": 0,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "1 test passed",
+            "state": "succeeded",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 13,
+      "comment": "Agent reports token usage and cost",
+      "frame": {
+        "event": {
+          "agentUsage": {
+            "costMicro": "8400",
+            "tokensIn": "1420",
+            "tokensOut": "310",
+            "turnId": "trn_01J00000000000000000000001"
+          },
+          "at": "1797120006800",
+          "seq": "13",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "type": "agent.usage"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [
+          {
+            "additions": 24,
+            "change": "added",
+            "deletions": 0,
+            "path": "backend/internal/api/healthz.go",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 13,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "",
+            "created_at": 1797120006500,
+            "id": "msg_01J00000000000000000000002",
+            "kind": "MESSAGE_KIND_AGENT",
+            "mode": "MESSAGE_MODE_UNSPECIFIED",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "",
+            "seq": 12,
+            "state": "MESSAGE_STATE_ANSWERED",
+            "text": "Added `/healthz` and verified tests pass.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 8400,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [
+            2
+          ],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 1420,
+          "tokens_out": 310
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "rsn_01",
+            "kind": "reasoning",
+            "text": "Inspecting HTTP mux setup and existing handler tests.",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 13,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120006800,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": 0,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "1 test passed",
+            "state": "succeeded",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 14,
+      "comment": "Turn completes cleanly; thread returns to IDLE",
+      "frame": {
+        "event": {
+          "at": "1797120007000",
+          "seq": "14",
+          "topic": "thread:thr_01J00000000000000000000001",
+          "turnEnded": {
+            "turn": {
+              "backend": "hermes",
+              "costMicro": "8400",
+              "effort": "medium",
+              "endedAt": "1797120007000",
+              "id": "trn_01J00000000000000000000001",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "model": "claude-sonnet-4-5",
+              "profile": "coder",
+              "startedAt": "1797120002000",
+              "state": "TURN_STATE_COMPLETED",
+              "threadId": "thr_01J00000000000000000000001",
+              "tokensIn": "1420",
+              "tokensOut": "310"
+            }
+          },
+          "type": "turn.ended"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [
+          {
+            "additions": 24,
+            "change": "added",
+            "deletions": 0,
+            "path": "backend/internal/api/healthz.go",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 14,
+        "last_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 8400,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": 1797120007000,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_COMPLETED",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 1420,
+          "tokens_out": 310
+        },
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_ANSWERED",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "",
+            "created_at": 1797120006500,
+            "id": "msg_01J00000000000000000000002",
+            "kind": "MESSAGE_KIND_AGENT",
+            "mode": "MESSAGE_MODE_UNSPECIFIED",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "",
+            "seq": 12,
+            "state": "MESSAGE_STATE_ANSWERED",
+            "text": "Added `/healthz` and verified tests pass.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 14,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Add healthcheck endpoint",
+          "unread": 0,
+          "updated_at": 1797120007000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": 0,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "1 test passed",
+            "state": "succeeded",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 15,
+      "comment": "Teammate adds comment, reaction, decision, catch-up card and renames thread",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120008000",
+              "commentAdded": {
+                "by": "mem_01J00000000000000000000002",
+                "message": {
+                  "clientMsgId": "cmsg_002",
+                  "createdAt": "1797120008000",
+                  "id": "msg_01J00000000000000000000003",
+                  "kind": "MESSAGE_KIND_COMMENT",
+                  "replyToId": "msg_01J00000000000000000000002",
+                  "senderId": "mem_01J00000000000000000000002",
+                  "seq": "15",
+                  "state": "MESSAGE_STATE_POSTED",
+                  "text": "Looks clean!",
+                  "threadId": "thr_01J00000000000000000000001"
+                }
+              },
+              "seq": "15",
+              "topic": "thread:thr_01J00000000000000000000001",
+              "type": "comment.added"
+            },
+            {
+              "at": "1797120008100",
+              "reactionChanged": {
+                "messageId": "msg_01J00000000000000000000002",
+                "reactions": [
+                  {
+                    "emoji": "thumbs_up",
+                    "memberIds": [
+                      "mem_01J00000000000000000000002"
+                    ]
+                  }
+                ]
+              },
+              "seq": "16",
+              "topic": "thread:thr_01J00000000000000000000001",
+              "type": "reaction.changed"
+            },
+            {
+              "at": "1797120008200",
+              "decisionPinned": {
+                "decision": {
+                  "at": "1797120008200",
+                  "id": "dec_01J00000000000000000000001",
+                  "messageId": "msg_01J00000000000000000000002",
+                  "threadId": "thr_01J00000000000000000000001",
+                  "what": "Expose /healthz on loopback only",
+                  "who": "mem_01J00000000000000000000001",
+                  "why": "Tailscale terminates external access"
+                }
+              },
+              "seq": "17",
+              "topic": "thread:thr_01J00000000000000000000001",
+              "type": "decision.pinned"
+            },
+            {
+              "at": "1797120008300",
+              "catchupUpdated": {
+                "card": {
+                  "coversUpToSeq": "17",
+                  "text": "Implemented /healthz handler with unit test.",
+                  "threadId": "thr_01J00000000000000000000001",
+                  "updatedAt": "1797120008300",
+                  "updatedBy": "system",
+                  "version": "1"
+                }
+              },
+              "seq": "18",
+              "topic": "thread:thr_01J00000000000000000000001",
+              "type": "catchup.updated"
+            },
+            {
+              "at": "1797120008400",
+              "seq": "19",
+              "threadRenamed": {
+                "thread": {
+                  "id": "thr_01J00000000000000000000001",
+                  "title": "Add /healthz endpoint and tests"
+                }
+              },
+              "topic": "thread:thr_01J00000000000000000000001",
+              "type": "thread.renamed"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": {
+          "covers_up_to_seq": 17,
+          "text": "Implemented /healthz handler with unit test.",
+          "thread_id": "thr_01J00000000000000000000001",
+          "updated_at": 1797120008300,
+          "updated_by": "system",
+          "version": 1
+        },
+        "decisions": [
+          {
+            "at": 1797120008200,
+            "id": "dec_01J00000000000000000000001",
+            "message_id": "msg_01J00000000000000000000002",
+            "thread_id": "thr_01J00000000000000000000001",
+            "what": "Expose /healthz on loopback only",
+            "who": "mem_01J00000000000000000000001",
+            "why": "Tailscale terminates external access"
+          }
+        ],
+        "files_changed": [
+          {
+            "additions": 24,
+            "change": "added",
+            "deletions": 0,
+            "path": "backend/internal/api/healthz.go",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 19,
+        "last_turn": {
+          "backend": "hermes",
+          "cosender_ids": [],
+          "cost_micro": 8400,
+          "effort": "medium",
+          "end_reason": "",
+          "ended_at": 1797120007000,
+          "id": "trn_01J00000000000000000000001",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "claude-sonnet-4-5",
+          "profile": "coder",
+          "started_at": 1797120002000,
+          "state": "TURN_STATE_COMPLETED",
+          "thread_id": "thr_01J00000000000000000000001",
+          "tokens_in": 1420,
+          "tokens_out": 310
+        },
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_001",
+            "created_at": 1797120001000,
+            "id": "msg_01J00000000000000000000001",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 2,
+            "state": "MESSAGE_STATE_ANSWERED",
+            "text": "Add /healthz returning 200 OK and a unit test.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "",
+            "created_at": 1797120006500,
+            "id": "msg_01J00000000000000000000002",
+            "kind": "MESSAGE_KIND_AGENT",
+            "mode": "MESSAGE_MODE_UNSPECIFIED",
+            "reactions": [
+              {
+                "emoji": "thumbs_up",
+                "member_ids": [
+                  "mem_01J00000000000000000000002"
+                ]
+              }
+            ],
+            "reply_to_id": "",
+            "sender_id": "",
+            "seq": 12,
+            "state": "MESSAGE_STATE_ANSWERED",
+            "text": "Added `/healthz` and verified tests pass.",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": "trn_01J00000000000000000000001"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_002",
+            "created_at": 1797120008000,
+            "id": "msg_01J00000000000000000000003",
+            "kind": "MESSAGE_KIND_COMMENT",
+            "mode": "MESSAGE_MODE_UNSPECIFIED",
+            "reactions": [],
+            "reply_to_id": "msg_01J00000000000000000000002",
+            "sender_id": "mem_01J00000000000000000000002",
+            "seq": 15,
+            "state": "MESSAGE_STATE_POSTED",
+            "text": "Looks clean!",
+            "thread_id": "thr_01J00000000000000000000001",
+            "turn_id": ""
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [
+          {
+            "state": "in_progress",
+            "title": "Add /healthz handler"
+          },
+          {
+            "state": "pending",
+            "title": "Add unit test"
+          }
+        ],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "feat/healthcheck",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000001",
+          "last_seq": 19,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "rep_01J00000000000000000000001",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Add /healthz endpoint and tests",
+          "unread": 0,
+          "updated_at": 1797120008400,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [
+          {
+            "call_id": "call_01",
+            "exit_code": 0,
+            "input_summary": "go test ./internal/api/...",
+            "output_summary": "1 test passed",
+            "state": "succeeded",
+            "terminal_output_base64": "b2sgIAlnaXRodWIuY29tL0NvZGVCeVZvaWQvZ3VpbGRoYWxsL2JhY2tlbmQvaW50ZXJuYWwvYXBpCTAuMTJzCg==",
+            "title": "Run go test",
+            "tool": "shell",
+            "turn_id": "trn_01J00000000000000000000001"
+          }
+        ],
+        "topic": "thread:thr_01J00000000000000000000001",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    }
+  ]
+}

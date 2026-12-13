@@ -1,0 +1,15 @@
+id: "backend-019"
+project_type: "backend"
+title: "Cloud runner routing exclusion for signing jobs"
+prompt: "Ensure signing and upload jobs never route to cloud runners even when no local build node is online."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/cloudrunner/... ./internal/buildq/..."
+  must_change_globs:
+    - "internal/cloudrunner/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

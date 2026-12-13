@@ -1,0 +1,368 @@
+// Members, roles, ownership and two-person actions (V6-1, V6-3; Dev Plan §2.3.1; R3, R29, R30, R31).
+// Message file: the methods are served by AdminService (admin.proto).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Member lifecycle (R31): invited (provisioned, never signed in), active, deactivated.
+enum MemberStatus {
+  MEMBER_STATUS_UNSPECIFIED = 0;
+  MEMBER_STATUS_INVITED = 1;
+  MEMBER_STATUS_ACTIVE = 2;
+  MEMBER_STATUS_DEACTIVATED = 3;
+}
+
+// A person (table `member`).
+message Member {
+  string id = 1;
+  string name = 2;
+  MemberStatus status = 3;
+  string feishu_open_id = 4;
+  string feishu_union_id = 5;
+  // Locale id, `en` or `zh-Hans` (R22).
+  string language = 6;
+  string git_name = 7;
+  string git_email = 8;
+  string github_login = 9;
+  // Feishu open_department_id.
+  string department_id = 10;
+  string department_name = 11;
+  string provisioned_by = 12;
+  optional int64 provisioned_at = 13;
+  optional int64 deactivated_at = 14;
+  string deactivated_by = 15;
+  optional int64 last_sign_in_at = 16;
+  // Summary of active grants, for list rows.
+  repeated RoleGrant roles = 17;
+  repeated string project_ids = 18;
+  bool is_owner = 19;
+  int64 version = 20;
+  // P15 focus status: notifications held until this time.
+  optional int64 focus_until = 21;
+}
+
+// One additive role grant (table `role_grant`, R29). Scope is `all`, `project:<id>` or
+// `department:<id>`.
+message RoleGrant {
+  string member_id = 1;
+  Role role = 2;
+  string scope = 3;
+  string granted_by = 4;
+  int64 granted_at = 5;
+  // Absent = no expiry. An expired grant stops counting and is kept for audit.
+  optional int64 expires_at = 6;
+  string reason = 7;
+  // Stable id of the grant row (`member_id|role|scope`), used by "source grant" references.
+  string grant_id = 8;
+}
+
+// A role to grant while provisioning a member.
+message RoleGrantInput {
+  Role role = 1;
+  string scope = 2;
+  optional int64 expires_at = 3;
+}
+
+// A Feishu contact that matches the search and is not yet a member (ListMembers).
+message FeishuCandidate {
+  string open_id = 1;
+  string union_id = 2;
+  string name = 3;
+  string email = 4;
+  string department_id = 5;
+  string department_name = 6;
+}
+
+// One row of the "Who can do what" matrix (GetEffectivePermissions).
+message EffectivePermission {
+  // Permission key from the C7 permission table, for example `build.request`, `alerts.ack`.
+  string permission = 1;
+  string scope = 2;
+  bool allowed = 3;
+  // The grant behind it, or empty with `not_granted` true.
+  RoleGrant source_grant = 4;
+  bool not_granted = 5;
+}
+
+// State of an ownership transfer (table `ownership_transfer`).
+enum OwnershipTransferState {
+  OWNERSHIP_TRANSFER_STATE_UNSPECIFIED = 0;
+  OWNERSHIP_TRANSFER_STATE_PENDING = 1;
+  OWNERSHIP_TRANSFER_STATE_ACCEPTED = 2;
+  OWNERSHIP_TRANSFER_STATE_CANCELLED = 3;
+  OWNERSHIP_TRANSFER_STATE_EXPIRED = 4;
+}
+
+// A pending or finished ownership transfer.
+message OwnershipTransfer {
+  string id = 1;
+  MemberRef from = 2;
+  MemberRef to = 3;
+  int64 started_at = 4;
+  int64 expires_at = 5;
+  OwnershipTransferState state = 6;
+  optional int64 resolved_at = 7;
+}
+
+// The owner designation (table `hub_owner`).
+message HubOwner {
+  MemberRef member = 1;
+  int64 since = 2;
+  string transferred_from = 3;
+}
+
+// Kinds of two-person actions (R30; table `two_person_request.action`).
+enum TwoPersonAction {
+  TWO_PERSON_ACTION_UNSPECIFIED = 0;
+  TWO_PERSON_ACTION_GRANT_SUPER_ADMIN = 1;
+  TWO_PERSON_ACTION_REVOKE_SUPER_ADMIN = 2;
+  TWO_PERSON_ACTION_OWNERSHIP_TRANSFER = 3;
+  TWO_PERSON_ACTION_SIGNING_MAINTENANCE = 4;
+  TWO_PERSON_ACTION_DELETE_ORGANIZATION = 5;
+  TWO_PERSON_ACTION_ROTATE_HUB_AGE_IDENTITY = 6;
+  TWO_PERSON_ACTION_REPLACE_ARCHIVE_CREDENTIALS = 7;
+  TWO_PERSON_ACTION_REPLACE_BACKUP_CREDENTIALS = 8;
+  TWO_PERSON_ACTION_REVOKE_LAST_RELEASE_MANAGER = 9;
+}
+
+// A two-person request (table `two_person_request`). The payload never contains a secret value.
+message TwoPersonRequest {
+  string id = 1;
+  TwoPersonAction action = 2;
+  string target = 3;
+  // Human summary for the card, for example "Grant super_admin to Lin".
+  string summary = 4;
+  MemberRef initiator = 5;
+  int64 initiated_at = 6;
+  int64 expires_at = 7;
+  bool needs_super_admin = 8;
+  TwoPersonState state = 9;
+  MemberRef second = 10;
+  optional int64 second_at = 11;
+  optional int64 solo_due_at = 12;
+  string result = 13;
+}
+
+// Request of AdminService.ListMembers.
+message AdminServiceListMembersRequest {
+  repeated MemberStatus state = 1;
+  string query = 2;
+  Role role = 3;
+  string project_id = 4;
+  string department_id = 5;
+  // Adds Feishu contacts that match `query` and are not yet members.
+  bool include_feishu_candidates = 6;
+  string page_token = 7;
+  int32 page_size = 8;
+}
+
+// Response of AdminService.ListMembers.
+message AdminServiceListMembersResponse {
+  repeated Member members = 1;
+  repeated FeishuCandidate feishu_candidates = 2;
+  string next_page_token = 3;
+}
+
+// Request of AdminService.ProvisionMember.
+message ProvisionMemberRequest {
+  string idempotency_key = 1;
+  string feishu_open_id = 2;
+  string feishu_union_id = 3;
+  string name = 4;
+  optional string department_id = 5;
+  optional string language = 6;
+  repeated RoleGrantInput roles = 7;
+  repeated string project_ids = 8;
+  // Default true: a Feishu invite card goes out through the outbox.
+  optional bool send_invite = 9;
+}
+
+// Response of AdminService.ProvisionMember.
+message ProvisionMemberResponse {
+  Member member = 1;
+}
+
+// Editable fields of a member (UpdateMember.patch).
+message MemberPatch {
+  optional string name = 1;
+  optional string department_id = 2;
+  optional string language = 3;
+  // When set (`set_project_ids` true), replaces the member's project memberships.
+  bool set_project_ids = 4;
+  repeated string project_ids = 5;
+}
+
+// Request of AdminService.UpdateMember.
+message UpdateMemberRequest {
+  string idempotency_key = 1;
+  string member_id = 2;
+  int64 expected_version = 3;
+  MemberPatch patch = 4;
+}
+
+// Response of AdminService.UpdateMember.
+message UpdateMemberResponse {
+  Member member = 1;
+}
+
+// Request of AdminService.DeactivateMember.
+message DeactivateMemberRequest {
+  string idempotency_key = 1;
+  string member_id = 2;
+  string reason = 3;
+  // Must equal the member's name.
+  string confirm_name = 4;
+}
+
+// Response of AdminService.DeactivateMember.
+message DeactivateMemberResponse {
+  Member member = 1;
+  string handover_id = 2;
+}
+
+// Request of AdminService.ReactivateMember.
+message ReactivateMemberRequest {
+  string idempotency_key = 1;
+  string member_id = 2;
+  string reason = 3;
+}
+
+// Response of AdminService.ReactivateMember. Only the base `member` role comes back.
+message ReactivateMemberResponse {
+  Member member = 1;
+}
+
+// Request of AdminService.StartOwnershipTransfer (the owner only).
+message StartOwnershipTransferRequest {
+  string idempotency_key = 1;
+  // An active super_admin.
+  string to_member_id = 2;
+}
+
+// Response of AdminService.StartOwnershipTransfer.
+message StartOwnershipTransferResponse {
+  OwnershipTransfer transfer = 1;
+}
+
+// Request of AdminService.AcceptOwnershipTransfer (the target only, before expiry).
+message AcceptOwnershipTransferRequest {
+  string idempotency_key = 1;
+  string transfer_id = 2;
+  // Mobile and H5 accept with re-authentication (Master Plan C1).
+  Reauth reauth = 3;
+}
+
+// Response of AdminService.AcceptOwnershipTransfer.
+message AcceptOwnershipTransferResponse {
+  HubOwner owner = 1;
+  OwnershipTransfer transfer = 2;
+}
+
+// Request of AdminService.GetEffectivePermissions.
+message GetEffectivePermissionsRequest {
+  string member_id = 1;
+  optional string scope = 2;
+}
+
+// Response of AdminService.GetEffectivePermissions.
+message GetEffectivePermissionsResponse {
+  string member_id = 1;
+  repeated EffectivePermission permissions = 2;
+}
+
+// Request of AdminService.ListRoles.
+message ListRolesRequest {
+  // Filter by member; empty = every grant.
+  string member_id = 1;
+  Role role = 2;
+  bool include_expired = 3;
+}
+
+// A role and what it means, for P19 › Roles.
+message RoleDefinition {
+  Role role = 1;
+  // Allowed scope kinds: `all`, `project`, `department`.
+  repeated string scope_kinds = 2;
+  repeated Role includes = 3;
+  repeated string permissions = 4;
+}
+
+// Response of AdminService.ListRoles.
+message ListRolesResponse {
+  repeated RoleDefinition definitions = 1;
+  repeated RoleGrant grants = 2;
+}
+
+// Request of AdminService.GrantRole.
+message GrantRoleRequest {
+  string idempotency_key = 1;
+  string member_id = 2;
+  Role role = 3;
+  string scope = 4;
+  optional int64 expires_at = 5;
+  // Required.
+  string reason = 6;
+}
+
+// Response of AdminService.GrantRole. A `super_admin` grant returns `two_person` instead of `grant`.
+message GrantRoleResponse {
+  RoleGrant grant = 1;
+  TwoPersonPending two_person = 2;
+}
+
+// Request of AdminService.RevokeRole.
+message RevokeRoleRequest {
+  string idempotency_key = 1;
+  string member_id = 2;
+  Role role = 3;
+  string scope = 4;
+  string reason = 5;
+}
+
+// Response of AdminService.RevokeRole. Revoking the last release manager or a super_admin is two-person.
+message RevokeRoleResponse {
+  TwoPersonPending two_person = 1;
+  // Set when the revocation started a handover (V6-3).
+  string handover_id = 2;
+}
+
+// Request of AdminService.ListTwoPersonActions.
+message ListTwoPersonActionsRequest {
+  repeated TwoPersonState state = 1;
+  string page_token = 2;
+}
+
+// Response of AdminService.ListTwoPersonActions.
+message ListTwoPersonActionsResponse {
+  repeated TwoPersonRequest requests = 1;
+  string next_page_token = 2;
+}
+
+// Request of AdminService.ConfirmTwoPersonAction.
+message ConfirmTwoPersonActionRequest {
+  string idempotency_key = 1;
+  string request_id = 2;
+}
+
+// Response of AdminService.ConfirmTwoPersonAction.
+message ConfirmTwoPersonActionResponse {
+  TwoPersonRequest request = 1;
+  // Outcome text of the action, for example the new grant id.
+  string result = 2;
+}
+
+// Request of AdminService.CancelTwoPersonAction.
+message CancelTwoPersonActionRequest {
+  string idempotency_key = 1;
+  string request_id = 2;
+  string reason = 3;
+}
+
+// Response of AdminService.CancelTwoPersonAction.
+message CancelTwoPersonActionResponse {
+  TwoPersonRequest request = 1;
+}

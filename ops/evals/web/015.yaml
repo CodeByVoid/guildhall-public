@@ -1,0 +1,15 @@
+id: "web-015"
+project_type: "web"
+title: "Queue ETA strip and build route display"
+prompt: "Display cloud: <runner name> and node: <node name> routes alongside live queue ETA in P02 header and P07 builds."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- build-route-display"
+  must_change_globs:
+    - "web/src/features/builds/**/*.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

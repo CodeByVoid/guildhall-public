@@ -1,0 +1,15 @@
+id: "mobile-020"
+project_type: "mobile"
+title: "My diagnostics delete-all confirmation flow"
+prompt: "Require explicit confirmation sheet before invoking MeService.DeleteAllMyDiagnostics and clear local list state on success."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter MyDiagnosticsTests"
+  must_change_globs:
+    - "apple/GuildHall/Features/Settings/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

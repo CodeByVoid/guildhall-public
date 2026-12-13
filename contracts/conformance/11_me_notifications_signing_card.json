@@ -1,0 +1,842 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "11_me_notifications_signing_card",
+  "description": "Me topic: snapshot with acknowledged privacy v1, notification added/read unread counter, signing.card addressed to release manager, privacy.notice_published moving needs_ack true -\u003e privacy.acked false, role.granted setting needs_member_refresh, alert.routed, ownership.transfer_started, diagnostics.changed, and flags.changed.",
+  "topic": "me",
+  "topic_kind": "me",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Initial me snapshot with privacy v1 already acknowledged",
+      "frame": {
+        "snapshot": {
+          "me": {
+            "member": {
+              "id": "mem_01J00000000000000000000001",
+              "language": "zh-Hans",
+              "name": "Lin",
+              "roles": [
+                {
+                  "grantId": "mem_01J00000000000000000000001|ROLE_RELEASE_MANAGER|all",
+                  "grantedAt": "1797120000000",
+                  "grantedBy": "mem_01J00000000000000000000000",
+                  "memberId": "mem_01J00000000000000000000001",
+                  "role": "ROLE_RELEASE_MANAGER",
+                  "scope": "all"
+                }
+              ],
+              "status": "MEMBER_STATUS_ACTIVE"
+            },
+            "privacy": {
+              "ackedVersion": 1,
+              "currentVersion": 1
+            }
+          },
+          "seq": "1",
+          "topic": "me"
+        }
+      },
+      "expect_state": {
+        "diagnostics_count": 0,
+        "feature_flags": {},
+        "has_snapshot": true,
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "member": {
+          "deactivated_at": null,
+          "deactivated_by": "",
+          "department_id": "",
+          "department_name": "",
+          "feishu_open_id": "",
+          "feishu_union_id": "",
+          "focus_until": null,
+          "git_email": "",
+          "git_name": "",
+          "github_login": "",
+          "id": "mem_01J00000000000000000000001",
+          "is_owner": false,
+          "language": "zh-Hans",
+          "last_sign_in_at": null,
+          "name": "Lin",
+          "project_ids": [],
+          "provisioned_at": null,
+          "provisioned_by": "",
+          "roles": [
+            {
+              "expires_at": null,
+              "grant_id": "mem_01J00000000000000000000001|ROLE_RELEASE_MANAGER|all",
+              "granted_at": 1797120000000,
+              "granted_by": "mem_01J00000000000000000000000",
+              "member_id": "mem_01J00000000000000000000001",
+              "reason": "",
+              "role": "ROLE_RELEASE_MANAGER",
+              "scope": "all"
+            }
+          ],
+          "status": "MEMBER_STATUS_ACTIVE",
+          "version": 0
+        },
+        "my_jobs": [],
+        "my_threads": [],
+        "needs_member_refresh": false,
+        "needs_resync": false,
+        "notifications": [],
+        "pending_transfer": null,
+        "privacy": {
+          "acked_version": 1,
+          "current_version": 1,
+          "needs_ack": false
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "routed_alerts": [],
+        "settings": [],
+        "signoff_cards": [],
+        "topic": "me",
+        "unread": 0
+      }
+    },
+    {
+      "step": 2,
+      "comment": "New unread notification arrives -\u003e unread increments to 1",
+      "frame": {
+        "event": {
+          "at": "1797120001000",
+          "notificationAdded": {
+            "notification": {
+              "at": "1797120001000",
+              "id": "ntf_01",
+              "kind": "signoff",
+              "link": "guildhall://thread/thr_01J00000000000000000000003",
+              "params": {
+                "app": "ios-main",
+                "version": "1.2.0"
+              },
+              "ref": "so_01",
+              "state": "NOTIFICATION_STATE_UNREAD",
+              "titleKey": "notification.signoff.title"
+            }
+          },
+          "seq": "2",
+          "topic": "me",
+          "type": "notification.added"
+        }
+      },
+      "expect_state": {
+        "diagnostics_count": 0,
+        "feature_flags": {},
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "member": {
+          "deactivated_at": null,
+          "deactivated_by": "",
+          "department_id": "",
+          "department_name": "",
+          "feishu_open_id": "",
+          "feishu_union_id": "",
+          "focus_until": null,
+          "git_email": "",
+          "git_name": "",
+          "github_login": "",
+          "id": "mem_01J00000000000000000000001",
+          "is_owner": false,
+          "language": "zh-Hans",
+          "last_sign_in_at": null,
+          "name": "Lin",
+          "project_ids": [],
+          "provisioned_at": null,
+          "provisioned_by": "",
+          "roles": [
+            {
+              "expires_at": null,
+              "grant_id": "mem_01J00000000000000000000001|ROLE_RELEASE_MANAGER|all",
+              "granted_at": 1797120000000,
+              "granted_by": "mem_01J00000000000000000000000",
+              "member_id": "mem_01J00000000000000000000001",
+              "reason": "",
+              "role": "ROLE_RELEASE_MANAGER",
+              "scope": "all"
+            }
+          ],
+          "status": "MEMBER_STATUS_ACTIVE",
+          "version": 0
+        },
+        "my_jobs": [],
+        "my_threads": [],
+        "needs_member_refresh": false,
+        "needs_resync": false,
+        "notifications": [
+          {
+            "at": 1797120001000,
+            "held_until": null,
+            "id": "ntf_01",
+            "kind": "signoff",
+            "link": "guildhall://thread/thr_01J00000000000000000000003",
+            "params": {
+              "app": "ios-main",
+              "version": "1.2.0"
+            },
+            "ref": "so_01",
+            "state": "NOTIFICATION_STATE_UNREAD",
+            "title_key": "notification.signoff.title"
+          }
+        ],
+        "pending_transfer": null,
+        "privacy": {
+          "acked_version": 1,
+          "current_version": 1,
+          "needs_ack": false
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "routed_alerts": [],
+        "settings": [],
+        "signoff_cards": [],
+        "topic": "me",
+        "unread": 1
+      }
+    },
+    {
+      "step": 3,
+      "comment": "signing.card arrives for release manager sign-off (R16)",
+      "frame": {
+        "event": {
+          "at": "1797120001100",
+          "seq": "3",
+          "signingCard": {
+            "request": {
+              "appKey": "ios-main",
+              "buildNumber": "120",
+              "expiresAt": "1797206400000",
+              "jobId": "job_01J00000000000000000000010",
+              "kind": "release",
+              "requestId": "so_01",
+              "requiredSigners": 1,
+              "state": "SIGN_OFF_STATE_PENDING",
+              "threadId": "thr_01J00000000000000000000003",
+              "version": "1.2.0"
+            }
+          },
+          "topic": "me",
+          "type": "signing.card"
+        }
+      },
+      "expect_state": {
+        "diagnostics_count": 0,
+        "feature_flags": {},
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 3,
+        "member": {
+          "deactivated_at": null,
+          "deactivated_by": "",
+          "department_id": "",
+          "department_name": "",
+          "feishu_open_id": "",
+          "feishu_union_id": "",
+          "focus_until": null,
+          "git_email": "",
+          "git_name": "",
+          "github_login": "",
+          "id": "mem_01J00000000000000000000001",
+          "is_owner": false,
+          "language": "zh-Hans",
+          "last_sign_in_at": null,
+          "name": "Lin",
+          "project_ids": [],
+          "provisioned_at": null,
+          "provisioned_by": "",
+          "roles": [
+            {
+              "expires_at": null,
+              "grant_id": "mem_01J00000000000000000000001|ROLE_RELEASE_MANAGER|all",
+              "granted_at": 1797120000000,
+              "granted_by": "mem_01J00000000000000000000000",
+              "member_id": "mem_01J00000000000000000000001",
+              "reason": "",
+              "role": "ROLE_RELEASE_MANAGER",
+              "scope": "all"
+            }
+          ],
+          "status": "MEMBER_STATUS_ACTIVE",
+          "version": 0
+        },
+        "my_jobs": [],
+        "my_threads": [],
+        "needs_member_refresh": false,
+        "needs_resync": false,
+        "notifications": [
+          {
+            "at": 1797120001000,
+            "held_until": null,
+            "id": "ntf_01",
+            "kind": "signoff",
+            "link": "guildhall://thread/thr_01J00000000000000000000003",
+            "params": {
+              "app": "ios-main",
+              "version": "1.2.0"
+            },
+            "ref": "so_01",
+            "state": "NOTIFICATION_STATE_UNREAD",
+            "title_key": "notification.signoff.title"
+          }
+        ],
+        "pending_transfer": null,
+        "privacy": {
+          "acked_version": 1,
+          "current_version": 1,
+          "needs_ack": false
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "routed_alerts": [],
+        "settings": [],
+        "signoff_cards": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [],
+            "state": "SIGN_OFF_STATE_PENDING",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "topic": "me",
+        "unread": 1
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Notification marked READ -\u003e unread drops back to 0",
+      "frame": {
+        "event": {
+          "at": "1797120002000",
+          "notificationUpdated": {
+            "notification": {
+              "at": "1797120001000",
+              "id": "ntf_01",
+              "kind": "signoff",
+              "link": "guildhall://thread/thr_01J00000000000000000000003",
+              "params": {
+                "app": "ios-main",
+                "version": "1.2.0"
+              },
+              "ref": "so_01",
+              "state": "NOTIFICATION_STATE_READ",
+              "titleKey": "notification.signoff.title"
+            }
+          },
+          "seq": "4",
+          "topic": "me",
+          "type": "notification.updated"
+        }
+      },
+      "expect_state": {
+        "diagnostics_count": 0,
+        "feature_flags": {},
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 4,
+        "member": {
+          "deactivated_at": null,
+          "deactivated_by": "",
+          "department_id": "",
+          "department_name": "",
+          "feishu_open_id": "",
+          "feishu_union_id": "",
+          "focus_until": null,
+          "git_email": "",
+          "git_name": "",
+          "github_login": "",
+          "id": "mem_01J00000000000000000000001",
+          "is_owner": false,
+          "language": "zh-Hans",
+          "last_sign_in_at": null,
+          "name": "Lin",
+          "project_ids": [],
+          "provisioned_at": null,
+          "provisioned_by": "",
+          "roles": [
+            {
+              "expires_at": null,
+              "grant_id": "mem_01J00000000000000000000001|ROLE_RELEASE_MANAGER|all",
+              "granted_at": 1797120000000,
+              "granted_by": "mem_01J00000000000000000000000",
+              "member_id": "mem_01J00000000000000000000001",
+              "reason": "",
+              "role": "ROLE_RELEASE_MANAGER",
+              "scope": "all"
+            }
+          ],
+          "status": "MEMBER_STATUS_ACTIVE",
+          "version": 0
+        },
+        "my_jobs": [],
+        "my_threads": [],
+        "needs_member_refresh": false,
+        "needs_resync": false,
+        "notifications": [
+          {
+            "at": 1797120001000,
+            "held_until": null,
+            "id": "ntf_01",
+            "kind": "signoff",
+            "link": "guildhall://thread/thr_01J00000000000000000000003",
+            "params": {
+              "app": "ios-main",
+              "version": "1.2.0"
+            },
+            "ref": "so_01",
+            "state": "NOTIFICATION_STATE_READ",
+            "title_key": "notification.signoff.title"
+          }
+        ],
+        "pending_transfer": null,
+        "privacy": {
+          "acked_version": 1,
+          "current_version": 1,
+          "needs_ack": false
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "routed_alerts": [],
+        "settings": [],
+        "signoff_cards": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [],
+            "state": "SIGN_OFF_STATE_PENDING",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "topic": "me",
+        "unread": 0
+      }
+    },
+    {
+      "step": 5,
+      "comment": "privacy.notice_published v2 triggers privacy gate (needs_ack=true)",
+      "frame": {
+        "event": {
+          "at": "1797120003000",
+          "privacyNoticePublished": {
+            "version": 2
+          },
+          "seq": "5",
+          "topic": "me",
+          "type": "privacy.notice_published"
+        }
+      },
+      "expect_state": {
+        "diagnostics_count": 0,
+        "feature_flags": {},
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 5,
+        "member": {
+          "deactivated_at": null,
+          "deactivated_by": "",
+          "department_id": "",
+          "department_name": "",
+          "feishu_open_id": "",
+          "feishu_union_id": "",
+          "focus_until": null,
+          "git_email": "",
+          "git_name": "",
+          "github_login": "",
+          "id": "mem_01J00000000000000000000001",
+          "is_owner": false,
+          "language": "zh-Hans",
+          "last_sign_in_at": null,
+          "name": "Lin",
+          "project_ids": [],
+          "provisioned_at": null,
+          "provisioned_by": "",
+          "roles": [
+            {
+              "expires_at": null,
+              "grant_id": "mem_01J00000000000000000000001|ROLE_RELEASE_MANAGER|all",
+              "granted_at": 1797120000000,
+              "granted_by": "mem_01J00000000000000000000000",
+              "member_id": "mem_01J00000000000000000000001",
+              "reason": "",
+              "role": "ROLE_RELEASE_MANAGER",
+              "scope": "all"
+            }
+          ],
+          "status": "MEMBER_STATUS_ACTIVE",
+          "version": 0
+        },
+        "my_jobs": [],
+        "my_threads": [],
+        "needs_member_refresh": false,
+        "needs_resync": false,
+        "notifications": [
+          {
+            "at": 1797120001000,
+            "held_until": null,
+            "id": "ntf_01",
+            "kind": "signoff",
+            "link": "guildhall://thread/thr_01J00000000000000000000003",
+            "params": {
+              "app": "ios-main",
+              "version": "1.2.0"
+            },
+            "ref": "so_01",
+            "state": "NOTIFICATION_STATE_READ",
+            "title_key": "notification.signoff.title"
+          }
+        ],
+        "pending_transfer": null,
+        "privacy": {
+          "acked_version": 1,
+          "current_version": 2,
+          "needs_ack": true
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "routed_alerts": [],
+        "settings": [],
+        "signoff_cards": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [],
+            "state": "SIGN_OFF_STATE_PENDING",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "topic": "me",
+        "unread": 0
+      }
+    },
+    {
+      "step": 6,
+      "comment": "Member acknowledges privacy notice v2 -\u003e needs_ack returns to false",
+      "frame": {
+        "event": {
+          "at": "1797120003500",
+          "privacyAcked": {
+            "client": "macos",
+            "deviceId": "dev_01",
+            "memberId": "mem_01J00000000000000000000001",
+            "version": 2
+          },
+          "seq": "6",
+          "topic": "me",
+          "type": "privacy.acked"
+        }
+      },
+      "expect_state": {
+        "diagnostics_count": 0,
+        "feature_flags": {},
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 6,
+        "member": {
+          "deactivated_at": null,
+          "deactivated_by": "",
+          "department_id": "",
+          "department_name": "",
+          "feishu_open_id": "",
+          "feishu_union_id": "",
+          "focus_until": null,
+          "git_email": "",
+          "git_name": "",
+          "github_login": "",
+          "id": "mem_01J00000000000000000000001",
+          "is_owner": false,
+          "language": "zh-Hans",
+          "last_sign_in_at": null,
+          "name": "Lin",
+          "project_ids": [],
+          "provisioned_at": null,
+          "provisioned_by": "",
+          "roles": [
+            {
+              "expires_at": null,
+              "grant_id": "mem_01J00000000000000000000001|ROLE_RELEASE_MANAGER|all",
+              "granted_at": 1797120000000,
+              "granted_by": "mem_01J00000000000000000000000",
+              "member_id": "mem_01J00000000000000000000001",
+              "reason": "",
+              "role": "ROLE_RELEASE_MANAGER",
+              "scope": "all"
+            }
+          ],
+          "status": "MEMBER_STATUS_ACTIVE",
+          "version": 0
+        },
+        "my_jobs": [],
+        "my_threads": [],
+        "needs_member_refresh": false,
+        "needs_resync": false,
+        "notifications": [
+          {
+            "at": 1797120001000,
+            "held_until": null,
+            "id": "ntf_01",
+            "kind": "signoff",
+            "link": "guildhall://thread/thr_01J00000000000000000000003",
+            "params": {
+              "app": "ios-main",
+              "version": "1.2.0"
+            },
+            "ref": "so_01",
+            "state": "NOTIFICATION_STATE_READ",
+            "title_key": "notification.signoff.title"
+          }
+        ],
+        "pending_transfer": null,
+        "privacy": {
+          "acked_version": 2,
+          "current_version": 2,
+          "needs_ack": false
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "routed_alerts": [],
+        "settings": [],
+        "signoff_cards": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [],
+            "state": "SIGN_OFF_STATE_PENDING",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "topic": "me",
+        "unread": 0
+      }
+    },
+    {
+      "step": 7,
+      "comment": "Role granted, alert routed, ownership transfer started, diagnostics count and feature flags updated",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120004000",
+              "roleGranted": {
+                "by": "mem_01J00000000000000000000000",
+                "grant": {
+                  "grantId": "mem_01J00000000000000000000001|ROLE_SUPER_ADMIN|all",
+                  "grantedAt": "1797120004000",
+                  "grantedBy": "mem_01J00000000000000000000000",
+                  "memberId": "mem_01J00000000000000000000001",
+                  "reason": "Platform backup owner",
+                  "role": "ROLE_SUPER_ADMIN",
+                  "scope": "all"
+                }
+              },
+              "seq": "7",
+              "topic": "me",
+              "type": "role.granted"
+            },
+            {
+              "alertRouted": {
+                "alertId": "alt_02",
+                "escalationLevel": 1
+              },
+              "at": "1797120004100",
+              "seq": "8",
+              "topic": "me",
+              "type": "alert.routed"
+            },
+            {
+              "at": "1797120004200",
+              "ownershipTransferStarted": {
+                "transfer": {
+                  "expiresAt": "1797206404200",
+                  "from": {
+                    "memberId": "mem_01J00000000000000000000000",
+                    "name": "Taylor"
+                  },
+                  "id": "owt_01",
+                  "startedAt": "1797120004200",
+                  "state": "OWNERSHIP_TRANSFER_STATE_PENDING",
+                  "to": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  }
+                }
+              },
+              "seq": "9",
+              "topic": "me",
+              "type": "ownership.transfer_started"
+            },
+            {
+              "at": "1797120004300",
+              "diagnosticsChanged": {
+                "count": 3
+              },
+              "seq": "10",
+              "topic": "me",
+              "type": "diagnostics.changed"
+            },
+            {
+              "at": "1797120004400",
+              "flagsChanged": {
+                "flags": {
+                  "cloud_runners_beta": true,
+                  "wall_ambient_v2": false
+                }
+              },
+              "seq": "11",
+              "topic": "me",
+              "type": "flags.changed"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "diagnostics_count": 3,
+        "feature_flags": {
+          "cloud_runners_beta": true,
+          "wall_ambient_v2": false
+        },
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 11,
+        "member": {
+          "deactivated_at": null,
+          "deactivated_by": "",
+          "department_id": "",
+          "department_name": "",
+          "feishu_open_id": "",
+          "feishu_union_id": "",
+          "focus_until": null,
+          "git_email": "",
+          "git_name": "",
+          "github_login": "",
+          "id": "mem_01J00000000000000000000001",
+          "is_owner": false,
+          "language": "zh-Hans",
+          "last_sign_in_at": null,
+          "name": "Lin",
+          "project_ids": [],
+          "provisioned_at": null,
+          "provisioned_by": "",
+          "roles": [
+            {
+              "expires_at": null,
+              "grant_id": "mem_01J00000000000000000000001|ROLE_RELEASE_MANAGER|all",
+              "granted_at": 1797120000000,
+              "granted_by": "mem_01J00000000000000000000000",
+              "member_id": "mem_01J00000000000000000000001",
+              "reason": "",
+              "role": "ROLE_RELEASE_MANAGER",
+              "scope": "all"
+            },
+            {
+              "expires_at": null,
+              "grant_id": "mem_01J00000000000000000000001|ROLE_SUPER_ADMIN|all",
+              "granted_at": 1797120004000,
+              "granted_by": "mem_01J00000000000000000000000",
+              "member_id": "mem_01J00000000000000000000001",
+              "reason": "Platform backup owner",
+              "role": "ROLE_SUPER_ADMIN",
+              "scope": "all"
+            }
+          ],
+          "status": "MEMBER_STATUS_ACTIVE",
+          "version": 0
+        },
+        "my_jobs": [],
+        "my_threads": [],
+        "needs_member_refresh": true,
+        "needs_resync": false,
+        "notifications": [
+          {
+            "at": 1797120001000,
+            "held_until": null,
+            "id": "ntf_01",
+            "kind": "signoff",
+            "link": "guildhall://thread/thr_01J00000000000000000000003",
+            "params": {
+              "app": "ios-main",
+              "version": "1.2.0"
+            },
+            "ref": "so_01",
+            "state": "NOTIFICATION_STATE_READ",
+            "title_key": "notification.signoff.title"
+          }
+        ],
+        "pending_transfer": {
+          "expires_at": 1797206404200,
+          "from": {
+            "member_id": "mem_01J00000000000000000000000",
+            "name": "Taylor"
+          },
+          "id": "owt_01",
+          "resolved_at": null,
+          "started_at": 1797120004200,
+          "state": "OWNERSHIP_TRANSFER_STATE_PENDING",
+          "to": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin"
+          }
+        },
+        "privacy": {
+          "acked_version": 2,
+          "current_version": 2,
+          "needs_ack": false
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "routed_alerts": [
+          {
+            "alert_id": "alt_02",
+            "escalation_level": 1
+          }
+        ],
+        "settings": [],
+        "signoff_cards": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [],
+            "state": "SIGN_OFF_STATE_PENDING",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "topic": "me",
+        "unread": 0
+      }
+    }
+  ]
+}

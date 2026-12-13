@@ -1,0 +1,15 @@
+id: "web-011"
+project_type: "web"
+title: "H5 client error reporter with member opt-out"
+prompt: "Capture window unhandledrejection events with stack trace only (no prompt text or tokens) and discard when opted out."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- diagnostics-reporter"
+  must_change_globs:
+    - "web/src/diagnostics/**/*.ts"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

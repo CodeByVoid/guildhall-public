@@ -1,0 +1,558 @@
+// ThreadService: threads, messages, turns control, comments and release sign-off (Dev Plan §2.3, R6, R15).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Threads and everything a member does inside one.
+service ThreadService {
+  // Lists threads (shared in the caller's projects plus the caller's private threads).
+  rpc ListThreads(ListThreadsRequest) returns (ListThreadsResponse);
+  // Returns one thread.
+  rpc GetThread(GetThreadRequest) returns (GetThreadResponse);
+  // Creates a thread; project_id empty only for a private scratch thread.
+  rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
+  // Branches a new thread from a point of another.
+  rpc BranchThread(BranchThreadRequest) returns (BranchThreadResponse);
+  // Renames a thread.
+  rpc RenameThread(RenameThreadRequest) returns (RenameThreadResponse);
+  // Marks a thread done.
+  rpc MarkDone(MarkDoneRequest) returns (MarkDoneResponse);
+  // Moves a private thread into a project (with confirmation).
+  rpc MoveToProject(MoveToProjectRequest) returns (MoveToProjectResponse);
+  // Sends a message in QUEUE or STEER mode.
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  // Edits a queued message before its turn starts.
+  rpc EditQueuedMessage(EditQueuedMessageRequest) returns (EditQueuedMessageResponse);
+  // Withdraws a queued message.
+  rpc WithdrawQueuedMessage(WithdrawQueuedMessageRequest) returns (WithdrawQueuedMessageResponse);
+  // Stops the running turn.
+  rpc StopTurn(StopTurnRequest) returns (StopTurnResponse);
+  // Continues an interrupted thread (Part 11.4).
+  rpc Continue(ContinueRequest) returns (ContinueResponse);
+  // Restarts an interrupted thread from its last good state.
+  rpc Restart(RestartRequest) returns (RestartResponse);
+  // Resolves an uncertain or planned side effect: checked done, run again or discard (Part 11.3).
+  rpc ResolveSideEffect(ResolveSideEffectRequest) returns (ResolveSideEffectResponse);
+  // Adds a comment (not sent to the agent).
+  rpc AddComment(AddCommentRequest) returns (AddCommentResponse);
+  // Adds or removes a reaction.
+  rpc React(ReactRequest) returns (ReactResponse);
+  // Pins a decision (P7).
+  rpc PinDecision(PinDecisionRequest) returns (PinDecisionResponse);
+  // Stars a prompt for the library (P12).
+  rpc StarPrompt(StarPromptRequest) returns (StarPromptResponse);
+  // Returns the catch-up card.
+  rpc GetCatchUpCard(GetCatchUpCardRequest) returns (GetCatchUpCardResponse);
+  // Edits the catch-up card.
+  rpc EditCatchUpCard(EditCatchUpCardRequest) returns (EditCatchUpCardResponse);
+  // Tags members (or everyone) in the thread.
+  rpc Tag(TagRequest) returns (TagResponse);
+  // Returns older history before a seq.
+  rpc GetHistory(GetHistoryRequest) returns (GetHistoryResponse);
+  // Release sign-off by a release manager (R6, R15). Allowed on mobile and in Feishu.
+  rpc SignOffRelease(SignOffReleaseRequest) returns (SignOffReleaseResponse);
+}
+
+// Thread visibility. Private threads are creator-only for every role (D2).
+enum ThreadVisibility {
+  THREAD_VISIBILITY_UNSPECIFIED = 0;
+  THREAD_VISIBILITY_SHARED = 1;
+  THREAD_VISIBILITY_PRIVATE = 2;
+}
+
+// Thread status (Master Plan 7.1).
+enum ThreadStatus {
+  THREAD_STATUS_UNSPECIFIED = 0;
+  THREAD_STATUS_IDLE = 1;
+  THREAD_STATUS_RUNNING = 2;
+  THREAD_STATUS_NEEDS_INPUT = 3;
+  THREAD_STATUS_WAITING = 4;
+  THREAD_STATUS_INTERRUPTED = 5;
+  THREAD_STATUS_STOPPED = 6;
+  THREAD_STATUS_DONE = 7;
+  THREAD_STATUS_ARCHIVED = 8;
+}
+
+// How a message enters the thread.
+enum MessageMode {
+  MESSAGE_MODE_UNSPECIFIED = 0;
+  // Queued for the next turn.
+  MESSAGE_MODE_QUEUE = 1;
+  // Steers the running turn.
+  MESSAGE_MODE_STEER = 2;
+}
+
+// Message kind.
+enum MessageKind {
+  MESSAGE_KIND_UNSPECIFIED = 0;
+  MESSAGE_KIND_PROMPT = 1;
+  MESSAGE_KIND_COMMENT = 2;
+  MESSAGE_KIND_SYSTEM = 3;
+  MESSAGE_KIND_AGENT = 4;
+}
+
+// Message state (Master Plan 7.2; client-only states are not on the wire).
+enum MessageState {
+  MESSAGE_STATE_UNSPECIFIED = 0;
+  MESSAGE_STATE_QUEUED = 1;
+  MESSAGE_STATE_IN_TURN = 2;
+  MESSAGE_STATE_ANSWERED = 3;
+  MESSAGE_STATE_WITHDRAWN = 4;
+  MESSAGE_STATE_POSTED = 5;
+}
+
+// A thread (table `thread`).
+message Thread {
+  string id = 1;
+  // Empty for a private scratch thread.
+  string project_id = 2;
+  ThreadVisibility visibility = 3;
+  string creator_id = 4;
+  string title = 5;
+  ThreadStatus status = 6;
+  string backend_override = 7;
+  string repository_id = 8;
+  string branch = 9;
+  string parent_thread_id = 10;
+  int64 parent_seq = 11;
+  // Absent = Unlimited (R50).
+  optional int64 budget_cap_micro = 12;
+  int64 last_seq = 13;
+  int64 created_at = 14;
+  int64 updated_at = 15;
+  int32 queued_messages = 16;
+  // Waiting reason while status is WAITING, for example `agent_slot`, `exclusive_window`.
+  string waiting_reason = 17;
+  int64 unread = 18;
+}
+
+// An attachment stored as a blob.
+message Attachment {
+  BlobRef blob = 1;
+  // For images: preview blob.
+  string preview_sha256 = 2;
+}
+
+// A message (table `message`).
+message Message {
+  string id = 1;
+  string thread_id = 2;
+  int64 seq = 3;
+  string sender_id = 4;
+  string client_msg_id = 5;
+  MessageKind kind = 6;
+  MessageMode mode = 7;
+  MessageState state = 8;
+  string text = 9;
+  repeated Attachment attachments = 10;
+  string turn_id = 11;
+  int64 created_at = 12;
+  repeated Reaction reactions = 13;
+  // Set when the message replies to (or comments on) another.
+  string reply_to_id = 14;
+}
+
+// A reaction on a message.
+message Reaction {
+  string emoji = 1;
+  repeated string member_ids = 2;
+}
+
+// Side effect intent state (Master Plan 7.6).
+enum SideEffectState {
+  SIDE_EFFECT_STATE_UNSPECIFIED = 0;
+  SIDE_EFFECT_STATE_PLANNED = 1;
+  SIDE_EFFECT_STATE_EXECUTING = 2;
+  SIDE_EFFECT_STATE_CONFIRMED = 3;
+  SIDE_EFFECT_STATE_FAILED = 4;
+  SIDE_EFFECT_STATE_UNCERTAIN = 5;
+  SIDE_EFFECT_STATE_DISCARDED = 6;
+}
+
+// An external side effect (table `side_effect`).
+message SideEffect {
+  string id = 1;
+  string origin_kind = 2;
+  string origin_id = 3;
+  string thread_id = 4;
+  string initiator_id = 5;
+  // For example `git.push`, `github.pr`, `feishu.message`.
+  string kind = 6;
+  string target = 7;
+  SideEffectState state = 8;
+  int32 attempts = 9;
+  string result = 10;
+  int64 created_at = 11;
+  int64 updated_at = 12;
+  string resolved_by = 13;
+  string resolution = 14;
+}
+
+// The catch-up card of a thread.
+message CatchUpCard {
+  string thread_id = 1;
+  string text = 2;
+  int64 updated_at = 3;
+  string updated_by = 4;
+  int64 version = 5;
+  int64 covers_up_to_seq = 6;
+}
+
+// A pinned decision (table `decision`).
+message Decision {
+  string id = 1;
+  string thread_id = 2;
+  string message_id = 3;
+  string what = 4;
+  string why = 5;
+  string who = 6;
+  int64 at = 7;
+}
+
+// Request of ThreadService.ListThreads.
+message ListThreadsRequest {
+  string project_id = 1;
+  repeated ThreadStatus status = 2;
+  // Only private threads of the caller.
+  bool private_only = 3;
+  string query = 4;
+  string page_token = 5;
+  int32 page_size = 6;
+}
+
+// Response of ThreadService.ListThreads.
+message ListThreadsResponse {
+  repeated Thread threads = 1;
+  string next_page_token = 2;
+}
+
+// Request of ThreadService.GetThread.
+message GetThreadRequest {
+  string thread_id = 1;
+}
+
+// Response of ThreadService.GetThread.
+message GetThreadResponse {
+  Thread thread = 1;
+  CatchUpCard catch_up = 2;
+  repeated Decision decisions = 3;
+}
+
+// Request of ThreadService.CreateThread.
+message CreateThreadRequest {
+  string idempotency_key = 1;
+  // Empty = private scratch thread.
+  optional string project_id = 2;
+  ThreadVisibility visibility = 3;
+  string title = 4;
+  // Optional first message.
+  SendMessageRequest first_message = 5;
+  string repository_id = 6;
+  string backend_override = 7;
+}
+
+// Response of ThreadService.CreateThread.
+message CreateThreadResponse {
+  Thread thread = 1;
+  Message first_message = 2;
+}
+
+// Request of ThreadService.BranchThread.
+message BranchThreadRequest {
+  string idempotency_key = 1;
+  string from_thread = 2;
+  int64 from_seq = 3;
+  string title = 4;
+  ThreadVisibility visibility = 5;
+}
+
+// Response of ThreadService.BranchThread.
+message BranchThreadResponse {
+  Thread thread = 1;
+}
+
+// Request of ThreadService.RenameThread.
+message RenameThreadRequest {
+  string idempotency_key = 1;
+  string thread_id = 2;
+  string title = 3;
+}
+
+// Response of ThreadService.RenameThread.
+message RenameThreadResponse {
+  Thread thread = 1;
+}
+
+// Request of ThreadService.MarkDone.
+message MarkDoneRequest {
+  string idempotency_key = 1;
+  string thread_id = 2;
+}
+
+// Response of ThreadService.MarkDone.
+message MarkDoneResponse {
+  Thread thread = 1;
+}
+
+// Request of ThreadService.MoveToProject.
+message MoveToProjectRequest {
+  string idempotency_key = 1;
+  string thread = 2;
+  string project = 3;
+  // Must be true: the thread becomes shared with the project members.
+  bool confirm = 4;
+}
+
+// Response of ThreadService.MoveToProject.
+message MoveToProjectResponse {
+  Thread thread = 1;
+}
+
+// Request of ThreadService.SendMessage. `client_msg_id` is unique per sender; a repeat returns
+// `already_exists/client_msg_id` with the original message.
+message SendMessageRequest {
+  string thread = 1;
+  string client_msg_id = 2;
+  string text = 3;
+  MessageMode mode = 4;
+  repeated Attachment attachments = 5;
+  string reply_to_id = 6;
+}
+
+// Response of ThreadService.SendMessage.
+message SendMessageResponse {
+  Message message = 1;
+  // Queue position when queued (1 = next).
+  int32 queue_position = 2;
+}
+
+// Request of ThreadService.EditQueuedMessage.
+message EditQueuedMessageRequest {
+  string idempotency_key = 1;
+  string message_id = 2;
+  string text = 3;
+  repeated Attachment attachments = 4;
+}
+
+// Response of ThreadService.EditQueuedMessage.
+message EditQueuedMessageResponse {
+  Message message = 1;
+}
+
+// Request of ThreadService.WithdrawQueuedMessage.
+message WithdrawQueuedMessageRequest {
+  string idempotency_key = 1;
+  string message_id = 2;
+}
+
+// Response of ThreadService.WithdrawQueuedMessage.
+message WithdrawQueuedMessageResponse {
+  Message message = 1;
+}
+
+// Request of ThreadService.StopTurn.
+message StopTurnRequest {
+  string idempotency_key = 1;
+  string thread_id = 2;
+  string turn_id = 3;
+}
+
+// Response of ThreadService.StopTurn.
+message StopTurnResponse {}
+
+// Request of ThreadService.Continue.
+message ContinueRequest {
+  string idempotency_key = 1;
+  string thread = 2;
+  optional string note = 3;
+}
+
+// Response of ThreadService.Continue.
+message ContinueResponse {
+  string turn_id = 1;
+}
+
+// Request of ThreadService.Restart.
+message RestartRequest {
+  string idempotency_key = 1;
+  string thread = 2;
+}
+
+// Response of ThreadService.Restart.
+message RestartResponse {
+  string turn_id = 1;
+}
+
+// Resolution of a side effect after an interruption.
+enum SideEffectAction {
+  SIDE_EFFECT_ACTION_UNSPECIFIED = 0;
+  SIDE_EFFECT_ACTION_CHECKED_DONE = 1;
+  SIDE_EFFECT_ACTION_RUN_AGAIN = 2;
+  SIDE_EFFECT_ACTION_DISCARD = 3;
+}
+
+// Request of ThreadService.ResolveSideEffect.
+message ResolveSideEffectRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  SideEffectAction action = 3;
+}
+
+// Response of ThreadService.ResolveSideEffect.
+message ResolveSideEffectResponse {
+  SideEffect side_effect = 1;
+}
+
+// Request of ThreadService.AddComment.
+message AddCommentRequest {
+  string idempotency_key = 1;
+  string thread_id = 2;
+  string client_msg_id = 3;
+  string text = 4;
+  string reply_to_id = 5;
+}
+
+// Response of ThreadService.AddComment.
+message AddCommentResponse {
+  Message message = 1;
+}
+
+// Request of ThreadService.React.
+message ReactRequest {
+  string idempotency_key = 1;
+  string message_id = 2;
+  string emoji = 3;
+  // True removes the caller's reaction.
+  bool remove = 4;
+}
+
+// Response of ThreadService.React.
+message ReactResponse {
+  repeated Reaction reactions = 1;
+}
+
+// Request of ThreadService.PinDecision.
+message PinDecisionRequest {
+  string idempotency_key = 1;
+  string thread_id = 2;
+  string message_id = 3;
+  string what = 4;
+  string why = 5;
+}
+
+// Response of ThreadService.PinDecision.
+message PinDecisionResponse {
+  Decision decision = 1;
+}
+
+// Request of ThreadService.StarPrompt.
+message StarPromptRequest {
+  string idempotency_key = 1;
+  string message_id = 2;
+  bool unstar = 3;
+}
+
+// Response of ThreadService.StarPrompt.
+message StarPromptResponse {
+  string prompt_item_id = 1;
+}
+
+// Request of ThreadService.GetCatchUpCard.
+message GetCatchUpCardRequest {
+  string thread_id = 1;
+}
+
+// Response of ThreadService.GetCatchUpCard.
+message GetCatchUpCardResponse {
+  CatchUpCard card = 1;
+}
+
+// Request of ThreadService.EditCatchUpCard.
+message EditCatchUpCardRequest {
+  string idempotency_key = 1;
+  string thread_id = 2;
+  string text = 3;
+  int64 expected_version = 4;
+}
+
+// Response of ThreadService.EditCatchUpCard.
+message EditCatchUpCardResponse {
+  CatchUpCard card = 1;
+}
+
+// Request of ThreadService.Tag.
+message TagRequest {
+  string idempotency_key = 1;
+  string thread = 2;
+  repeated string member_ids = 3;
+  // Tags every member of the thread's project.
+  bool all = 4;
+  string message_id = 5;
+}
+
+// Response of ThreadService.Tag.
+message TagResponse {
+  int32 notified = 1;
+}
+
+// Request of ThreadService.GetHistory.
+message GetHistoryRequest {
+  string thread = 1;
+  int64 before_seq = 2;
+  int32 limit = 3;
+}
+
+// Response of ThreadService.GetHistory.
+message GetHistoryResponse {
+  repeated Message messages = 1;
+  bool has_more = 2;
+}
+
+// Decision on a release sign-off.
+enum SignOffDecision {
+  SIGN_OFF_DECISION_UNSPECIFIED = 0;
+  SIGN_OFF_DECISION_SIGN_OFF = 1;
+  SIGN_OFF_DECISION_DECLINE = 2;
+}
+
+// State of a release sign-off request.
+enum SignOffState {
+  SIGN_OFF_STATE_UNSPECIFIED = 0;
+  SIGN_OFF_STATE_PENDING = 1;
+  SIGN_OFF_STATE_SIGNED_OFF = 2;
+  SIGN_OFF_STATE_DECLINED = 3;
+  SIGN_OFF_STATE_EXPIRED = 4;
+}
+
+// A release sign-off request for a Held job (R6; expires after 24 h).
+message SignOffRequest {
+  string request_id = 1;
+  string job_id = 2;
+  string thread_id = 3;
+  string app_key = 4;
+  string version = 5;
+  int64 build_number = 6;
+  // `release` or `upload`.
+  string kind = 7;
+  int32 required_signers = 8;
+  repeated MemberRef signers = 9;
+  SignOffState state = 10;
+  int64 expires_at = 11;
+}
+
+// Request of ThreadService.SignOffRelease (role `release_manager`).
+message SignOffReleaseRequest {
+  string idempotency_key = 1;
+  string request_id = 2;
+  SignOffDecision decision = 3;
+  string note = 4;
+}
+
+// Response of ThreadService.SignOffRelease.
+message SignOffReleaseResponse {
+  SignOffRequest request = 1;
+}

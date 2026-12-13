@@ -1,0 +1,15 @@
+id: "mobile-015"
+project_type: "mobile"
+title: "Mobile P28 first-run desktop-only notice"
+prompt: "Display Setup runs on a Mac or Windows computer with read-only step progress on iOS and Android."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter SetupReadOnlyTests"
+  must_change_globs:
+    - "apple/GuildHall/Features/Setup/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GuildHall.App.Pages.Workspace.ThreadPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:GuildHall.Design.Controls"
+    xmlns:ws="using:GuildHall.App.Pages.Workspace">
+
+    <Grid Background="{ThemeResource GhSurfaceCanvasBrush}" Padding="{StaticResource GhPaddingS4}" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="340" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left / Main Thread Column -->
+        <Grid Grid.Column="0" RowSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Thread Header with D2 Private Indicator & 8 GB Neutral Profile Chip -->
+            <Border Grid.Row="0" Style="{StaticResource GhCardBorderStyle}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock x:Name="ThreadTitleText" Style="{StaticResource GhTitleTextStyle}" VerticalAlignment="Center" />
+                            <design:StatusChip x:Name="VisibilityChip" Tone="Neutral" IconKey="GhIconThreadPath" />
+                            <design:StatusChip x:Name="ProfileChip" Tone="Neutral" IconKey="GhIconHubStatusPath" />
+                        </StackPanel>
+                        <TextBlock x:Name="ThreadMetaText" Style="{StaticResource GhCaptionTextStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button x:Name="MarkDoneButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnMarkDoneClicked" />
+                        <Button x:Name="ToggleInspectorButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnToggleInspectorClicked" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Status Banners Stack (D2 private notice, 8 GB memory pressure, dynamic heavy-job wait, node_required, interrupted, catch-up) -->
+            <StackPanel Grid.Row="1" Spacing="8">
+                <!-- D2 Private Thread Banner -->
+                <Border
+                    x:Name="PrivateIndicatorBanner"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource GhAccentAiTintBrush}"
+                    BorderBrush="{ThemeResource GhAccentAiBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource GhRadiusCard}"
+                    Padding="{StaticResource GhPaddingS3}">
+                    <TextBlock
+                        x:Name="PrivateIndicatorText"
+                        Style="{StaticResource GhLabelTextStyle}"
+                        Foreground="{ThemeResource GhAccentAiBrush}"
+                        TextWrapping="Wrap" />
+                </Border>
+
+                <!-- 8 GB Lean Memory Pressure Banner -->
+                <Border
+                    x:Name="MemoryPressureBanner"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource GhStatusWarningTintBrush}"
+                    BorderBrush="{ThemeResource GhStatusWarningBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource GhRadiusCard}"
+                    Padding="{StaticResource GhPaddingS3}">
+                    <StackPanel Spacing="2">
+                        <TextBlock
+                            x:Name="MemoryPressureTitleText"
+                            Style="{StaticResource GhLabelTextStyle}"
+                            Foreground="{ThemeResource GhStatusWarningBrush}" />
+                        <TextBlock x:Name="MemoryPressureBodyText" Style="{StaticResource GhCaptionTextStyle}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Dynamic Heavy-Job / Exclusive-Window Wait Banner ({start}, {end}, {countdown}) -->
+                <Border
+                    x:Name="HeavyWindowBanner"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource GhStatusInfoTintBrush}"
+                    BorderBrush="{ThemeResource GhStatusInfoBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource GhRadiusCard}"
+                    Padding="{StaticResource GhPaddingS3}">
+                    <TextBlock
+                        x:Name="HeavyWindowBannerText"
+                        Style="{StaticResource GhLabelTextStyle}"
+                        Foreground="{ThemeResource GhStatusInfoBrush}"
+                        TextWrapping="Wrap" />
+                </Border>
+
+                <!-- node_required Banner on 8 GB Baseline -->
+                <Border
+                    x:Name="NodeRequiredBanner"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource GhStatusWarningTintBrush}"
+                    BorderBrush="{ThemeResource GhStatusWarningBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource GhRadiusCard}"
+                    Padding="{StaticResource GhPaddingS3}">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            x:Name="NodeRequiredText"
+                            Grid.Column="0"
+                            Style="{StaticResource GhBodyCompactTextStyle}"
+                            Foreground="{ThemeResource GhStatusWarningBrush}"
+                            VerticalAlignment="Center" />
+                        <Button
+                            x:Name="AskAdminButton"
+                            Grid.Column="1"
+                            Style="{StaticResource GhSecondaryButtonStyle}"
+                            Click="OnAskAdminClicked" />
+                    </Grid>
+                </Border>
+
+                <!-- Interrupted Turn & Side-Effect Resolution Banner -->
+                <Border
+                    x:Name="InterruptedBanner"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource GhStatusCriticalTintBrush}"
+                    BorderBrush="{ThemeResource GhStatusCriticalBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource GhRadiusCard}"
+                    Padding="{StaticResource GhPaddingS4}">
+                    <StackPanel Spacing="8">
+                        <TextBlock
+                            x:Name="InterruptedTitleText"
+                            Style="{StaticResource GhHeadlineTextStyle}"
+                            Foreground="{ThemeResource GhStatusCriticalBrush}" />
+                        <TextBlock x:Name="InterruptedBodyText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                        <ItemsRepeater x:Name="UncertainSideEffectsRepeater">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="6" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="ws:ThreadSideEffectRow">
+                                    <Border
+                                        Background="{ThemeResource GhSurfacePrimaryBrush}"
+                                        BorderBrush="{ThemeResource GhBorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{StaticResource GhRadiusTag}"
+                                        Padding="{StaticResource GhPaddingS2}">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Summary}" />
+                                                <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind Target}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                                <Button Style="{StaticResource GhSecondaryButtonStyle}" Tag="{x:Bind Id}" Content="{x:Bind DoneLabel}" Click="OnSideEffectDoneClicked" />
+                                                <Button Style="{StaticResource GhSecondaryButtonStyle}" Tag="{x:Bind Id}" Content="{x:Bind RunAgainLabel}" Click="OnSideEffectRunAgainClicked" />
+                                                <Button Style="{StaticResource GhSecondaryButtonStyle}" Tag="{x:Bind Id}" Content="{x:Bind DiscardLabel}" Click="OnSideEffectDiscardClicked" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ContinueNoteBox" Grid.Column="0" Style="{StaticResource GhInputTextBoxStyle}" />
+                            <Button x:Name="ContinueTurnButton" Grid.Column="1" Style="{StaticResource GhPrimaryButtonStyle}" Click="OnContinueInterruptedClicked" />
+                            <Button x:Name="RestartTurnButton" Grid.Column="2" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnRestartInterruptedClicked" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Catch-Up Card -->
+                <Border x:Name="CatchUpCardBorder" Visibility="Collapsed" Style="{StaticResource GhSecondaryCardBorderStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="CatchUpTitleText" Style="{StaticResource GhLabelTextStyle}" />
+                        <TextBlock x:Name="CatchUpBodyText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Virtualized ItemsRepeater Timeline (x:Bind compiled bindings, constant cost per visible row) -->
+            <ScrollViewer Grid.Row="2" Background="{ThemeResource GhSurfacePrimaryBrush}" Padding="{StaticResource GhPaddingS3}">
+                <ItemsRepeater x:Name="TimelineRepeater">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Spacing="10" />
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="ws:ThreadTimelineDisplayRow">
+                            <Border
+                                Background="{ThemeResource GhSurfaceSecondaryBrush}"
+                                BorderBrush="{ThemeResource GhBorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource GhRadiusCard}"
+                                Padding="{StaticResource GhPaddingS3}">
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind SenderLabel}" />
+                                            <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind TimestampLabel}" />
+                                        </StackPanel>
+                                        <Border
+                                            Grid.Column="1"
+                                            Background="{ThemeResource GhChipNeutralBgBrush}"
+                                            BorderBrush="{ThemeResource GhChipNeutralBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="{StaticResource GhRadiusTag}"
+                                            Padding="{StaticResource GhPaddingS1}">
+                                            <TextBlock Style="{StaticResource GhMicroTextStyle}" Text="{x:Bind StatusLabel}" />
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource GhBodyTextStyle}" Text="{x:Bind BodyText}" />
+                                    <TextBlock
+                                        Style="{StaticResource GhCaptionTextStyle}"
+                                        Text="{x:Bind SecondaryMeta}"
+                                        Visibility="{x:Bind SecondaryMetaVisibility}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ActionsVisibility}">
+                                        <Button
+                                            Style="{StaticResource GhPrimaryButtonStyle}"
+                                            Tag="{x:Bind SignOffRequestId}"
+                                            Content="{x:Bind SignOffActionLabel}"
+                                            Visibility="{x:Bind SignOffVisibility}"
+                                            Click="OnSignOffReleaseClicked" />
+                                        <Button
+                                            Style="{StaticResource GhSecondaryButtonStyle}"
+                                            Tag="{x:Bind SignOffRequestId}"
+                                            Content="{x:Bind DeclineActionLabel}"
+                                            Visibility="{x:Bind SignOffVisibility}"
+                                            Click="OnDeclineReleaseClicked" />
+                                        <Button
+                                            Style="{StaticResource GhSecondaryButtonStyle}"
+                                            Tag="{x:Bind JobId}"
+                                            Content="{x:Bind CancelJobLabel}"
+                                            Visibility="{x:Bind CancelJobVisibility}"
+                                            Click="OnCancelThreadJobClicked" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </ScrollViewer>
+
+            <!-- Shared Message Queue Panel (Edit / Withdraw + merge_same_sender policy indicator) -->
+            <Border x:Name="QueuedPanelBorder" Grid.Row="3" Visibility="Collapsed" Style="{StaticResource GhSecondaryCardBorderStyle}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="QueuedHeadingText" Grid.Column="0" Style="{StaticResource GhLabelTextStyle}" />
+                        <TextBlock x:Name="MergeSameSenderStatusText" Grid.Column="1" Style="{StaticResource GhCaptionTextStyle}" />
+                    </Grid>
+                    <ItemsRepeater x:Name="QueuedMessagesRepeater">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="6" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="ws:ThreadQueuedDisplayRow">
+                                <Border
+                                    Background="{ThemeResource GhSurfacePrimaryBrush}"
+                                    BorderBrush="{ThemeResource GhBorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource GhRadiusTag}"
+                                    Padding="{StaticResource GhPaddingS2}">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Style="{StaticResource GhBodyCompactTextStyle}" Text="{x:Bind Text}" />
+                                            <TextBlock Style="{StaticResource GhMicroTextStyle}" Text="{x:Bind MetaLine}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource GhSecondaryButtonStyle}" Tag="{x:Bind MessageId}" Content="{x:Bind EditLabel}" Click="OnEditQueuedClicked" />
+                                            <Button Style="{StaticResource GhSecondaryButtonStyle}" Tag="{x:Bind MessageId}" Content="{x:Bind WithdrawLabel}" Click="OnWithdrawQueuedClicked" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+
+                    <!-- Inline editor for active queued message -->
+                    <Grid x:Name="QueuedEditBar" Visibility="Collapsed" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="QueuedEditTextBox" Grid.Column="0" Style="{StaticResource GhInputTextBoxStyle}" />
+                        <Button x:Name="SaveQueuedEditButton" Grid.Column="1" Style="{StaticResource GhPrimaryButtonStyle}" Click="OnSaveQueuedEditClicked" />
+                        <Button x:Name="CancelQueuedEditButton" Grid.Column="2" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnCancelQueuedEditClicked" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Composer Bar (Queue / Steer / Stop + Ctrl+Enter + Offline Outbox indicator) -->
+            <Border Grid.Row="4" Style="{StaticResource GhCardBorderStyle}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                            <Button x:Name="ModeQueueButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnModeQueueClicked" />
+                            <Button x:Name="ModeSteerButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnModeSteerClicked" />
+                        </StackPanel>
+                        <TextBlock x:Name="ComposerHintText" Grid.Column="1" Style="{StaticResource GhCaptionTextStyle}" VerticalAlignment="Center" />
+                        <Button
+                            x:Name="StopTurnButton"
+                            Grid.Column="2"
+                            Style="{StaticResource GhSecondaryButtonStyle}"
+                            Visibility="Collapsed"
+                            Click="OnStopTurnClicked" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            x:Name="ComposerInputBox"
+                            Grid.Column="0"
+                            Style="{StaticResource GhInputTextBoxStyle}"
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap"
+                            MinHeight="64"
+                            KeyDown="OnComposerKeyDown"
+                            TextChanged="OnComposerTextChanged" />
+                        <Button
+                            x:Name="SendButton"
+                            Grid.Column="1"
+                            Style="{StaticResource GhPrimaryButtonStyle}"
+                            VerticalAlignment="Bottom"
+                            Click="OnSendClicked" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Right Inspector Column (Live run / Virtualized Log Surface / Artifact Chips / Locks & Files) -->
+        <Border x:Name="InspectorBorder" Grid.Column="1" Style="{StaticResource GhCardBorderStyle}">
+            <Grid RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="4">
+                    <Button x:Name="TabLiveRunButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnTabLiveRunClicked" />
+                    <Button x:Name="TabFilesButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnTabFilesClicked" />
+                    <Button x:Name="TabBuildsButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnTabBuildsClicked" />
+                </StackPanel>
+
+                <TextBlock x:Name="InspectorSummaryText" Grid.Row="1" Style="{StaticResource GhBodyCompactTextStyle}" />
+
+                <!-- Virtualized Append-Only Log Surface (Terminal tokens) -->
+                <Border
+                    Grid.Row="2"
+                    Background="{ThemeResource GhTerminalBackgroundBrush}"
+                    BorderBrush="{ThemeResource GhTerminalBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource GhRadiusCard}"
+                    Padding="{StaticResource GhPaddingS2}">
+                    <Grid RowSpacing="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock
+                            x:Name="LogHeaderText"
+                            Grid.Row="0"
+                            Style="{StaticResource GhMicroTextStyle}"
+                            Foreground="{ThemeResource GhTerminalMutedBrush}" />
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsRepeater x:Name="LogLinesRepeater">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="2" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="ws:LogLineDisplayRow">
+                                        <TextBlock
+                                            Style="{StaticResource GhMonoTextStyle}"
+                                            Foreground="{ThemeResource GhTerminalTextBrush}"
+                                            Text="{x:Bind Line}" />
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Artifact Chips Strip -->
+                <StackPanel Grid.Row="3" Spacing="6">
+                    <TextBlock x:Name="ArtifactsHeadingText" Style="{StaticResource GhLabelTextStyle}" />
+                    <ItemsRepeater x:Name="ArtifactsRepeater">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="4" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="ws:ArtifactDisplayRow">
+                                <Border
+                                    Background="{ThemeResource GhSurfaceSecondaryBrush}"
+                                    BorderBrush="{ThemeResource GhBorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource GhRadiusTag}"
+                                    Padding="{StaticResource GhPaddingS2}">
+                                    <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind Label}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+
+</UserControl>

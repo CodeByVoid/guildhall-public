@@ -1,0 +1,36 @@
+{
+  "name": "guildhall-web",
+  "private": true,
+  "type": "module",
+  "description": "Guild Hall H5 app and web TV wall (Svelte 5 + SvelteKit static + Connect-ES).",
+  "packageManager": "pnpm@11.5.0",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build && node scripts/check-bundle-size.mjs",
+    "build:embed": "GUILDHALL_BASE_PATH=/app vite build && GUILDHALL_BASE_PATH=/app node scripts/check-bundle-size.mjs && node scripts/sync-webapp.mjs",
+    "sync:webapp": "node scripts/sync-webapp.mjs",
+    "preview": "vite preview",
+    "sync": "svelte-kit sync",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "tsc": "svelte-kit sync && tsc --noEmit",
+    "test": "svelte-kit sync && vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@connectrpc/connect": "2.4.1",
+    "@connectrpc/connect-web": "2.4.1"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "4.0.1",
+    "@sveltejs/kit": "3.5.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "24.19.5",
+    "happy-dom": "21.0.4",
+    "svelte": "5.61.0",
+    "svelte-check": "4.8.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

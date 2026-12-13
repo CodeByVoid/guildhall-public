@@ -1,0 +1,15 @@
+id: "backend-010"
+project_type: "backend"
+title: "Exclusive window midnight crossing validation"
+prompt: "Validate exclusive window configs crossing midnight (e.g. 23:00-03:00) and re-derive cleanup and restore drill schedules."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/scheduler/..."
+  must_change_globs:
+    - "internal/scheduler/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

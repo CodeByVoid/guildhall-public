@@ -1,0 +1,15 @@
+id: "backend-015"
+project_type: "backend"
+title: "Stream backpressure slow consumer eviction"
+prompt: "Disconnect slow WebSocket consumers gracefully with resync guidance without stalling topic fan-out to healthy clients."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/stream/..."
+  must_change_globs:
+    - "internal/stream/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

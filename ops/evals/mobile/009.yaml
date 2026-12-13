@@ -1,0 +1,15 @@
+id: "mobile-009"
+project_type: "mobile"
+title: "Release sign-off card action on mobile"
+prompt: "Keep Sign off release actionable on mobile thread cards while hiding non-emergency P19 desktop settings behind Continue on desktop."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter ReleaseSignOffCardTests"
+  must_change_globs:
+    - "apple/GuildHall/Features/Thread/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

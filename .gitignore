@@ -1,0 +1,50 @@
+.DS_Store
+# generated code is never committed (Dev Plan §1); `make gen` writes it
+backend/gen/
+apple/GuildKit/Sources/GuildKitCore/Gen/
+apple/GuildKit/Sources/GuildKitDesign/Gen/
+android/core/model/build/generated/
+android/core/designsystem/build/generated/
+windows/src/GuildHall.Core/Gen/
+windows/src/GuildHall.Design/Gen/
+web/src/lib/gen/
+web/src/lib/tokens/tokens.css
+web/src/lib/tokens/icons.svg
+web/src/lib/tokens/icons.ts
+design/out/
+i18n/out/
+apple/GuildKit/Sources/GuildKitL10n/Gen/
+android/core/l10n/build/generated/
+windows/src/GuildHall.Core/L10n/Gen/
+web/src/lib/l10n/gen/
+# build outputs
+/bin/
+backend/bin/
+dist/
+.build/
+.swiftpm/
+*.test
+coverage.out
+# local env and secrets (never commit secret values; see CLAUDE.md)
+.env
+.env.*
+*.age
+*.p8
+*.p12
+*.pfx
+*.keystore
+*.jks
+# editors and agents
+.idea/
+.vscode/
+.claude/settings.local.json
+.claude/worktrees/
+# web dependencies and SvelteKit build outputs
+node_modules/
+web/.svelte-kit/
+web/.build/
+web/build/
+
+# .NET / Windows build outputs
+windows/**/bin/
+windows/**/obj/

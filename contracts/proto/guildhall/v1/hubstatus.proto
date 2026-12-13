@@ -1,0 +1,202 @@
+// HubStatus and the hub profile (Dev Plan §2.4 "HubStatus frame fields", §19; R46, R47, R48;
+// Master Plan C16, C2). Message file for stream.proto and AdminService.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/alerts.proto";
+import "guildhall/v1/onduty.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Hub profile keys (R46). Display names: "8 GB baseline", "16 GB", "24 GB+".
+enum ProfileName {
+  PROFILE_NAME_UNSPECIFIED = 0;
+  PROFILE_NAME_LEAN = 1;
+  PROFILE_NAME_STANDARD = 2;
+  PROFILE_NAME_PLUS = 3;
+}
+
+// The hub profile (WP-008 step 2; `display_name` and `display_key` are v6).
+message HubProfile {
+  ProfileName name = 1;
+  // Physical memory in bytes.
+  int64 memory_bytes = 2;
+  // Disk class, for example `small`, `medium`, `large`.
+  string disk_class = 3;
+  // True when an admin forced the profile instead of detection.
+  bool forced = 4;
+  // True when the effective profile changes only after a guildd restart.
+  bool restart_needed = 5;
+  // Neutral chip text, for example "8 GB baseline".
+  string display_name = 6;
+  // i18n key of the chip, for example `hub.profile.chip.lean`.
+  string display_key = 7;
+  // Detected profile before any override.
+  ProfileName detected = 8;
+}
+
+// Degraded reasons of the header indicator, in priority order (§2.7).
+enum DegradedKind {
+  DEGRADED_KIND_UNSPECIFIED = 0;
+  DEGRADED_KIND_ON_BATTERY = 1;
+  DEGRADED_KIND_MEMORY_PRESSURE = 2;
+  DEGRADED_KIND_DISK_LOW = 3;
+  DEGRADED_KIND_QUEUE_PAUSED = 4;
+  DEGRADED_KIND_WINDOW_ACTIVE = 5;
+  // Computed by the client when the stream is down for more than 10 s; never sent by the hub.
+  DEGRADED_KIND_HUB_UNREACHABLE = 6;
+}
+
+// One degraded reason.
+message DegradedReason {
+  DegradedKind kind = 1;
+  int64 since = 2;
+  // Window end, UPS runtime end.
+  optional int64 expected_until = 3;
+  // Memory pressure: median of the last 20 critical episodes; absent below 3 samples.
+  optional int64 expected_duration_s = 4;
+  // ICU parameters, for example `pct`, `minutes`, `start`, `end`, `name`.
+  map<string, string> params = 5;
+}
+
+// Memory pressure level.
+enum MemoryPressure {
+  MEMORY_PRESSURE_UNSPECIFIED = 0;
+  MEMORY_PRESSURE_NORMAL = 1;
+  MEMORY_PRESSURE_WARN = 2;
+  MEMORY_PRESSURE_CRITICAL = 3;
+}
+
+// Memory state. Non-admins receive `pressure` only.
+message MemoryStatus {
+  MemoryPressure pressure = 1;
+  int64 used_bytes = 2;
+  int64 total_bytes = 3;
+  int64 swap_bytes = 4;
+  int64 compressed_bytes = 5;
+  int64 swap_writes_today_bytes = 6;
+}
+
+// Disk state. Non-admins receive `level` only.
+message DiskStatus {
+  int32 used_percent = 1;
+  // Threshold level 0 to 5 (Master Plan 12.6).
+  int32 level = 2;
+  int64 free_bytes = 3;
+}
+
+// Build queue state in HubStatus.
+message HubQueueStatus {
+  bool paused = 1;
+  string paused_by = 2;
+  optional int64 paused_at = 3;
+  int32 length = 4;
+  string running_job_id = 5;
+  string running_route = 6;
+}
+
+// Exclusive heavy-job window state (Master Plan C2 `heavy_window`; §19.8).
+enum WindowState {
+  WINDOW_STATE_UNSPECIFIED = 0;
+  // Saved but inactive ("Not needed now", R37).
+  WINDOW_STATE_NOT_NEEDED = 1;
+  WINDOW_STATE_DISABLED = 2;
+  WINDOW_STATE_IDLE = 3;
+  WINDOW_STATE_SCHEDULED = 4;
+  WINDOW_STATE_DRAINING = 5;
+  WINDOW_STATE_ACTIVE = 6;
+}
+
+// The exclusive window as every member sees it. Clients compute {countdown} from the absolute times
+// and the Welcome.server_time offset; no string hardcodes a time (R13, R37).
+message WindowStatus {
+  bool enabled = 1;
+  // False when "Not needed now".
+  bool effective = 2;
+  bool active = 3;
+  // "Run heavy jobs now" is active.
+  bool manual = 4;
+  string manual_by = 5;
+  optional int64 manual_at = 6;
+  // HH:MM hub local.
+  string start = 7;
+  string end = 8;
+  repeated string days = 9;
+  optional int64 next_start_at = 10;
+  optional int64 next_end_at = 11;
+  WindowState state = 12;
+  int32 heavy_jobs_waiting = 13;
+  int64 config_version = 14;
+}
+
+// UPS state.
+enum UpsState {
+  UPS_STATE_UNSPECIFIED = 0;
+  UPS_STATE_NONE = 1;
+  UPS_STATE_NORMAL = 2;
+  UPS_STATE_ON_BATTERY = 3;
+  UPS_STATE_DRAINING = 4;
+  UPS_STATE_FLUSHING = 5;
+}
+
+// UPS status. Non-admins receive `on_battery` and `state`.
+message UpsStatus {
+  bool present = 1;
+  bool on_battery = 2;
+  int32 percent = 3;
+  int32 minutes_left = 4;
+  UpsState state = 5;
+}
+
+// Kill switch status (proposal P13).
+message KillSwitchStatus {
+  bool on = 1;
+  // `all`, `project:<id>`, `member:<id>`.
+  string scope = 2;
+  bool include_build_intake = 3;
+}
+
+// The HubStatus frame (§2.4), sent on change (coalesced) to every member connection; also the core of
+// AdminService.GetHubStatus. Admin-only fields are empty for other members.
+message HubStatus {
+  // Hub clock at send time.
+  int64 sent_at = 1;
+  repeated DegradedReason degraded = 2;
+  repeated DegradedKind affects_me = 3;
+  MemoryStatus memory = 4;
+  DiskStatus disk = 5;
+  HubQueueStatus queue = 6;
+  HubProfile profile = 7;
+  WindowStatus window = 8;
+  UpsStatus ups = 9;
+  KillSwitchStatus kill_switch = 10;
+  bool recovering = 11;
+  // Admins only.
+  AlertCounts alerts = 12;
+  // Admins get both; other members get the primary's name only.
+  OnDutyNow on_duty = 13;
+}
+
+// Request of AdminService.GetHubProfile.
+message GetHubProfileRequest {}
+
+// Response of AdminService.GetHubProfile.
+message GetHubProfileResponse {
+  HubProfile profile = 1;
+  // Effective caps of the profile (Part 21), key → value, for display.
+  map<string, string> caps = 2;
+}
+
+// Request of AdminService.SetHubProfile. PROFILE_NAME_UNSPECIFIED returns to detection. A profile
+// larger than the hardware fails with `failed_precondition/profile_exceeds_hardware`.
+message SetHubProfileRequest {
+  string idempotency_key = 1;
+  ProfileName name = 2;
+  string reason = 3;
+}
+
+// Response of AdminService.SetHubProfile.
+message SetHubProfileResponse {
+  HubProfile profile = 1;
+}

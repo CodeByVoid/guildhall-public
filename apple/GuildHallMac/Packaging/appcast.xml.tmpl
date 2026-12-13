@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Guild Hall for macOS</title>
+    <link>{{FEED_URL}}</link>
+    <description>Signed and notarized macOS releases for Guild Hall (百工坊).</description>
+    <language>en</language>
+    <item>
+      <title>Version {{SHORT_VERSION}} (Build {{BUILD_NUMBER}})</title>
+      <pubDate>{{PUB_DATE}}</pubDate>
+      <sparkle:version>{{BUILD_NUMBER}}</sparkle:version>
+      <sparkle:shortVersionString>{{SHORT_VERSION}}</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>{{MIN_SYSTEM_VERSION}}</sparkle:minimumSystemVersion>
+      <description><![CDATA[{{RELEASE_NOTES_HTML}}]]></description>
+      <enclosure
+        url="{{DMG_URL}}"
+        length="{{DMG_LENGTH}}"
+        type="application/octet-stream"
+        sparkle:version="{{BUILD_NUMBER}}"
+        sparkle:shortVersionString="{{SHORT_VERSION}}"
+        sparkle:edSignature="{{ED_SIGNATURE}}"
+      />
+    </item>
+  </channel>
+</rss>

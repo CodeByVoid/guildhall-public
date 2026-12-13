@@ -1,0 +1,63 @@
+// Privacy notice and acknowledgements (V6-7, R38; tables `privacy_notice`, `privacy_ack`).
+// Message file for MeService (Get, Ack) and AdminService (Publish).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// One published version of the privacy notice.
+message PrivacyNotice {
+  int32 version = 1;
+  string text_en = 2;
+  string text_zh = 3;
+  int64 published_at = 4;
+  MemberRef published_by = 5;
+}
+
+// Request of MeService.GetPrivacyNotice. Exempt from the privacy gate.
+message GetPrivacyNoticeRequest {
+  // Default: the current version.
+  optional int32 version = 1;
+}
+
+// Response of MeService.GetPrivacyNotice.
+message GetPrivacyNoticeResponse {
+  PrivacyNotice notice = 1;
+  // When the caller acknowledged this version, if they did.
+  optional int64 acked_at = 2;
+  // Name of the admin to contact ("Questions? Contact {admin}").
+  string contact_admin_name = 3;
+}
+
+// Request of MeService.AckPrivacyNotice. `version` must be the current one.
+message AckPrivacyNoticeRequest {
+  string idempotency_key = 1;
+  int32 version = 2;
+  // Platform and app version, for example `macos 1.4.0 (812)`.
+  string client = 3;
+  string device_id = 4;
+}
+
+// Response of MeService.AckPrivacyNotice.
+message AckPrivacyNoticeResponse {
+  int32 version = 1;
+  int64 acked_at = 2;
+  PrivacyState privacy = 3;
+}
+
+// Request of AdminService.PublishPrivacyNotice. Both texts required, 200 to 20,000 characters.
+message PublishPrivacyNoticeRequest {
+  string idempotency_key = 1;
+  string text_en = 2;
+  string text_zh = 3;
+  // The version the admin edited; a newer published version gives `aborted/version_conflict`.
+  int32 based_on_version = 4;
+}
+
+// Response of AdminService.PublishPrivacyNotice.
+message PublishPrivacyNoticeResponse {
+  int32 version = 1;
+}

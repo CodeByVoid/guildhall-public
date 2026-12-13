@@ -1,0 +1,15 @@
+id: "web-012"
+project_type: "web"
+title: "TV wall ambient mode clock and schedule transition"
+prompt: "Transition TV wall smoothly to ambient mode at the device configured ambient start time and wake on incident alerts."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- wall-ambient"
+  must_change_globs:
+    - "web/src/features/wall/**/*.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

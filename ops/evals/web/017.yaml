@@ -1,0 +1,15 @@
+id: "web-017"
+project_type: "web"
+title: "Privacy notice modal gate on first H5 sign-in"
+prompt: "Show full-screen bilingual privacy notice with single I have read this action before unlocking workspace routes."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- privacy-notice"
+  must_change_globs:
+    - "web/src/features/privacy/**/*.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

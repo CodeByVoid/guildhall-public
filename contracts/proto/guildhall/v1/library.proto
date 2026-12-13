@@ -1,0 +1,94 @@
+// LibraryService: agents, skills and the prompt library P12 (Dev Plan §2.3).
+syntax = "proto3";
+
+package guildhall.v1;
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Read access to the agent, skill and prompt libraries.
+service LibraryService {
+  // Lists agent profiles available to the caller.
+  rpc ListAgents(ListAgentsRequest) returns (ListAgentsResponse);
+  // Lists skills.
+  rpc ListSkills(ListSkillsRequest) returns (ListSkillsResponse);
+  // Lists starred prompts.
+  rpc ListPrompts(ListPromptsRequest) returns (ListPromptsResponse);
+  // Returns reuse and success statistics of a prompt (P12 proposal).
+  rpc GetPromptStats(GetPromptStatsRequest) returns (GetPromptStatsResponse);
+}
+
+// An agent profile (backend plus role).
+message AgentProfile {
+  string id = 1;
+  string name = 2;
+  // `hermes`, `claude_code`, `codex`, `acp:<name>`.
+  string backend = 3;
+  // `coordinator`, `coder`, `reporter`.
+  string role = 4;
+  string description = 5;
+  bool available = 6;
+}
+
+// A skill.
+message Skill {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string source = 4;
+}
+
+// A prompt library item (table `prompt_item`).
+message PromptItem {
+  string id = 1;
+  string project_id = 2;
+  string message_id = 3;
+  string text = 4;
+  repeated string starred_by = 5;
+  int32 reuse_count = 6;
+  int32 success_count = 7;
+}
+
+// Request of LibraryService.ListAgents.
+message ListAgentsRequest {
+  string project_id = 1;
+}
+
+// Response of LibraryService.ListAgents.
+message ListAgentsResponse {
+  repeated AgentProfile agents = 1;
+}
+
+// Request of LibraryService.ListSkills.
+message ListSkillsRequest {
+  string project_id = 1;
+}
+
+// Response of LibraryService.ListSkills.
+message ListSkillsResponse {
+  repeated Skill skills = 1;
+}
+
+// Request of LibraryService.ListPrompts.
+message ListPromptsRequest {
+  string project_id = 1;
+  string query = 2;
+  string page_token = 3;
+}
+
+// Response of LibraryService.ListPrompts.
+message ListPromptsResponse {
+  repeated PromptItem prompts = 1;
+  string next_page_token = 2;
+}
+
+// Request of LibraryService.GetPromptStats.
+message GetPromptStatsRequest {
+  string prompt_item_id = 1;
+}
+
+// Response of LibraryService.GetPromptStats.
+message GetPromptStatsResponse {
+  PromptItem prompt = 1;
+  double success_rate = 2;
+  repeated string recent_thread_ids = 3;
+}

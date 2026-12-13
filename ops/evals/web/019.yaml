@@ -1,0 +1,15 @@
+id: "web-019"
+project_type: "web"
+title: "Markdown code block safe rendering"
+prompt: "Sanitize untrusted HTML in agent markdown output while preserving syntax highlighting and copy-code buttons."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- markdown-sanitize"
+  must_change_globs:
+    - "web/src/components/Markdown.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

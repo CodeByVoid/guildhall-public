@@ -1,0 +1,96 @@
+// Cloud runners (V6-9, R42; table `cloud_runner`). Message file for AdminService.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Cloud runner provider.
+enum CloudRunnerProvider {
+  CLOUD_RUNNER_PROVIDER_UNSPECIFIED = 0;
+  CLOUD_RUNNER_PROVIDER_GITHUB_ACTIONS = 1;
+  CLOUD_RUNNER_PROVIDER_OTHER = 2;
+}
+
+// A cloud runner. The token is never returned.
+message CloudRunner {
+  string id = 1;
+  string name = 2;
+  CloudRunnerProvider provider = 3;
+  string repository = 4;
+  repeated string labels = 5;
+  bool secret_set = 6;
+  // Display only.
+  string cost_per_minute_note = 7;
+  // Absent = no cap (the default).
+  optional int64 spend_cap_micro = 8;
+  // Spend this month from the usage ledger.
+  int64 spend_month_micro = 9;
+  bool enabled = 10;
+  TestResult last_test = 11;
+  int64 version = 12;
+}
+
+// Request of AdminService.ListCloudRunners.
+message ListCloudRunnersRequest {}
+
+// Response of AdminService.ListCloudRunners.
+message ListCloudRunnersResponse {
+  repeated CloudRunner runners = 1;
+}
+
+// Request of AdminService.SaveCloudRunner.
+message SaveCloudRunnerRequest {
+  string idempotency_key = 1;
+  optional string id = 2;
+  string name = 3;
+  CloudRunnerProvider provider = 4;
+  string repository = 5;
+  repeated string labels = 6;
+  // Write-only.
+  optional string token = 7;
+  string cost_per_minute_note = 8;
+  optional int64 spend_cap_micro = 9;
+  int64 expected_version = 10;
+}
+
+// Response of AdminService.SaveCloudRunner.
+message SaveCloudRunnerResponse {
+  CloudRunner runner = 1;
+}
+
+// Request of AdminService.SetCloudRunnerEnabled. Enabling needs a passed test.
+message SetCloudRunnerEnabledRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  bool enabled = 3;
+}
+
+// Response of AdminService.SetCloudRunnerEnabled.
+message SetCloudRunnerEnabledResponse {
+  CloudRunner runner = 1;
+}
+
+// Request of AdminService.TestCloudRunner (async).
+message TestCloudRunnerRequest {
+  string idempotency_key = 1;
+  string id = 2;
+}
+
+// Response of AdminService.TestCloudRunner. The result reports queue-to-start seconds, run seconds,
+// exit code and log tail (TestResult facts).
+message TestCloudRunnerResponse {
+  string test_id = 1;
+}
+
+// Request of AdminService.DeleteCloudRunner. Queued jobs routed to it are routed again.
+message DeleteCloudRunnerRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  string confirm_name = 3;
+}
+
+// Response of AdminService.DeleteCloudRunner.
+message DeleteCloudRunnerResponse {}

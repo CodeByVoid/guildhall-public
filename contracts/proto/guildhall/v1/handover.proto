@@ -1,0 +1,111 @@
+// Handover checklists (V6-3, R31; tables `handover`, `handover_item`). Message file for AdminService.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Why a handover started.
+enum HandoverReason {
+  HANDOVER_REASON_UNSPECIFIED = 0;
+  HANDOVER_REASON_DEACTIVATION = 1;
+  HANDOVER_REASON_ROLE_REMOVED = 2;
+  HANDOVER_REASON_MANUAL = 3;
+}
+
+// Handover state: open until every item is reassigned, closed or waived.
+enum HandoverState {
+  HANDOVER_STATE_UNSPECIFIED = 0;
+  HANDOVER_STATE_OPEN = 1;
+  HANDOVER_STATE_COMPLETED = 2;
+}
+
+// Kinds of things a member can own (migration 0003_v6 `handover_item.kind`).
+enum HandoverItemKind {
+  HANDOVER_ITEM_KIND_UNSPECIFIED = 0;
+  HANDOVER_ITEM_KIND_AUTOMATION = 1;
+  HANDOVER_ITEM_KIND_APPROVAL = 2;
+  HANDOVER_ITEM_KIND_SIGNOFF = 3;
+  HANDOVER_ITEM_KIND_ON_DUTY_SLOT = 4;
+  HANDOVER_ITEM_KIND_PROVIDER_LOGIN = 5;
+  HANDOVER_ITEM_KIND_WALL_PAIRING = 6;
+  HANDOVER_ITEM_KIND_LOCK = 7;
+  HANDOVER_ITEM_KIND_DEVINFO_RECIPIENT = 8;
+  HANDOVER_ITEM_KIND_FEISHU_GROUP = 9;
+  HANDOVER_ITEM_KIND_BUILD_NODE = 10;
+}
+
+// State of one handover item.
+enum HandoverItemState {
+  HANDOVER_ITEM_STATE_UNSPECIFIED = 0;
+  HANDOVER_ITEM_STATE_TODO = 1;
+  HANDOVER_ITEM_STATE_REASSIGNED = 2;
+  HANDOVER_ITEM_STATE_CLOSED = 3;
+  HANDOVER_ITEM_STATE_WAIVED = 4;
+}
+
+// Action taken on a handover item.
+enum HandoverAction {
+  HANDOVER_ACTION_UNSPECIFIED = 0;
+  HANDOVER_ACTION_REASSIGN = 1;
+  HANDOVER_ACTION_CLOSE = 2;
+  // Needs super_admin.
+  HANDOVER_ACTION_WAIVE = 3;
+}
+
+// A handover checklist.
+message Handover {
+  string id = 1;
+  MemberRef member = 2;
+  HandoverReason reason = 3;
+  string started_by = 4;
+  int64 started_at = 5;
+  HandoverState state = 6;
+  optional int64 completed_at = 7;
+  repeated HandoverItem items = 8;
+  int32 open_items = 9;
+}
+
+// One thing the member owned.
+message HandoverItem {
+  string id = 1;
+  string handover_id = 2;
+  HandoverItemKind kind = 3;
+  // Id of the owned thing.
+  string ref = 4;
+  string summary = 5;
+  MemberRef suggested_to = 6;
+  HandoverItemState state = 7;
+  MemberRef resolved_to = 8;
+  string resolved_by = 9;
+  optional int64 resolved_at = 10;
+  string note = 11;
+}
+
+// Request of AdminService.GetHandover: by handover id or by member id (the open one).
+message GetHandoverRequest {
+  string handover_id = 1;
+  string member_id = 2;
+}
+
+// Response of AdminService.GetHandover.
+message GetHandoverResponse {
+  Handover handover = 1;
+}
+
+// Request of AdminService.ResolveHandoverItem.
+message ResolveHandoverItemRequest {
+  string idempotency_key = 1;
+  string item_id = 2;
+  HandoverAction action = 3;
+  optional string to_member_id = 4;
+  string note = 5;
+}
+
+// Response of AdminService.ResolveHandoverItem.
+message ResolveHandoverItemResponse {
+  HandoverItem item = 1;
+  HandoverState handover_state = 2;
+}

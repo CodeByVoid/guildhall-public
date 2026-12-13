@@ -1,0 +1,15 @@
+id: "mobile-017"
+project_type: "mobile"
+title: "Feature flag state hydration from Welcome frame"
+prompt: "Populate client feature flag store from Welcome.feature_flags and apply live FlagsChanged updates from topic me."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter FeatureFlagsReducerTests"
+  must_change_globs:
+    - "apple/GuildKit/Sources/State/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

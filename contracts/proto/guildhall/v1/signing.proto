@@ -1,0 +1,390 @@
+// SigningService: devinfo pin, credentials, signing events, developer accounts, Windows signing
+// provider, checklists and the devinfo remote (R15, R44, R45, R53; Dev Plan §21; Master Plan C17).
+// Also InternalSignerService, called only by signerd on the hub (R4).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/build.proto";
+import "guildhall/v1/checklist.proto";
+import "guildhall/v1/common.proto";
+import "guildhall/v1/devaccounts.proto";
+import "guildhall/v1/storage.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Developer info and signing (P19 › Developer info and signing). Release managers and admins.
+service SigningService {
+  // Devinfo pin, verify status, recipients and counts.
+  rpc GetSigningOverview(GetSigningOverviewRequest) returns (GetSigningOverviewResponse);
+  // Expiry timeline of every certificate, profile and key (PROP-A2).
+  rpc ListCredentialExpiries(ListCredentialExpiriesRequest) returns (ListCredentialExpiriesResponse);
+  // Recent decrypt and cleanup events of signing jobs.
+  rpc ListSigningEvents(ListSigningEventsRequest) returns (ListSigningEventsResponse);
+  // age recipients of devinfo.
+  rpc ListRecipients(ListRecipientsRequest) returns (ListRecipientsResponse);
+  // Moves the devinfo pin to the latest verified commit (verify runs first).
+  rpc UseLatestDevinfo(UseLatestDevinfoRequest) returns (UseLatestDevinfoResponse);
+  // Starts a two-person `signing_maintenance` job (R6, R30).
+  rpc StartSigningMaintenance(StartSigningMaintenanceRequest) returns (StartSigningMaintenanceResponse);
+  // Sets the next build number of a counter.
+  rpc SetBuildCounter(SetBuildCounterRequest) returns (SetBuildCounterResponse);
+  // [V6] Developer accounts per platform.
+  rpc ListDeveloperAccounts(ListDeveloperAccountsRequest) returns (ListDeveloperAccountsResponse);
+  // [V6] Saves a developer account.
+  rpc SaveDeveloperAccount(SaveDeveloperAccountRequest) returns (SaveDeveloperAccountResponse);
+  // [V6] Read-only vendor access check.
+  rpc CheckDeveloperAccount(CheckDeveloperAccountRequest) returns (CheckDeveloperAccountResponse);
+  // [V6] Confirms an account after a passed check.
+  rpc ConfirmDeveloperAccount(ConfirmDeveloperAccountRequest) returns (ConfirmDeveloperAccountResponse);
+  // [V6] Current Windows signing provider.
+  rpc GetWindowsSigningProvider(GetWindowsSigningProviderRequest) returns (GetWindowsSigningProviderResponse);
+  // [V6] Changes the Windows signing provider (`external` is refused in v6).
+  rpc SetWindowsSigningProvider(SetWindowsSigningProviderRequest) returns (SetWindowsSigningProviderResponse);
+  // [V6] Signs and verifies a tiny test file with the selected provider.
+  rpc TestWindowsSigning(TestWindowsSigningRequest) returns (TestWindowsSigningResponse);
+  // [V6] Starts a guided checklist.
+  rpc StartChecklist(StartChecklistRequest) returns (StartChecklistResponse);
+  // [V6] Returns a checklist run.
+  rpc GetChecklist(GetChecklistRequest) returns (GetChecklistResponse);
+  // [V6] Marks a checklist step done, skipped or failed.
+  rpc UpdateChecklistStep(UpdateChecklistStepRequest) returns (UpdateChecklistStepResponse);
+  // [V6] Devinfo repository remote settings.
+  rpc GetDevinfoRemote(GetDevinfoRemoteRequest) returns (GetDevinfoRemoteResponse);
+  // [V6] Saves the devinfo remote (super_admin).
+  rpc SaveDevinfoRemote(SaveDevinfoRemoteRequest) returns (SaveDevinfoRemoteResponse);
+  // [V6] Runs the R40 connectivity checks against the devinfo remote.
+  rpc TestDevinfoRemote(TestDevinfoRemoteRequest) returns (TestDevinfoRemoteResponse);
+}
+
+// Internal API for signerd (`guild-signer serve`), bearer token of the guildsign user. Answers only for a
+// signing job running in the hub slot or on a trusted node (R4, Dev Plan §21.2).
+service InternalSignerService {
+  // Returns what signerd needs to run one signing job.
+  rpc GetSigningJob(GetSigningJobRequest) returns (GetSigningJobResponse);
+}
+
+// The devinfo pin.
+message DevinfoPin {
+  string commit_sha = 1;
+  MemberRef pinned_by = 2;
+  int64 pinned_at = 3;
+  string verify_job_id = 4;
+}
+
+// Verify status of devinfo (nightly verify and weekly deep verify, R11).
+message DevinfoVerifyStatus {
+  TestState state = 1;
+  optional int64 last_verify_at = 2;
+  optional int64 last_deep_verify_at = 3;
+  string latest_remote_commit = 4;
+  string message = 5;
+}
+
+// One age recipient of devinfo.
+message Recipient {
+  // For example `hub`, `break-glass`, `rm-<member>`, `node-<name>`.
+  string name = 1;
+  string public_key = 2;
+  // `hub`, `break_glass`, `release_manager`, `node`.
+  string kind = 3;
+  string member_id = 4;
+  string node_id = 5;
+}
+
+// Expiry level of a credential.
+enum ExpiryLevel {
+  EXPIRY_LEVEL_UNSPECIFIED = 0;
+  EXPIRY_LEVEL_OK = 1;
+  EXPIRY_LEVEL_NOTICE = 2;
+  EXPIRY_LEVEL_WARNING = 3;
+  EXPIRY_LEVEL_CRITICAL = 4;
+  EXPIRY_LEVEL_EXPIRED = 5;
+  // "No production certificate configured" (Windows `none` and `self_signed_test`).
+  EXPIRY_LEVEL_INFORMATIONAL = 6;
+}
+
+// A credential with an expiry (table `credential_expiries`).
+message CredentialExpiry {
+  string id = 1;
+  // `apple_distribution_cert`, `provisioning_profile`, `apns_key`, `signing_cert`, …
+  string kind = 2;
+  string path = 3;
+  string app_key = 4;
+  AppPlatform platform = 5;
+  optional int64 expires_at = 6;
+  ExpiryLevel level = 7;
+}
+
+// A signing event (table `signing_events`).
+message SigningEvent {
+  string id = 1;
+  string job_id = 2;
+  MemberRef initiator = 3;
+  string commit_sha = 4;
+  repeated string files = 5;
+  // `package`, `release`, `upload`, `signing_maintenance`.
+  string purpose = 6;
+  string result = 7;
+  int64 at = 8;
+}
+
+// Overview counts.
+message SigningCounts {
+  int32 apps = 1;
+  int32 release_managers = 2;
+  int32 expiring_soon = 3;
+  int32 signing_jobs_30d = 4;
+}
+
+// Request of SigningService.GetSigningOverview.
+message GetSigningOverviewRequest {}
+
+// Response of SigningService.GetSigningOverview.
+message GetSigningOverviewResponse {
+  DevinfoPin pin = 1;
+  DevinfoVerifyStatus verify = 2;
+  repeated Recipient recipients = 3;
+  SigningCounts counts = 4;
+  // "Signing isolation: reduced" when the Phase 0 fallback is in use.
+  bool isolation_reduced = 5;
+}
+
+// Request of SigningService.ListCredentialExpiries.
+message ListCredentialExpiriesRequest {
+  AppPlatform platform = 1;
+}
+
+// Response of SigningService.ListCredentialExpiries.
+message ListCredentialExpiriesResponse {
+  repeated CredentialExpiry expiries = 1;
+}
+
+// Request of SigningService.ListSigningEvents.
+message ListSigningEventsRequest {
+  // At most 50.
+  int32 limit = 1;
+  string page_token = 2;
+}
+
+// Response of SigningService.ListSigningEvents.
+message ListSigningEventsResponse {
+  repeated SigningEvent events = 1;
+  string next_page_token = 2;
+}
+
+// Request of SigningService.ListRecipients.
+message ListRecipientsRequest {}
+
+// Response of SigningService.ListRecipients.
+message ListRecipientsResponse {
+  repeated Recipient recipients = 1;
+}
+
+// Request of SigningService.UseLatestDevinfo.
+message UseLatestDevinfoRequest {
+  string idempotency_key = 1;
+  // The commit the person saw; a newer remote commit fails with `aborted/version_conflict`.
+  string expected_commit = 2;
+}
+
+// Response of SigningService.UseLatestDevinfo.
+message UseLatestDevinfoResponse {
+  // The verify job; the pin moves when it passes.
+  string verify_job_id = 1;
+  DevinfoPin pin = 2;
+}
+
+// Kinds of signing maintenance.
+enum SigningMaintenanceKind {
+  SIGNING_MAINTENANCE_KIND_UNSPECIFIED = 0;
+  SIGNING_MAINTENANCE_KIND_MATCH_RENEW = 1;
+  SIGNING_MAINTENANCE_KIND_MATCH_NUKE_AND_RENEW = 2;
+  SIGNING_MAINTENANCE_KIND_ADD_RECIPIENT = 3;
+  SIGNING_MAINTENANCE_KIND_REMOVE_RECIPIENT = 4;
+  SIGNING_MAINTENANCE_KIND_ROTATE_KEY = 5;
+  SIGNING_MAINTENANCE_KIND_WINDOWS_TEST_CERT = 6;
+}
+
+// Request of SigningService.StartSigningMaintenance (two-person, R30).
+message StartSigningMaintenanceRequest {
+  string idempotency_key = 1;
+  SigningMaintenanceKind kind = 2;
+  string app_key = 3;
+  AppPlatform platform = 4;
+  string reason = 5;
+  // Recipient name for the recipient kinds.
+  string recipient = 6;
+}
+
+// Response of SigningService.StartSigningMaintenance.
+message StartSigningMaintenanceResponse {
+  TwoPersonPending two_person = 1;
+  // Set once the job is queued (solo mode or after confirmation).
+  string job_id = 2;
+}
+
+// Request of SigningService.SetBuildCounter.
+message SetBuildCounterRequest {
+  string idempotency_key = 1;
+  // For example `<app_key>/<platform>`.
+  string counter_key = 2;
+  int64 next_value = 3;
+  // Current value seen by the person.
+  int64 expected_value = 4;
+}
+
+// Response of SigningService.SetBuildCounter.
+message SetBuildCounterResponse {
+  string counter_key = 1;
+  int64 next_value = 2;
+}
+
+// Windows signing provider kinds (R45).
+enum WindowsSigningProviderKind {
+  WINDOWS_SIGNING_PROVIDER_KIND_UNSPECIFIED = 0;
+  WINDOWS_SIGNING_PROVIDER_KIND_NONE = 1;
+  WINDOWS_SIGNING_PROVIDER_KIND_SELF_SIGNED_TEST = 2;
+  WINDOWS_SIGNING_PROVIDER_KIND_LOCAL_PFX = 3;
+  // Documented extension point; refused in v6.
+  WINDOWS_SIGNING_PROVIDER_KIND_EXTERNAL = 4;
+}
+
+// Provider configuration (never secret values).
+message WindowsSigningConfig {
+  // local_pfx: devinfo path of the SOPS-encrypted PFX, or `token-on-node:<node>`.
+  string pfx_devinfo_path = 1;
+  string thumbprint = 2;
+  string timestamp_url = 3;
+  // external: endpoint and credential reference.
+  string external_endpoint = 4;
+  string external_secret_ref = 5;
+}
+
+// The Windows signing provider state.
+message WindowsSigningProvider {
+  WindowsSigningProviderKind provider = 1;
+  // Label on artifacts: "Unsigned", "Test-signed, internal only" or "Signed" (i18n key).
+  string label_key = 2;
+  string publisher_subject = 3;
+  // Absent for `none` ("No production certificate configured").
+  optional int64 cert_expires_at = 4;
+  TestResult last_test = 5;
+  WindowsSigningConfig config = 6;
+  int64 version = 7;
+}
+
+// Request of SigningService.GetWindowsSigningProvider.
+message GetWindowsSigningProviderRequest {}
+
+// Response of SigningService.GetWindowsSigningProvider.
+message GetWindowsSigningProviderResponse {
+  WindowsSigningProvider provider = 1;
+}
+
+// Request of SigningService.SetWindowsSigningProvider.
+message SetWindowsSigningProviderRequest {
+  string idempotency_key = 1;
+  WindowsSigningProviderKind provider = 2;
+  WindowsSigningConfig config = 3;
+  string reason = 4;
+  int64 expected_version = 5;
+}
+
+// Response of SigningService.SetWindowsSigningProvider.
+message SetWindowsSigningProviderResponse {
+  WindowsSigningProvider provider = 1;
+}
+
+// Request of SigningService.TestWindowsSigning.
+message TestWindowsSigningRequest {
+  string idempotency_key = 1;
+}
+
+// Response of SigningService.TestWindowsSigning (`none` reports "Unsigned builds" and passes).
+message TestWindowsSigningResponse {
+  TestResult result = 1;
+}
+
+// GitHub team mirror of the release_manager role (drift is reported, never fixed).
+message TeamMirror {
+  bool enabled = 1;
+  string org = 2;
+  string team = 3;
+}
+
+// The devinfo repository remote (Dev Plan §21.16). Secrets are never returned.
+message DevinfoRemote {
+  string url = 1;
+  GitAuthKind auth_kind = 2;
+  bool secret_set = 3;
+  string ssh_public_key = 4;
+  string host_key_fingerprint = 5;
+  TeamMirror team_mirror = 6;
+  // Last drift report between `release_manager` and the team.
+  repeated string drift_lines = 7;
+  optional int64 drift_reported_at = 8;
+  TestResult last_test = 9;
+  int64 version = 10;
+}
+
+// Request of SigningService.GetDevinfoRemote.
+message GetDevinfoRemoteRequest {}
+
+// Response of SigningService.GetDevinfoRemote.
+message GetDevinfoRemoteResponse {
+  DevinfoRemote remote = 1;
+}
+
+// Request of SigningService.SaveDevinfoRemote.
+message SaveDevinfoRemoteRequest {
+  string idempotency_key = 1;
+  string url = 2;
+  GitAuthKind auth_kind = 3;
+  // Write-only.
+  optional string token = 4;
+  bool generate_ssh_key = 5;
+  TeamMirror team_mirror = 6;
+  optional string confirm_host_key = 7;
+  int64 expected_version = 8;
+}
+
+// Response of SigningService.SaveDevinfoRemote.
+message SaveDevinfoRemoteResponse {
+  DevinfoRemote remote = 1;
+}
+
+// Request of SigningService.TestDevinfoRemote: the saved config or a draft.
+message TestDevinfoRemoteRequest {
+  bool use_saved = 1;
+  GitRemoteDraft draft = 2;
+}
+
+// Response of SigningService.TestDevinfoRemote: the same checks as TestArchiveRemote.
+message TestDevinfoRemoteResponse {
+  TestResult result = 1;
+}
+
+// Request of InternalSignerService.GetSigningJob.
+message GetSigningJobRequest {
+  string job_id = 1;
+}
+
+// Response of InternalSignerService.GetSigningJob.
+message GetSigningJobResponse {
+  string job_id = 1;
+  string app_key = 2;
+  JobKind kind = 3;
+  AppPlatform platform = 4;
+  string commit_sha = 5;
+  string repo_id = 6;
+  string devinfo_commit = 7;
+  // Export method, for example `app-store`, `developer-id`, `ad-hoc`.
+  string export_method = 8;
+  // devinfo files the job may decrypt.
+  repeated string files = 9;
+  int64 build_number = 10;
+  // Set when the job runs on a trusted node.
+  string node_id = 11;
+  WindowsSigningProviderKind windows_provider = 12;
+}

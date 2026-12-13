@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Guild Hall Hermes API server LaunchAgent (Master Plan 3.4, Part 20 C5.1, Dev Plan §3.3).
+  Rendered dynamically by guildd per (profile, organization) pair as
+  com.guildhall.hermes.<profile>.<org>.plist and booted out when idle or evicted.
+  NEVER write provider secrets or tokens into this plist.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>{{xml .Label}}</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>{{xml .Binary}}</string>
+		<string>serve</string>
+		<string>--config</string>
+		<string>{{xml .ConfigPath}}</string>
+		<string>--host</string>
+		<string>127.0.0.1</string>
+		<string>--port</string>
+		<string>{{.Port}}</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>{{xml .WorkingDir}}</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>{{.ThrottleInterval}}</integer>
+	<key>ExitTimeOut</key>
+	<integer>{{.ExitTimeOut}}</integer>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>SoftResourceLimits</key>
+	<dict>
+		<key>NumberOfFiles</key>
+		<integer>{{.NumberOfFiles}}</integer>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>{{xml .StdOutPath}}</string>
+	<key>StandardErrorPath</key>
+	<string>{{xml .StdErrPath}}</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>{{xml .HomeDir}}</string>
+		<key>HERMES_HOME</key>
+		<string>{{xml .HermesHome}}</string>
+		<key>PATH</key>
+		<string>{{xml .Path}}</string>
+		<key>HTTP_PROXY</key>
+		<string>{{xml .ProxyURL}}</string>
+		<key>HTTPS_PROXY</key>
+		<string>{{xml .ProxyURL}}</string>
+	</dict>
+</dict>
+</plist>

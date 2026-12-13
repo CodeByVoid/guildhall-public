@@ -1,0 +1,15 @@
+id: "mobile-007"
+project_type: "mobile"
+title: "iOS privacy notice first-run acknowledgement gate"
+prompt: "Block workspace entry until the member acknowledges the current privacy notice version via MeService.AckPrivacyNotice."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter PrivacyGateTests"
+  must_change_globs:
+    - "apple/GuildHall/Features/Auth/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

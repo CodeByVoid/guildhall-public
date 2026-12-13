@@ -1,0 +1,67 @@
+<!-- P24 Usage & Activity Ledger page (WP-221): permanent WhatIsRecordedCard, fair-use notice, Unlimited default, ZERO Q17 banner! -->
+<UserControl
+    x:Class="GuildHall.App.Pages.Phase2.LedgerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:GuildHall.Design.Controls">
+
+    <Grid Background="{ThemeResource GhSurfaceCanvasBrush}" Padding="{StaticResource GhPaddingS6}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="PageTitleText" Style="{StaticResource GhTitleLargeTextStyle}" />
+                <TextBlock x:Name="FairUseNoticeText" Style="{StaticResource GhCaptionTextStyle}" Foreground="{ThemeResource GhTextSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button x:Name="ToggleTeamButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnToggleTeamClicked" Visibility="Collapsed" />
+                <Button x:Name="ExportCsvButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnExportCsvClicked" Visibility="Collapsed" />
+            </StackPanel>
+        </Grid>
+
+        <design:FourStateHost x:Name="PageStateHost" Grid.Row="1" RetryRequested="OnRetryRequested">
+            <design:FourStateHost.BodyContent>
+                <ScrollViewer>
+                <StackPanel Spacing="12" Padding="0,0,8,20">
+                    <!-- Permanent WhatIsRecordedCard (WP-185 / WP-221): always visible, never collapsible/removable -->
+                    <design:WhatIsRecordedCard x:Name="LedgerWhatIsRecordedCard" />
+
+                    <!-- Active time summary or clean disabled state -->
+                    <Border Style="{StaticResource GhCardBorderStyle}">
+                        <StackPanel Spacing="6">
+                            <TextBlock x:Name="MyLedgerHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                            <TextBlock x:Name="ActiveTimeSummaryText" Style="{StaticResource GhBodyTextStyle}" />
+                            <ListView x:Name="MyDaysList" SelectionMode="None" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Scope spend summary (Unlimited default; zero warn/banner/wait strings when null) -->
+                    <Border Style="{StaticResource GhCardBorderStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="ScopesHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                            <ListView x:Name="ScopesList" SelectionMode="None" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Team ledger (role-gated) -->
+                    <Border x:Name="TeamLedgerCard" Style="{StaticResource GhCardBorderStyle}" Visibility="Collapsed">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="TeamLedgerHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                            <ListView x:Name="TeamLedgersList" SelectionMode="None" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock x:Name="ExportStatusText" Style="{StaticResource GhCaptionTextStyle}" Foreground="{ThemeResource GhStatusSuccessBrush}" Visibility="Collapsed" />
+                </StackPanel>
+                </ScrollViewer>
+            </design:FourStateHost.BodyContent>
+        </design:FourStateHost>
+    </Grid>
+</UserControl>

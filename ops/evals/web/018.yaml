@@ -1,0 +1,15 @@
+id: "web-018"
+project_type: "web"
+title: "Stream resync banner and automatic gap recovery"
+prompt: "Display reconnecting state on Resync frame and replace stale topic slices cleanly from Snapshot payload."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- stream-resync"
+  must_change_globs:
+    - "web/src/stream/**/*.ts"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

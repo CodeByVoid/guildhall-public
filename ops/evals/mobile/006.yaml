@@ -1,0 +1,15 @@
+id: "mobile-006"
+project_type: "mobile"
+title: "Header hub status indicator on battery state"
+prompt: "Render the global hub status pill with localized On battery percentage and tap-through to P18 Health."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter HubStatusHeaderTests"
+  must_change_globs:
+    - "apple/GuildHall/Components/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

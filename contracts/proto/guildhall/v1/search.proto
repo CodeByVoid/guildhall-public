@@ -1,0 +1,60 @@
+// SearchService: global search and the command palette P16 (Dev Plan §2.3).
+syntax = "proto3";
+
+package guildhall.v1;
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Search over what the caller may read (never another member's private threads).
+service SearchService {
+  // Searches threads, messages, jobs, backlog, documents and people.
+  rpc Search(SearchRequest) returns (SearchResponse);
+  // Lists palette commands available to the caller.
+  rpc ListCommands(ListCommandsRequest) returns (ListCommandsResponse);
+}
+
+// One search hit.
+message SearchHit {
+  // `thread`, `message`, `job`, `backlog_item`, `document`, `member`, `project`.
+  string kind = 1;
+  string id = 2;
+  string title = 3;
+  string snippet = 4;
+  string project_id = 5;
+  string thread_id = 6;
+  int64 at = 7;
+  double score = 8;
+}
+
+// A palette command.
+message PaletteCommand {
+  string id = 1;
+  string title_key = 2;
+  string shortcut = 3;
+  // Deep link the command opens or runs.
+  string link = 4;
+}
+
+// Request of SearchService.Search.
+message SearchRequest {
+  string query = 1;
+  // Kinds to search; empty = all.
+  repeated string scopes = 2;
+  string project_id = 3;
+  int32 limit = 4;
+  string page_token = 5;
+}
+
+// Response of SearchService.Search.
+message SearchResponse {
+  repeated SearchHit hits = 1;
+  string next_page_token = 2;
+}
+
+// Request of SearchService.ListCommands.
+message ListCommandsRequest {}
+
+// Response of SearchService.ListCommands.
+message ListCommandsResponse {
+  repeated PaletteCommand commands = 1;
+}

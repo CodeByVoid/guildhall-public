@@ -1,0 +1,50 @@
+# Managed by Guild Hall (WP-020, Master Plan 3.4 & Part 20 C5.1). Do not edit by hand.
+# Credentials are NEVER stored here; provider keys are injected only via process environment
+# and MCP access uses per-turn bearer tokens (Dev Plan §0.2 item 5, §16.5).
+version: 1
+profile: {{yaml .Profile}}
+org_id: {{yaml .OrgID}}
+server:
+  host: "127.0.0.1"
+  port: {{.Port}}
+  session_header: "X-Hermes-Session-Key"
+  max_concurrent_runs: {{.MaxConcurrentRuns}}
+model:
+  name: {{yaml .Model}}
+  effort: {{yaml .Effort}}
+  provider_vendor: {{yaml .ProviderVendor}}
+  auth_source: "env"
+mcp:
+  url: {{yaml .MCPURL}}
+  auth: "per_turn_bearer"
+  allowed_tools:
+    - "build.submit"
+    - "build.wait"
+    - "build.status"
+    - "build.cancel"
+    - "build.logs"
+    - "git.push"
+    - "git.open_pr"
+    - "git.comment_pr"
+    - "guildhall.work_order.status"
+    - "guildhall.request_approval"
+    - "guildhall.ask_question"
+proxy:
+  http_proxy: {{yaml .ProxyURL}}
+  https_proxy: {{yaml .ProxyURL}}
+storage:
+  hermes_home: {{yaml .HermesHome}}
+  skills_dir: {{yaml .SkillsDir}}
+  memory_dir: {{yaml .MemoryDir}}
+capabilities:
+  terminal: true
+  terminal_backend: "local"
+  web_search: false
+  kanban_orchestrator: false
+  kanban_worker: true
+  feishu_writes: false
+  staging: false
+  allowed_in_exclusive_window: false
+cron:
+  internal_maintenance_only: true
+  external_delivery: false

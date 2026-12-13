@@ -1,0 +1,15 @@
+id: "backend-017"
+project_type: "backend"
+title: "On-duty roster weekly handoff timezone handling"
+prompt: "Compute primary and backup on-duty rotation handoffs accurately in Asia/Shanghai across month boundaries."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/onduty/..."
+  must_change_globs:
+    - "internal/onduty/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

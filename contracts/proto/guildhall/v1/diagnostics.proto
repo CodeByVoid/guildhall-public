@@ -1,0 +1,183 @@
+// Crash reports and client diagnostics (v5 PROP-A15, core in v6: V6-7, R39; table `client_error`).
+// DiagnosticsService plus the message files of the MeService and AdminService diagnostics methods.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Crash report intake. Refused with `failed_precondition/crash_reports_off` when the admin master
+// switch is off or the member opted out (clients then discard the payload on the device).
+service DiagnosticsService {
+  // Submits one crash report with only the allowlisted fields.
+  rpc SubmitCrashReport(SubmitCrashReportRequest) returns (SubmitCrashReportResponse);
+  // Submits a diagnostics bundle (logs without message text) uploaded as a blob first.
+  rpc SubmitDiagnostics(SubmitDiagnosticsRequest) returns (SubmitDiagnosticsResponse);
+}
+
+// Kind of client error.
+enum ClientErrorKind {
+  CLIENT_ERROR_KIND_UNSPECIFIED = 0;
+  CLIENT_ERROR_KIND_CRASH = 1;
+  CLIENT_ERROR_KIND_HANG = 2;
+  CLIENT_ERROR_KIND_UNHANDLED_ERROR = 3;
+}
+
+// One crash report. Never contains message text, prompts, file contents, tokens or credentials.
+message ClientError {
+  string id = 1;
+  string member_id = 2;
+  ClientKind platform = 3;
+  string app_version = 4;
+  string build = 5;
+  string os_version = 6;
+  string device_class = 7;
+  ClientErrorKind kind = 8;
+  string error_code = 9;
+  string stack_hash = 10;
+  string stack = 11;
+  bool symbolicated = 12;
+  int64 created_at = 13;
+}
+
+// Errors grouped by stack hash (ListClientErrors).
+message ClientErrorGroup {
+  string stack_hash = 1;
+  int32 count = 2;
+  int64 first_seen = 3;
+  int64 last_seen = 4;
+  repeated ClientKind platforms = 5;
+  repeated string app_versions = 6;
+  ClientError sample = 7;
+  int32 member_count = 8;
+}
+
+// Crash report policy (settings `diagnostics.crash_reports.enabled`, `diagnostics.retention_days`).
+message DiagnosticsPolicy {
+  bool crash_reports_enabled = 1;
+  // Default 90, allowed 7 to 365.
+  int32 retention_days = 2;
+  int64 version = 3;
+}
+
+// Request of DiagnosticsService.SubmitCrashReport.
+message SubmitCrashReportRequest {
+  string idempotency_key = 1;
+  ClientKind platform = 2;
+  string app_version = 3;
+  string build_number = 4;
+  string os_version = 5;
+  string device_class = 6;
+  ClientErrorKind kind = 7;
+  string error_code = 8;
+  string stack = 9;
+  int64 occurred_at = 10;
+  // Optional raw payload uploaded with `PUT /blob` (for example a minidump).
+  string payload_blob = 11;
+}
+
+// Response of DiagnosticsService.SubmitCrashReport.
+message SubmitCrashReportResponse {
+  string id = 1;
+}
+
+// Request of DiagnosticsService.SubmitDiagnostics.
+message SubmitDiagnosticsRequest {
+  string idempotency_key = 1;
+  // sha256 of the uploaded blob.
+  string blob = 2;
+  ClientKind platform = 3;
+  string app_version = 4;
+  string note = 5;
+}
+
+// Response of DiagnosticsService.SubmitDiagnostics.
+message SubmitDiagnosticsResponse {
+  string id = 1;
+}
+
+// Request of AdminService.GetDiagnosticsPolicy.
+message GetDiagnosticsPolicyRequest {}
+
+// Response of AdminService.GetDiagnosticsPolicy.
+message GetDiagnosticsPolicyResponse {
+  DiagnosticsPolicy policy = 1;
+}
+
+// Request of AdminService.SetDiagnosticsPolicy.
+message SetDiagnosticsPolicyRequest {
+  string idempotency_key = 1;
+  bool crash_reports_enabled = 2;
+  int32 retention_days = 3;
+  int64 expected_version = 4;
+}
+
+// Response of AdminService.SetDiagnosticsPolicy.
+message SetDiagnosticsPolicyResponse {
+  DiagnosticsPolicy policy = 1;
+}
+
+// Request of AdminService.ListClientErrors.
+message ListClientErrorsRequest {
+  ClientKind platform = 1;
+  string app_version = 2;
+  optional int64 since = 3;
+  string stack_hash = 4;
+  string member_id = 5;
+  ClientErrorKind kind = 6;
+  string page_token = 7;
+}
+
+// Response of AdminService.ListClientErrors.
+message ListClientErrorsResponse {
+  repeated ClientErrorGroup groups = 1;
+  string next_page_token = 2;
+}
+
+// Request of MeService.SetMyCrashReporting (member switch `me.crash_reports`).
+message SetMyCrashReportingRequest {
+  string idempotency_key = 1;
+  bool enabled = 2;
+}
+
+// Response of MeService.SetMyCrashReporting.
+message SetMyCrashReportingResponse {
+  bool enabled = 1;
+  // False when the admin master switch is off (nothing is sent either way).
+  bool admin_enabled = 2;
+}
+
+// Request of MeService.ListMyDiagnostics.
+message ListMyDiagnosticsRequest {
+  string page_token = 1;
+}
+
+// Response of MeService.ListMyDiagnostics: the caller's own reports.
+message ListMyDiagnosticsResponse {
+  repeated ClientError reports = 1;
+  int32 retention_days = 2;
+  string next_page_token = 3;
+}
+
+// Request of MeService.DeleteMyDiagnostic.
+message DeleteMyDiagnosticRequest {
+  string idempotency_key = 1;
+  string id = 2;
+}
+
+// Response of MeService.DeleteMyDiagnostic.
+message DeleteMyDiagnosticResponse {}
+
+// Request of MeService.DeleteAllMyDiagnostics.
+message DeleteAllMyDiagnosticsRequest {
+  string idempotency_key = 1;
+  // Must be true.
+  bool confirm = 2;
+}
+
+// Response of MeService.DeleteAllMyDiagnostics.
+message DeleteAllMyDiagnosticsResponse {
+  int32 deleted = 1;
+}

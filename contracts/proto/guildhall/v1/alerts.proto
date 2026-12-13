@@ -1,0 +1,125 @@
+// Alerts (V6-2, R32; Master Plan C24; table `alert`). Message file for AdminService.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Alert severity.
+enum AlertSeverity {
+  ALERT_SEVERITY_UNSPECIFIED = 0;
+  ALERT_SEVERITY_INFO = 1;
+  ALERT_SEVERITY_WARNING = 2;
+  ALERT_SEVERITY_CRITICAL = 3;
+}
+
+// Alert inbox state filter and lifecycle (Master Plan 7.12).
+enum AlertState {
+  ALERT_STATE_UNSPECIFIED = 0;
+  ALERT_STATE_OPEN = 1;
+  ALERT_STATE_ACKED = 2;
+  ALERT_STATE_RESOLVED = 3;
+  // Filter only: every state.
+  ALERT_STATE_ALL = 4;
+}
+
+// One alert. `kind` is from the Dev Plan §3.14 catalogue (for example `node_offline`, `backup_failed`).
+message Alert {
+  string id = 1;
+  string kind = 2;
+  AlertSeverity severity = 3;
+  AlertState state = 4;
+  // Source component, for example `C22 backups`.
+  string source = 5;
+  string subject_ref = 6;
+  // i18n key of the title and its ICU parameters.
+  string title_key = 7;
+  map<string, string> params = 8;
+  int64 created_at = 9;
+  int64 last_seen_at = 10;
+  // Deduplicated repeats within 30 minutes increment `count`.
+  int32 count = 11;
+  MemberRef routed_to = 12;
+  // 0 primary, 1 backup, 2 all admins.
+  int32 escalation_level = 13;
+  MemberRef assigned_to = 14;
+  MemberRef acked_by = 15;
+  optional int64 acked_at = 16;
+  // `resolved_by.member_id` is `system` when the condition cleared by itself.
+  MemberRef resolved_by = 17;
+  optional int64 resolved_at = 18;
+  string note = 19;
+  string dedupe_key = 20;
+}
+
+// Open alert counts (HubStatus `alerts`, P18 status strip).
+message AlertCounts {
+  int32 open = 1;
+  int32 critical = 2;
+  int32 warning = 3;
+  int32 info = 4;
+  int32 unacknowledged = 5;
+}
+
+// Request of AdminService.ListAlerts.
+message ListAlertsRequest {
+  AlertState state = 1;
+  repeated AlertSeverity severity = 2;
+  repeated string kind = 3;
+  string assigned_to = 4;
+  // In-page search (§2.7 Admin search).
+  string query = 5;
+  string page_token = 6;
+  // At most 200.
+  int32 page_size = 7;
+}
+
+// Response of AdminService.ListAlerts.
+message ListAlertsResponse {
+  repeated Alert alerts = 1;
+  AlertCounts counts = 2;
+  string next_page_token = 3;
+}
+
+// Request of AdminService.AckAlert (emergency action on mobile and H5).
+message AckAlertRequest {
+  string idempotency_key = 1;
+  string alert_id = 2;
+  optional string note = 3;
+  Reauth reauth = 4;
+}
+
+// Response of AdminService.AckAlert.
+message AckAlertResponse {
+  Alert alert = 1;
+}
+
+// Request of AdminService.AssignAlert (emergency action on mobile and H5).
+message AssignAlertRequest {
+  string idempotency_key = 1;
+  string alert_id = 2;
+  // Must hold admin or super_admin.
+  string to_member_id = 3;
+  optional string note = 4;
+  Reauth reauth = 5;
+}
+
+// Response of AdminService.AssignAlert.
+message AssignAlertResponse {
+  Alert alert = 1;
+}
+
+// Request of AdminService.ResolveAlert.
+message ResolveAlertRequest {
+  string idempotency_key = 1;
+  string alert_id = 2;
+  // Required, 1 to 500 characters.
+  string note = 3;
+}
+
+// Response of AdminService.ResolveAlert.
+message ResolveAlertResponse {
+  Alert alert = 1;
+}

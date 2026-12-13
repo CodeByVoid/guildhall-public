@@ -1,0 +1,162 @@
+# Guided checklist definition: Add a new app (WP-194, Master Plan Part 22.17, Dev Plan §21.20).
+# Commands intentionally mirror ops/devinfo/BOOTSTRAP.md and ops/devinfo/ROTATION.md so the
+# guided wizard and static runbooks stay strictly in sync (WP-194 Acceptance (d)).
+# Commands NEVER contain secret values.
+schema_version: 1
+kind: add_app
+title_en: "Add a new app"
+title_zh: "添加新应用"
+steps:
+  - key: accounts_confirmed
+    title_en: "Confirm developer accounts"
+    title_zh: "确认开发者账号"
+    what_it_does_en: "Verify that the Apple Developer account (and Google Play account when Play internal testing is enabled) is confirmed in P19 › Developer info and signing."
+    what_it_does_zh: "确认 Apple 开发者账号（若开启 Google Play 内部测试，同时确认 Google Play 账号）已在 P19 › 开发者信息与签名中完成确认。"
+    actor: release_manager
+    required: true
+    skippable: false
+    detector: developer_accounts_confirmed
+    links:
+      - title_key: "devsign.section.apple"
+        url: "guildhall://admin/p19/signing#apple"
+      - title_key: "devsign.section.play"
+        url: "guildhall://admin/p19/signing#google-play"
+
+  - key: registry_entry
+    title_en: "Create app registry entry"
+    title_zh: "创建应用注册表文件"
+    what_it_does_en: "Create registry/apps/{app_key}.yaml in guild-devinfo and run devinfo verify before opening a PR."
+    what_it_does_zh: "在 guild-devinfo 中创建 registry/apps/{app_key}.yaml，并在提交 PR 前运行 devinfo verify 校验。"
+    actor: release_manager
+    required: true
+    skippable: false
+    detector: devinfo_app_registry_exists
+    runbook_ref: "ops/devinfo/BOOTSTRAP.md"
+    command: |
+      devinfo app new {app_key} --repo guild-devinfo \
+        --display-en "{display_en}" --display-zh "{display_zh}" \
+        --platforms {platforms} --owner member:{owner_id}
+      devinfo verify --repo guild-devinfo --strict
+    links:
+      - title_key: "devinfo.remote.title"
+        url: "{devinfo_url}"
+
+  - key: apple_bundle_ids
+    title_en: "Register Apple App IDs and ASC app"
+    title_zh: "注册 Apple App ID 与 App Store Connect 记录"
+    what_it_does_en: "Create the app's Bundle IDs in Apple Developer and the App Store Connect app record; the hub detects them via the read-only Apple access check."
+    what_it_does_zh: "在 Apple Developer 中创建应用的 Bundle ID 及 App Store Connect 应用记录；中枢会通过只读 Apple 访问检查自动检测。"
+    actor: release_manager
+    required: true
+    skippable: true
+    detector: apple_bundle_ids_listed
+    links:
+      - title_key: "apple.developer.identifiers"
+        url: "https://developer.apple.com/account/resources/identifiers/list"
+      - title_key: "apple.asc.apps"
+        url: "https://appstoreconnect.apple.com/apps"
+
+  - key: apple_profiles
+    title_en: "Generate match provisioning profiles"
+    title_zh: "生成 match 描述文件"
+    what_it_does_en: "Run signing maintenance (or fastlane match) to create provisioning profiles for the app's Bundle IDs on the match/{team_id} branch."
+    what_it_does_zh: "运行签名维护任务（或 fastlane match），在 match/{team_id} 分支上为应用 Bundle ID 生成描述文件。"
+    actor: release_manager
+    required: true
+    skippable: true
+    detector: match_branch_profiles_present
+    runbook_ref: "ops/devinfo/ROTATION.md"
+    command: "fastlane match {match_type} --force_for_new_devices"
+    links:
+      - title_key: "devsign.section.maintenance"
+        url: "guildhall://admin/p19/signing#maintenance"
+
+  - key: android_keystore
+    title_en: "Generate and encrypt Android upload keystore"
+    title_zh: "生成并加密 Android 上传密钥库"
+    what_it_does_en: "Generate a PKCS12 RSA-4096 upload keystore locally and encrypt the keystore and its properties into guild-devinfo."
+    what_it_does_zh: "在本地生成 PKCS12 RSA-4096 上传密钥库，并将密钥库及其属性文件加密写入 guild-devinfo。"
+    actor: release_manager
+    required: true
+    skippable: true
+    detector: android_keystore_present
+    runbook_ref: "ops/devinfo/BOOTSTRAP.md"
+    command: |
+      keytool -genkeypair -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 -keystore {app_key}-upload.p12
+      devinfo secret add --repo guild-devinfo --id android/keystores/{app_key}-upload --kind android-upload-keystore --file {app_key}-upload.p12 --owner member:{owner_id} --expires never --rotate-every never --used-by {app_key}
+      devinfo secret add --repo guild-devinfo --id android/keystores/{app_key}-upload-props --kind android-keystore-props --file {app_key}-upload-props.yaml --owner member:{owner_id} --expires never --rotate-every never --used-by {app_key}
+    links:
+      - title_key: "devinfo.remote.title"
+        url: "{devinfo_url}"
+
+  - key: windows_identity
+    title_en: "Configure Windows identity and signing"
+    title_zh: "配置 Windows 身份与签名"
+    what_it_does_en: "Set windows.identity_name in registry/apps/{app_key}.yaml; Windows builds follow the hub's active signing.windows.provider (Unsigned by default)."
+    what_it_does_zh: "在 registry/apps/{app_key}.yaml 中填写 windows.identity_name；Windows 构建沿用中枢当前的 signing.windows.provider（默认为未签名）。"
+    actor: release_manager
+    required: false
+    skippable: true
+    detector: windows_identity_present
+    links:
+      - title_key: "devsign.section.windows"
+        url: "guildhall://admin/p19/signing#windows"
+
+  - key: pin_advanced
+    title_en: "Verify and pin latest devinfo"
+    title_zh: "校验并固定最新开发者信息"
+    what_it_does_en: "Merge the guild-devinfo PR and click Use latest devinfo in P19 › Developer info and signing so the hub pins the commit."
+    what_it_does_zh: "合并 guild-devinfo PR 后，在 P19 › 开发者信息与签名中点击“使用最新 devinfo”固定提交。"
+    actor: admin
+    required: true
+    skippable: false
+    detector: devinfo_pin_contains_app
+    runbook_ref: "ops/devinfo/BOOTSTRAP.md"
+    command: "devinfo verify --repo guild-devinfo --strict"
+    links:
+      - title_key: "devsign.section.overview"
+        url: "guildhall://admin/p19/signing#overview"
+
+  - key: app_repo_guild_yaml
+    title_en: "Link app repository with guild.yaml"
+    title_zh: "在应用仓库中添加 guild.yaml"
+    what_it_does_en: "Add guild.yaml referencing devinfo.app: {app_key} on the app repository's default branch and sync generated identity files."
+    what_it_does_zh: "在应用仓库默认分支添加引用 devinfo.app: {app_key} 的 guild.yaml，并同步生成的身份配置文件。"
+    actor: developer
+    required: true
+    skippable: false
+    detector: app_repo_guild_yaml_present
+    command: |
+      printf 'schema: 1\ndevinfo:\n  app: {app_key}\n' > guild.yaml
+      devinfo app sync --repo guild-devinfo --app-repo . --app {app_key}
+    links:
+      - title_key: "app.repo"
+        url: "{app_repo_url}"
+
+  - key: app_repo_verify
+    title_en: "Run devinfo verify --app-repo"
+    title_zh: "运行 devinfo verify --app-repo 校验"
+    what_it_does_en: "Verify that the app repository has no mismatched bundle IDs, application IDs, or plaintext secrets."
+    what_it_does_zh: "校验应用仓库中不存在不匹配的 Bundle ID、Application ID 或明文密钥。"
+    actor: developer
+    required: true
+    skippable: false
+    detector: devinfo_verify_app_repo_green
+    runbook_ref: "ops/devinfo/BOOTSTRAP.md"
+    command: "devinfo verify --repo guild-devinfo --app-repo . --app {app_key} --strict"
+    links:
+      - title_key: "app.repo"
+        url: "{app_repo_url}"
+
+  - key: first_package
+    title_en: "Run first signed package job"
+    title_zh: "运行首个打包任务"
+    what_it_does_en: "Run a package job for {app_key} on a protected branch and confirm it succeeds with signing metadata recorded."
+    what_it_does_zh: "在受保护分支上为 {app_key} 运行一次 package 任务，确认构建成功并记录签名信息。"
+    actor: developer
+    required: true
+    skippable: false
+    detector: first_package_job_succeeded
+    links:
+      - title_key: "build.workspace"
+        url: "guildhall://builds/{app_key}"

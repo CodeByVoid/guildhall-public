@@ -1,0 +1,404 @@
+// Remote build nodes: the registry messages used by AdminService (R15, R43) and the internal node
+// channel frames (Dev Plan §20.6; WP-008 step 2). The node channel is
+// `wss://<hub>:8483/node/v1/ws`, subprotocol `guildhall.node.v1`, binary NodeClientFrame and
+// NodeServerFrame frames, mTLS (R8). Source bundles, patches and artifacts move over the HTTP side
+// channels of §20.6 on the same listener, not in frames (ADR 0012).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/build.proto";
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Operating system of a node (Linux is Android-only, V6-10).
+enum NodeOs {
+  NODE_OS_UNSPECIFIED = 0;
+  NODE_OS_MACOS = 1;
+  NODE_OS_WINDOWS = 2;
+  NODE_OS_LINUX = 3;
+}
+
+// Node state (table `build_nodes.state`).
+enum NodeState {
+  NODE_STATE_UNSPECIFIED = 0;
+  NODE_STATE_PENDING = 1;
+  NODE_STATE_REGISTERED = 2;
+  NODE_STATE_ONLINE = 3;
+  NODE_STATE_OFFLINE = 4;
+  NODE_STATE_DRAINING = 5;
+  NODE_STATE_DISABLED = 6;
+  NODE_STATE_REVOKED = 7;
+}
+
+// Resources a node reports (§20.5).
+message NodeResources {
+  int32 cpu_cores = 1;
+  int64 mem_bytes = 2;
+  int64 disk_free_bytes = 3;
+  int64 disk_total_bytes = 4;
+  double load1 = 5;
+  // Node clock, for the clock skew check.
+  int64 node_time_ms = 6;
+}
+
+// One wizard or health check of a node (table `build_node_check`).
+message NodeCheck {
+  // `registered`, `connected`, `toolchain`, `clock`, `disk`, `smoke`.
+  string key = 1;
+  CheckState state = 2;
+  string detail_key = 3;
+  map<string, string> args = 4;
+  int64 at = 5;
+}
+
+// A build node (table `build_nodes`).
+message BuildNode {
+  string id = 1;
+  string name = 2;
+  NodeOs os = 3;
+  string arch = 4;
+  MemberRef owner = 5;
+  NodeState state = 6;
+  // Capability strings `key:value` (§20.5).
+  repeated string capabilities = 7;
+  repeated string labels = 8;
+  // Job kinds pinned to this node in `guild.yaml` that it accepts (R7).
+  repeated JobKind pinned_kinds = 9;
+  bool trusted_signing = 10;
+  // R7: an idle node may take hub-eligible non-signing jobs after the overflow wait.
+  bool overflow = 11;
+  bool enabled = 12;
+  NodeResources resources = 13;
+  optional int64 last_seen_at = 14;
+  string version = 15;
+  optional int64 cert_not_after = 16;
+  string running_job_id = 17;
+  repeated NodeCheck checks = 18;
+  // 1 to 4 while the add-node wizard is unfinished.
+  optional int32 setup_step = 19;
+  optional int64 clock_skew_ms = 20;
+  // Current health reasons (§20.18), for example `disk_low`, `toolchain_mismatch`.
+  repeated string health = 21;
+  string registered_by = 22;
+  int64 created_at = 23;
+  int64 version_row = 24;
+}
+
+// Request of AdminService.ListBuildNodes.
+message ListBuildNodesRequest {
+  repeated NodeState state = 1;
+}
+
+// Response of AdminService.ListBuildNodes.
+message ListBuildNodesResponse {
+  repeated BuildNode nodes = 1;
+}
+
+// Request of AdminService.GetBuildNode.
+message GetBuildNodeRequest {
+  string id = 1;
+}
+
+// Response of AdminService.GetBuildNode.
+message GetBuildNodeResponse {
+  BuildNode node = 1;
+}
+
+// Request of AdminService.CreateBuildNodeToken (add-node wizard step 1).
+message CreateBuildNodeTokenRequest {
+  string idempotency_key = 1;
+  string name = 2;
+  NodeOs os = 3;
+  repeated string labels = 4;
+  // Default: the caller.
+  string owner_member_id = 5;
+}
+
+// Response of AdminService.CreateBuildNodeToken. The token is shown once (30-minute expiry).
+message CreateBuildNodeTokenResponse {
+  BuildNode node = 1;
+  string one_time_token = 2;
+  // Exact install command with the hub certificate SHA-256 pin.
+  string install_command = 3;
+  int64 token_expires_at = 4;
+  string runbook_link = 5;
+}
+
+// Request of AdminService.UpdateBuildNode. Trusted signing has its own method (R15).
+message UpdateBuildNodeRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  int64 expected_version = 3;
+  optional string name = 4;
+  // When `set_labels` is true, replaces the labels.
+  bool set_labels = 5;
+  repeated string labels = 6;
+  // When `set_pinned_kinds` is true, replaces the pinned kinds.
+  bool set_pinned_kinds = 7;
+  repeated JobKind pinned_kinds = 8;
+  optional bool enabled = 9;
+  optional bool overflow = 10;
+}
+
+// Response of AdminService.UpdateBuildNode.
+message UpdateBuildNodeResponse {
+  BuildNode node = 1;
+}
+
+// Request of AdminService.SetNodeTrustedSigning (super_admin, R3, R9).
+message SetNodeTrustedSigningRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  bool trusted_signing = 3;
+}
+
+// Response of AdminService.SetNodeTrustedSigning.
+message SetNodeTrustedSigningResponse {
+  BuildNode node = 1;
+}
+
+// Request of AdminService.DrainBuildNode: drain (`enable` false) or enable (`enable` true). An
+// emergency action on mobile and H5.
+message DrainBuildNodeRequest {
+  string idempotency_key = 1;
+  string node_id = 2;
+  bool enable = 3;
+  Reauth reauth = 4;
+}
+
+// Response of AdminService.DrainBuildNode.
+message DrainBuildNodeResponse {
+  BuildNode node = 1;
+}
+
+// Request of AdminService.RevokeBuildNode: the certificate is revoked at once.
+message RevokeBuildNodeRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  string reason = 3;
+}
+
+// Response of AdminService.RevokeBuildNode.
+message RevokeBuildNodeResponse {
+  BuildNode node = 1;
+}
+
+// Request of AdminService.DeleteBuildNode (revoked or never connected nodes).
+message DeleteBuildNodeRequest {
+  string idempotency_key = 1;
+  string id = 2;
+  string confirm_name = 3;
+}
+
+// Response of AdminService.DeleteBuildNode.
+message DeleteBuildNodeResponse {}
+
+// ---------- Node channel frames (§20.6) ----------
+
+// Frame from a node to the hub.
+message NodeClientFrame {
+  // Exactly one frame.
+  oneof frame {
+    NodeHello hello = 1;
+    Heartbeat heartbeat = 2;
+    NodeReady ready = 3;
+    JobAccept accept = 4;
+    LogBatch log = 5;
+    JobProgress progress = 6;
+    JobResult result = 7;
+    CapabilitiesUpdate caps = 8;
+    CachedRepo cached = 9;
+    JobDecline decline = 10;
+  }
+}
+
+// Frame from the hub to a node.
+message NodeServerFrame {
+  // Exactly one frame.
+  oneof frame {
+    NodeWelcome welcome = 1;
+    JobOffer offer = 2;
+    Cancel cancel = 3;
+    NodeDrain drain = 4;
+    SigningMaterial signing = 5;
+    LogAck ack = 6;
+    NodeRevoked revoked = 7;
+  }
+}
+
+// First node frame after the TLS handshake.
+message NodeHello {
+  string node_id = 1;
+  string version = 2;
+  string boot_id = 3;
+  repeated string capabilities = 4;
+  NodeResources resources = 5;
+  // Job the node is still running or has a result for (reconnect, §20.9).
+  string running_job_id = 6;
+  repeated CachedRepo cached_repos = 7;
+}
+
+// Hub answer to NodeHello.
+message NodeWelcome {
+  int64 server_time = 1;
+  string hub_boot_id = 2;
+  // 10 s.
+  int32 heartbeat_s = 3;
+  // 200 ms.
+  int32 log_batch_ms = 4;
+  // Last acknowledged log seq of the running job, for resend after reconnect.
+  int64 resume_log_seq = 5;
+}
+
+// Phase of a running job on a node.
+enum JobPhase {
+  JOB_PHASE_UNSPECIFIED = 0;
+  JOB_PHASE_PREPARE = 1;
+  JOB_PHASE_RUN = 2;
+  JOB_PHASE_COLLECT = 3;
+  JOB_PHASE_TEARDOWN = 4;
+}
+
+// Node heartbeat every 10 s.
+message Heartbeat {
+  int64 seq = 1;
+  NodeResources resources = 2;
+  string running_job_id = 3;
+  JobPhase job_phase = 4;
+}
+
+// The node is idle and willing to take a job (pull model).
+message NodeReady {
+  repeated JobKind kinds = 1;
+}
+
+// Spec of a job sent to a node (§20.7).
+message JobSpec {
+  string job_id = 1;
+  JobKind kind = 2;
+  ResourceClass resource_class = 3;
+  string repo_id = 4;
+  string commit = 5;
+  string bundle_sha256 = 6;
+  int64 bundle_bytes = 7;
+  // Shim patch blob; empty when there is none.
+  string patch_blob = 8;
+  string command = 9;
+  string cwd_rel = 10;
+  map<string, string> toolchain_pins = 11;
+  repeated string env_allowlist = 12;
+  int32 timeout_s = 13;
+  // Generated tuning (§19.9), key → value.
+  map<string, string> tuning = 14;
+  repeated string artifact_globs = 15;
+  repeated string result_parsers = 16;
+  bool needs_signing = 17;
+}
+
+// Hub offers a job to a ready node (§20.6 `Assign`).
+message JobOffer {
+  JobSpec spec = 1;
+  // Trusted signing nodes only.
+  string signing_session_id = 2;
+  // The node must answer within this many seconds (10).
+  int32 accept_within_s = 3;
+}
+
+// Node accepts an offered job; the job moves Queued → Preparing.
+message JobAccept {
+  string job_id = 1;
+}
+
+// Node declines an offered job (for example disk above 85 %, R26); the job returns to its position.
+message JobDecline {
+  string job_id = 1;
+  // lower_snake reason, for example `disk_guard`, `capability_missing`.
+  string reason = 2;
+}
+
+// Log output stream.
+enum LogStream {
+  LOG_STREAM_UNSPECIFIED = 0;
+  LOG_STREAM_STDOUT = 1;
+  LOG_STREAM_STDERR = 2;
+}
+
+// Redacted log bytes of a job, batched every 200 ms (§20.8).
+message LogBatch {
+  string job_id = 1;
+  int64 seq = 2;
+  bytes data = 3;
+  LogStream stream = 4;
+}
+
+// Progress of a job phase.
+message JobProgress {
+  string job_id = 1;
+  JobPhase phase = 2;
+  optional int32 percent = 3;
+  string label = 4;
+}
+
+// Final state of a job on a node.
+enum NodeJobOutcome {
+  NODE_JOB_OUTCOME_UNSPECIFIED = 0;
+  NODE_JOB_OUTCOME_SUCCEEDED = 1;
+  NODE_JOB_OUTCOME_FAILED = 2;
+  NODE_JOB_OUTCOME_CANCELLED = 3;
+  NODE_JOB_OUTCOME_TIMED_OUT = 4;
+}
+
+// Result of a job; accepted after every declared artifact was uploaded.
+message JobResult {
+  string job_id = 1;
+  int32 exit_code = 2;
+  NodeJobOutcome outcome = 3;
+  string summary = 4;
+  repeated Artifact artifacts = 5;
+  // lower_snake end reason when not succeeded.
+  string end_reason = 6;
+}
+
+// Capabilities re-probed (every 6 hours).
+message CapabilitiesUpdate {
+  repeated string capabilities = 1;
+  NodeResources resources = 2;
+}
+
+// Tip commits of a cached repository, used as bundle bases.
+message CachedRepo {
+  string repo_id = 1;
+  repeated string tips = 2;
+}
+
+// Hub cancels a job.
+message Cancel {
+  string job_id = 1;
+  string reason = 2;
+}
+
+// Hub asks the node to finish its job and take no more.
+message NodeDrain {
+  string reason = 1;
+}
+
+// Signing material for a trusted signing node (§21.7.6), encrypted to the node's age recipient.
+message SigningMaterial {
+  string job_id = 1;
+  string signing_session_id = 2;
+  bytes age_ciphertext = 3;
+  int64 expires_at = 4;
+}
+
+// Hub acknowledges log bytes up to a seq.
+message LogAck {
+  string job_id = 1;
+  int64 seq = 2;
+}
+
+// Hub revoked the node; it closes the connection next.
+message NodeRevoked {
+  string reason = 1;
+}

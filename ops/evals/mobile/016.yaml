@@ -1,0 +1,15 @@
+id: "mobile-016"
+project_type: "mobile"
+title: "Dark theme token compliance across P01-P06"
+prompt: "Replace hardcoded hex colors in P01-P06 views with semantic design tokens generated from design/tokens.json."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "cd design/gen && go run ./lint"
+  must_change_globs:
+    - "apple/GuildHall/Theme/**/*.swift"
+  must_not_change_globs:
+    - "design/tokens.json"
+  max_tool_errors: 1
+  max_duration_ms: 120000

@@ -1,0 +1,15 @@
+id: "backend-018"
+project_type: "backend"
+title: "Developer account confirmation gate"
+prompt: "Return lower_snake error developer_account_unconfirmed when attempting store upload for an unconfirmed account."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/devaccounts/..."
+  must_change_globs:
+    - "internal/devaccounts/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

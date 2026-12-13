@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GuildHall.App.Pages.Workspace.ProjectOverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:GuildHall.Design.Controls"
+    xmlns:ws="using:GuildHall.App.Pages.Workspace">
+
+    <ScrollViewer Background="{ThemeResource GhSurfaceCanvasBrush}" Padding="{StaticResource GhPaddingS6}">
+        <StackPanel Spacing="16" MaxWidth="1120">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock x:Name="ProjectTitleText" Style="{StaticResource GhTitleLargeTextStyle}" />
+                    <TextBlock x:Name="ProjectMetaText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="NewThreadButton" Style="{StaticResource GhPrimaryButtonStyle}" Click="OnNewThreadClicked" />
+                    <Button x:Name="OpenBoardButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnOpenBoardClicked" />
+                    <Button x:Name="RefreshButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnRefreshClicked" />
+                </StackPanel>
+            </Grid>
+
+            <!-- KPI tiles row -->
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource GhCardBorderStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="KpiThreadsLabel" Style="{StaticResource GhCaptionTextStyle}" />
+                        <TextBlock x:Name="KpiThreadsValue" Style="{StaticResource GhTitleLargeTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource GhCardBorderStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="KpiTurnsLabel" Style="{StaticResource GhCaptionTextStyle}" />
+                        <TextBlock x:Name="KpiTurnsValue" Style="{StaticResource GhTitleLargeTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource GhCardBorderStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="KpiJobsLabel" Style="{StaticResource GhCaptionTextStyle}" />
+                        <TextBlock x:Name="KpiJobsValue" Style="{StaticResource GhTitleLargeTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource GhCardBorderStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="KpiBacklogLabel" Style="{StaticResource GhCaptionTextStyle}" />
+                        <TextBlock x:Name="KpiBacklogValue" Style="{StaticResource GhTitleLargeTextStyle}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Period spend & nullable budget (R50: "Unlimited" when unset, never a warning) -->
+            <Border Style="{StaticResource GhSecondaryCardBorderStyle}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="BudgetHeadingText" Grid.Column="0" Style="{StaticResource GhLabelTextStyle}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="BudgetValueText" Grid.Column="1" Style="{StaticResource GhMonoTextStyle}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <design:FourStateHost x:Name="OverviewStateHost" State="Content" RetryRequested="OnRetryRequested">
+                <design:FourStateHost.BodyContent>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource GhCardBorderStyle}">
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="RecentThreadsHeading" Style="{StaticResource GhTitleTextStyle}" />
+                                <ItemsRepeater x:Name="ProjectThreadsRepeater">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="8" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="ws:HomeThreadDisplayRow">
+                                            <Border
+                                                Background="{ThemeResource GhSurfaceSecondaryBrush}"
+                                                BorderBrush="{ThemeResource GhBorderDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="{StaticResource GhRadiusCard}"
+                                                Padding="{StaticResource GhPaddingS3}">
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Spacing="2">
+                                                        <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Title}" />
+                                                        <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind Subtitle}" />
+                                                    </StackPanel>
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        Style="{StaticResource GhSecondaryButtonStyle}"
+                                                        Tag="{x:Bind ThreadId}"
+                                                        Content="{x:Bind OpenLabel}"
+                                                        Click="OnOpenThreadClicked" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource GhCardBorderStyle}">
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="MembersHeading" Style="{StaticResource GhTitleTextStyle}" />
+                                <ItemsRepeater x:Name="MembersRepeater">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="6" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="ws:ProjectMemberDisplayRow">
+                                            <Border
+                                                Background="{ThemeResource GhSurfaceSecondaryBrush}"
+                                                BorderBrush="{ThemeResource GhBorderSubtleBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="{StaticResource GhRadiusTag}"
+                                                Padding="{StaticResource GhPaddingS2}">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Name}" />
+                                                    <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind RolesLabel}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </design:FourStateHost.BodyContent>
+            </design:FourStateHost>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

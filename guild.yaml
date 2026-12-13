@@ -1,0 +1,39 @@
+# guild.yaml — Guild Hall repository identity, build-queue routing, and signing configuration.
+# Canonical schema: backend/internal/devinfo/schemas/guild-yaml.schema.json (Dev Plan §21.11.1, R25).
+# Zero bundle IDs, team IDs, certificates, keystores, or signing keys belong here; all identities
+# and encrypted signing material live in `guild-devinfo` under app key `guild-hall`.
+schema: 1
+devinfo:
+  app: guild-hall
+build:
+  classes:
+    ui-test: heavy
+  heavy_clean_build: false
+signing:
+  protected_branches:
+    - main
+    - "release/*"
+  release_tags:
+    - "v*"
+  ios:
+    workspace: apple/GuildHall.xcworkspace
+    scheme: GuildHallMobile
+    configuration: Release
+  macos:
+    workspace: apple/GuildHall.xcworkspace
+    scheme: GuildHallMac
+    configuration: Release
+    notarize: true
+  tvos:
+    workspace: apple/GuildHall.xcworkspace
+    scheme: GuildHallTV
+    configuration: Release
+  android:
+    project_dir: android
+    module: app
+    artifact: both
+  windows:
+    project: windows/src/GuildHall.App/GuildHall.App.csproj
+    package: msix
+release:
+  checklist: default

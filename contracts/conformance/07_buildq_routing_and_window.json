@@ -1,0 +1,904 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "07_buildq_routing_and_window",
+  "description": "Build queue on 8 GB baseline: heavy job queued with null eta_at (\u003c 3 samples) waiting for window, routed to node and cloud runner (node_required), eta_at populated then cleared, manual Run heavy jobs now window attribution, progress, completion, and queue pause.",
+  "topic": "buildq",
+  "topic_kind": "buildq",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Initial empty build queue snapshot",
+      "frame": {
+        "snapshot": {
+          "buildq": {
+            "status": {}
+          },
+          "seq": "1",
+          "topic": "buildq"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "jobs": [],
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "status": {
+          "length": 0,
+          "manual_window": null,
+          "paused": false,
+          "paused_at": null,
+          "paused_by": "",
+          "running_job_id": ""
+        },
+        "topic": "buildq"
+      }
+    },
+    {
+      "step": 2,
+      "comment": "Heavy iOS build queued with null eta_at (\u003c 3 samples, R48) routed to exclusive window",
+      "frame": {
+        "event": {
+          "at": "1797120001000",
+          "buildJobQueued": {
+            "job": {
+              "enqueuedAt": "1797120001000",
+              "heavyType": "xcode_archive",
+              "id": "job_01J00000000000000000000001",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "kind": "JOB_KIND_PACKAGE",
+              "priority": "JOB_PRIORITY_NORMAL",
+              "projectId": "prj_01J00000000000000000000001",
+              "resourceClass": "RESOURCE_CLASS_HEAVY",
+              "state": "JOB_STATE_QUEUED",
+              "threadId": "thr_01J00000000000000000000001",
+              "title": "Archive iOS app",
+              "waitingReason": "heavy_window"
+            },
+            "position": 1,
+            "route": {
+              "kind": "ROUTE_KIND_WINDOW",
+              "label": "window",
+              "reasonKey": "job.wait.heavyWindow"
+            }
+          },
+          "seq": "2",
+          "topic": "buildq",
+          "type": "build.job.queued"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "jobs": [
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 1797120001000,
+            "eta_at": null,
+            "exit_code": null,
+            "heavy_type": "xcode_archive",
+            "id": "job_01J00000000000000000000001",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "JOB_KIND_PACKAGE",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "",
+            "node_name": "",
+            "node_required": false,
+            "position": 1,
+            "priority": "JOB_PRIORITY_NORMAL",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "prj_01J00000000000000000000001",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": {
+              "cloud_runner_id": "",
+              "cloud_runner_name": "",
+              "kind": "ROUTE_KIND_WINDOW",
+              "label": "window",
+              "node_id": "",
+              "node_name": "",
+              "reason_key": "job.wait.heavyWindow"
+            },
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "thr_01J00000000000000000000001",
+            "timeout_s": 0,
+            "title": "Archive iOS app",
+            "turn_id": "",
+            "waiting_reason": "heavy_window"
+          }
+        ],
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "status": {
+          "length": 1,
+          "manual_window": null,
+          "paused": false,
+          "paused_at": null,
+          "paused_by": "",
+          "running_job_id": ""
+        },
+        "topic": "buildq"
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Second heavy job (node_required Android emulator) queued then routed to cloud runner",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120002000",
+              "buildJobQueued": {
+                "etaAt": "1797120300000",
+                "job": {
+                  "enqueuedAt": "1797120002000",
+                  "heavyType": "android_emulator",
+                  "id": "job_01J00000000000000000000002",
+                  "initiatorId": "mem_01J00000000000000000000002",
+                  "kind": "JOB_KIND_UI_TEST",
+                  "nodeRequired": true,
+                  "priority": "JOB_PRIORITY_NORMAL",
+                  "projectId": "prj_01J00000000000000000000001",
+                  "resourceClass": "RESOURCE_CLASS_HEAVY",
+                  "state": "JOB_STATE_QUEUED",
+                  "threadId": "thr_01J00000000000000000000002",
+                  "title": "Android instrumented tests"
+                },
+                "position": 2
+              },
+              "seq": "3",
+              "topic": "buildq",
+              "type": "build.job.queued"
+            },
+            {
+              "at": "1797120002500",
+              "buildJobRouted": {
+                "jobId": "job_01J00000000000000000000002",
+                "nodeRequired": true,
+                "route": {
+                  "cloudRunnerId": "cr_01",
+                  "cloudRunnerName": "gha-android-arm64",
+                  "kind": "ROUTE_KIND_CLOUD",
+                  "label": "cloud: gha-android-arm64",
+                  "reasonKey": "job.route.cloud"
+                }
+              },
+              "seq": "4",
+              "topic": "buildq",
+              "type": "build.job.routed"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "jobs": [
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 1797120001000,
+            "eta_at": null,
+            "exit_code": null,
+            "heavy_type": "xcode_archive",
+            "id": "job_01J00000000000000000000001",
+            "initiator_id": "mem_01J00000000000000000000001",
+            "kind": "JOB_KIND_PACKAGE",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "",
+            "node_name": "",
+            "node_required": false,
+            "position": 1,
+            "priority": "JOB_PRIORITY_NORMAL",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "prj_01J00000000000000000000001",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": {
+              "cloud_runner_id": "",
+              "cloud_runner_name": "",
+              "kind": "ROUTE_KIND_WINDOW",
+              "label": "window",
+              "node_id": "",
+              "node_name": "",
+              "reason_key": "job.wait.heavyWindow"
+            },
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "thr_01J00000000000000000000001",
+            "timeout_s": 0,
+            "title": "Archive iOS app",
+            "turn_id": "",
+            "waiting_reason": "heavy_window"
+          },
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 1797120002000,
+            "eta_at": 1797120300000,
+            "exit_code": null,
+            "heavy_type": "android_emulator",
+            "id": "job_01J00000000000000000000002",
+            "initiator_id": "mem_01J00000000000000000000002",
+            "kind": "JOB_KIND_UI_TEST",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "",
+            "node_name": "",
+            "node_required": true,
+            "position": 2,
+            "priority": "JOB_PRIORITY_NORMAL",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "prj_01J00000000000000000000001",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": {
+              "cloud_runner_id": "cr_01",
+              "cloud_runner_name": "gha-android-arm64",
+              "kind": "ROUTE_KIND_CLOUD",
+              "label": "cloud: gha-android-arm64",
+              "node_id": "",
+              "node_name": "",
+              "reason_key": "job.route.cloud"
+            },
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "thr_01J00000000000000000000002",
+            "timeout_s": 0,
+            "title": "Android instrumented tests",
+            "turn_id": "",
+            "waiting_reason": ""
+          }
+        ],
+        "last_outcome": "applied",
+        "last_seq": 4,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "status": {
+          "length": 2,
+          "manual_window": null,
+          "paused": false,
+          "paused_at": null,
+          "paused_by": "",
+          "running_job_id": ""
+        },
+        "topic": "buildq"
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Position update supplies eta_at for job 1 once samples exist, then routes job 1 to build node",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120003000",
+              "buildJobPosition": {
+                "etaAt": "1797120120000",
+                "job": {
+                  "enqueuedAt": "1797120001000",
+                  "id": "job_01J00000000000000000000001",
+                  "kind": "JOB_KIND_PACKAGE",
+                  "resourceClass": "RESOURCE_CLASS_HEAVY",
+                  "state": "JOB_STATE_QUEUED",
+                  "title": "Archive iOS app"
+                },
+                "position": 1
+              },
+              "seq": "5",
+              "topic": "buildq",
+              "type": "build.job.position"
+            },
+            {
+              "at": "1797120003500",
+              "buildJobRouted": {
+                "jobId": "job_01J00000000000000000000001",
+                "node": "Lin's Mac Studio",
+                "route": {
+                  "kind": "ROUTE_KIND_NODE",
+                  "label": "node: Lin's Mac Studio",
+                  "nodeId": "nod_01",
+                  "nodeName": "Lin's Mac Studio",
+                  "reasonKey": "job.route.node"
+                }
+              },
+              "seq": "6",
+              "topic": "buildq",
+              "type": "build.job.routed"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "jobs": [
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 1797120001000,
+            "eta_at": 1797120120000,
+            "exit_code": null,
+            "heavy_type": "",
+            "id": "job_01J00000000000000000000001",
+            "initiator_id": "",
+            "kind": "JOB_KIND_PACKAGE",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "nod_01",
+            "node_name": "Lin's Mac Studio",
+            "node_required": false,
+            "position": 1,
+            "priority": "JOB_PRIORITY_UNSPECIFIED",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": {
+              "cloud_runner_id": "",
+              "cloud_runner_name": "",
+              "kind": "ROUTE_KIND_NODE",
+              "label": "node: Lin's Mac Studio",
+              "node_id": "nod_01",
+              "node_name": "Lin's Mac Studio",
+              "reason_key": "job.route.node"
+            },
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "",
+            "timeout_s": 0,
+            "title": "Archive iOS app",
+            "turn_id": "",
+            "waiting_reason": ""
+          },
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 1797120002000,
+            "eta_at": 1797120300000,
+            "exit_code": null,
+            "heavy_type": "android_emulator",
+            "id": "job_01J00000000000000000000002",
+            "initiator_id": "mem_01J00000000000000000000002",
+            "kind": "JOB_KIND_UI_TEST",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "",
+            "node_name": "",
+            "node_required": true,
+            "position": 2,
+            "priority": "JOB_PRIORITY_NORMAL",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "prj_01J00000000000000000000001",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": {
+              "cloud_runner_id": "cr_01",
+              "cloud_runner_name": "gha-android-arm64",
+              "kind": "ROUTE_KIND_CLOUD",
+              "label": "cloud: gha-android-arm64",
+              "node_id": "",
+              "node_name": "",
+              "reason_key": "job.route.cloud"
+            },
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "thr_01J00000000000000000000002",
+            "timeout_s": 0,
+            "title": "Android instrumented tests",
+            "turn_id": "",
+            "waiting_reason": ""
+          }
+        ],
+        "last_outcome": "applied",
+        "last_seq": 6,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "status": {
+          "length": 2,
+          "manual_window": null,
+          "paused": false,
+          "paused_at": null,
+          "paused_by": "",
+          "running_job_id": ""
+        },
+        "topic": "buildq"
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Admin triggers Run heavy jobs now manual window (R14, R48 attribution)",
+      "frame": {
+        "event": {
+          "at": "1797120004000",
+          "buildJobManualWindow": {
+            "manualWindow": {
+              "at": "1797120004000",
+              "by": "mem_01J00000000000000000000003",
+              "byName": "Lin"
+            }
+          },
+          "seq": "7",
+          "topic": "buildq",
+          "type": "build.job.manual_window"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "jobs": [
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 1797120001000,
+            "eta_at": 1797120120000,
+            "exit_code": null,
+            "heavy_type": "",
+            "id": "job_01J00000000000000000000001",
+            "initiator_id": "",
+            "kind": "JOB_KIND_PACKAGE",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "nod_01",
+            "node_name": "Lin's Mac Studio",
+            "node_required": false,
+            "position": 1,
+            "priority": "JOB_PRIORITY_UNSPECIFIED",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": {
+              "cloud_runner_id": "",
+              "cloud_runner_name": "",
+              "kind": "ROUTE_KIND_NODE",
+              "label": "node: Lin's Mac Studio",
+              "node_id": "nod_01",
+              "node_name": "Lin's Mac Studio",
+              "reason_key": "job.route.node"
+            },
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "",
+            "timeout_s": 0,
+            "title": "Archive iOS app",
+            "turn_id": "",
+            "waiting_reason": ""
+          },
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 1797120002000,
+            "eta_at": 1797120300000,
+            "exit_code": null,
+            "heavy_type": "android_emulator",
+            "id": "job_01J00000000000000000000002",
+            "initiator_id": "mem_01J00000000000000000000002",
+            "kind": "JOB_KIND_UI_TEST",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "",
+            "node_name": "",
+            "node_required": true,
+            "position": 2,
+            "priority": "JOB_PRIORITY_NORMAL",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "prj_01J00000000000000000000001",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": {
+              "cloud_runner_id": "cr_01",
+              "cloud_runner_name": "gha-android-arm64",
+              "kind": "ROUTE_KIND_CLOUD",
+              "label": "cloud: gha-android-arm64",
+              "node_id": "",
+              "node_name": "",
+              "reason_key": "job.route.cloud"
+            },
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "thr_01J00000000000000000000002",
+            "timeout_s": 0,
+            "title": "Android instrumented tests",
+            "turn_id": "",
+            "waiting_reason": ""
+          }
+        ],
+        "last_outcome": "applied",
+        "last_seq": 7,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "status": {
+          "length": 2,
+          "manual_window": {
+            "at": 1797120004000,
+            "by": "mem_01J00000000000000000000003",
+            "by_name": "Lin"
+          },
+          "paused": false,
+          "paused_at": null,
+          "paused_by": "",
+          "running_job_id": ""
+        },
+        "topic": "buildq"
+      }
+    },
+    {
+      "step": 6,
+      "comment": "Job 1 starts, reports progress, and succeeds",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120005000",
+              "buildJobStarted": {
+                "job": {
+                  "enqueuedAt": "1797120001000",
+                  "id": "job_01J00000000000000000000001",
+                  "kind": "JOB_KIND_PACKAGE",
+                  "ranOn": "node: Lin's Mac Studio",
+                  "resourceClass": "RESOURCE_CLASS_HEAVY",
+                  "startedAt": "1797120005000",
+                  "state": "JOB_STATE_RUNNING",
+                  "title": "Archive iOS app"
+                }
+              },
+              "seq": "8",
+              "topic": "buildq",
+              "type": "build.job.started"
+            },
+            {
+              "at": "1797120025000",
+              "buildJobProgress": {
+                "job": {
+                  "enqueuedAt": "1797120001000",
+                  "id": "job_01J00000000000000000000001",
+                  "kind": "JOB_KIND_PACKAGE",
+                  "startedAt": "1797120005000",
+                  "state": "JOB_STATE_RUNNING",
+                  "title": "Archive iOS app"
+                },
+                "label": "Compiling Swift targets",
+                "percent": 60
+              },
+              "seq": "9",
+              "topic": "buildq",
+              "type": "build.job.progress"
+            },
+            {
+              "at": "1797120060000",
+              "buildJobEnded": {
+                "job": {
+                  "endedAt": "1797120060000",
+                  "enqueuedAt": "1797120001000",
+                  "exitCode": 0,
+                  "id": "job_01J00000000000000000000001",
+                  "kind": "JOB_KIND_PACKAGE",
+                  "ranOn": "node: Lin's Mac Studio",
+                  "startedAt": "1797120005000",
+                  "state": "JOB_STATE_SUCCEEDED",
+                  "title": "Archive iOS app"
+                },
+                "summary": "IPA archived in 55 s"
+              },
+              "seq": "10",
+              "topic": "buildq",
+              "type": "build.job.ended"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "jobs": [
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": 1797120060000,
+            "enqueued_at": 1797120001000,
+            "eta_at": null,
+            "exit_code": 0,
+            "heavy_type": "",
+            "id": "job_01J00000000000000000000001",
+            "initiator_id": "",
+            "kind": "JOB_KIND_PACKAGE",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "",
+            "node_name": "",
+            "node_required": false,
+            "position": 0,
+            "priority": "JOB_PRIORITY_UNSPECIFIED",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "",
+            "ran_on": "node: Lin's Mac Studio",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_UNSPECIFIED",
+            "retry_of": "",
+            "route": null,
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": 1797120005000,
+            "state": "JOB_STATE_SUCCEEDED",
+            "summary": "IPA archived in 55 s",
+            "thread_id": "",
+            "timeout_s": 0,
+            "title": "Archive iOS app",
+            "turn_id": "",
+            "waiting_reason": ""
+          },
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 1797120002000,
+            "eta_at": 1797120300000,
+            "exit_code": null,
+            "heavy_type": "android_emulator",
+            "id": "job_01J00000000000000000000002",
+            "initiator_id": "mem_01J00000000000000000000002",
+            "kind": "JOB_KIND_UI_TEST",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "",
+            "node_name": "",
+            "node_required": true,
+            "position": 2,
+            "priority": "JOB_PRIORITY_NORMAL",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "prj_01J00000000000000000000001",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": {
+              "cloud_runner_id": "cr_01",
+              "cloud_runner_name": "gha-android-arm64",
+              "kind": "ROUTE_KIND_CLOUD",
+              "label": "cloud: gha-android-arm64",
+              "node_id": "",
+              "node_name": "",
+              "reason_key": "job.route.cloud"
+            },
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "thr_01J00000000000000000000002",
+            "timeout_s": 0,
+            "title": "Android instrumented tests",
+            "turn_id": "",
+            "waiting_reason": ""
+          }
+        ],
+        "last_outcome": "applied",
+        "last_seq": 10,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "status": {
+          "length": 1,
+          "manual_window": {
+            "at": 1797120004000,
+            "by": "mem_01J00000000000000000000003",
+            "by_name": "Lin"
+          },
+          "paused": false,
+          "paused_at": null,
+          "paused_by": "",
+          "running_job_id": ""
+        },
+        "topic": "buildq"
+      }
+    },
+    {
+      "step": 7,
+      "comment": "buildq.changed updates queue paused state and remaining queued jobs",
+      "frame": {
+        "event": {
+          "at": "1797120070000",
+          "buildqChanged": {
+            "jobs": [
+              {
+                "id": "job_01J00000000000000000000002",
+                "kind": "JOB_KIND_UI_TEST",
+                "nodeRequired": true,
+                "position": 1,
+                "resourceClass": "RESOURCE_CLASS_HEAVY",
+                "state": "JOB_STATE_QUEUED",
+                "title": "Android instrumented tests"
+              }
+            ],
+            "status": {
+              "length": 1,
+              "paused": true,
+              "pausedAt": "1797120070000",
+              "pausedBy": "mem_01J00000000000000000000003"
+            }
+          },
+          "seq": "11",
+          "topic": "buildq",
+          "type": "buildq.changed"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "jobs": [
+          {
+            "app_key": "",
+            "artifacts": [],
+            "build_number": null,
+            "channel": "",
+            "cmd": "",
+            "cwd_rel": "",
+            "end_reason": "",
+            "ended_at": null,
+            "enqueued_at": 0,
+            "eta_at": null,
+            "exit_code": null,
+            "heavy_type": "",
+            "id": "job_01J00000000000000000000002",
+            "initiator_id": "",
+            "kind": "JOB_KIND_UI_TEST",
+            "manual_window": null,
+            "needs_signing": false,
+            "node_id": "",
+            "node_name": "",
+            "node_required": true,
+            "position": 1,
+            "priority": "JOB_PRIORITY_UNSPECIFIED",
+            "progress_label": "",
+            "progress_percent": null,
+            "project_id": "",
+            "ran_on": "",
+            "replaced_by": "",
+            "requires": [],
+            "resource_class": "RESOURCE_CLASS_HEAVY",
+            "retry_of": "",
+            "route": null,
+            "signed_with": null,
+            "src_commit": "",
+            "started_at": null,
+            "state": "JOB_STATE_QUEUED",
+            "summary": "",
+            "thread_id": "",
+            "timeout_s": 0,
+            "title": "Android instrumented tests",
+            "turn_id": "",
+            "waiting_reason": ""
+          }
+        ],
+        "last_outcome": "applied",
+        "last_seq": 11,
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "status": {
+          "length": 1,
+          "manual_window": null,
+          "paused": true,
+          "paused_at": 1797120070000,
+          "paused_by": "mem_01J00000000000000000000003",
+          "running_job_id": ""
+        },
+        "topic": "buildq"
+      }
+    }
+  ]
+}

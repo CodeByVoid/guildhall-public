@@ -1,0 +1,103 @@
+// On-duty roster and slots (V6-2, R32; tables `on_duty_roster`, `on_duty_slot`). Message file for
+// AdminService.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Rotation kind of a roster.
+enum OnDutyRotation {
+  ON_DUTY_ROTATION_UNSPECIFIED = 0;
+  // Ordered primary and backup lists from a start date.
+  ON_DUTY_ROTATION_WEEKLY = 1;
+  // Explicit slots.
+  ON_DUTY_ROTATION_CUSTOM = 2;
+}
+
+// Primary or backup.
+enum OnDutySlotKind {
+  ON_DUTY_SLOT_KIND_UNSPECIFIED = 0;
+  ON_DUTY_SLOT_KIND_PRIMARY = 1;
+  ON_DUTY_SLOT_KIND_BACKUP = 2;
+}
+
+// The on-duty roster (one per hub in v6).
+message OnDutyRoster {
+  string id = 1;
+  string name = 2;
+  // IANA zone or `hub_local`.
+  string timezone = 3;
+  OnDutyRotation rotation = 4;
+  // HH:MM in `timezone`, default 09:00.
+  string handoff_time = 5;
+  bool enabled = 6;
+  int64 version = 7;
+  // Weekly rotation: first week start (YYYY-MM-DD) and ordered member lists.
+  string weekly_start_date = 8;
+  repeated string weekly_primary_member_ids = 9;
+  repeated string weekly_backup_member_ids = 10;
+  string updated_by = 11;
+  optional int64 updated_at = 12;
+}
+
+// One on-duty slot. Slots of one kind in one roster never overlap.
+message OnDutySlot {
+  string id = 1;
+  string roster_id = 2;
+  MemberRef member = 3;
+  OnDutySlotKind kind = 4;
+  int64 starts_at = 5;
+  int64 ends_at = 6;
+}
+
+// Who holds a slot now.
+message OnDutyPerson {
+  string member_id = 1;
+  string name = 2;
+  int64 until = 3;
+}
+
+// The current primary and backup (GetOnDutyNow, HubStatus `on_duty`).
+message OnDutyNow {
+  OnDutyPerson primary = 1;
+  // Admins only; empty for other members.
+  OnDutyPerson backup = 2;
+  bool roster_configured = 3;
+}
+
+// Request of AdminService.GetOnDutyRoster.
+message GetOnDutyRosterRequest {
+  optional string roster_id = 1;
+}
+
+// Response of AdminService.GetOnDutyRoster: the roster and the slots of the next 8 weeks.
+message GetOnDutyRosterResponse {
+  OnDutyRoster roster = 1;
+  repeated OnDutySlot slots = 2;
+}
+
+// Request of AdminService.SaveOnDutyRoster.
+message SaveOnDutyRosterRequest {
+  string idempotency_key = 1;
+  OnDutyRoster roster = 2;
+  // Custom rotation only: the explicit slots (replace the future slots).
+  repeated OnDutySlot slots = 3;
+  int64 expected_version = 4;
+}
+
+// Response of AdminService.SaveOnDutyRoster.
+message SaveOnDutyRosterResponse {
+  OnDutyRoster roster = 1;
+  repeated OnDutySlot slots = 2;
+}
+
+// Request of AdminService.GetOnDutyNow.
+message GetOnDutyNowRequest {}
+
+// Response of AdminService.GetOnDutyNow. Non-admins get the primary's name only.
+message GetOnDutyNowResponse {
+  OnDutyNow on_duty = 1;
+}

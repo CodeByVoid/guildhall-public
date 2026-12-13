@@ -1,0 +1,15 @@
+id: "backend-014"
+project_type: "backend"
+title: "Member deactivation immediate revocation"
+prompt: "Revoke all active devices, close live WebSockets, and create a handover checklist atomically on member deactivation."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/members/... ./internal/handover/..."
+  must_change_globs:
+    - "internal/members/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

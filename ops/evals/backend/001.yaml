@@ -1,0 +1,15 @@
+id: "backend-001"
+project_type: "backend"
+title: "SQLite writer serialization under contention"
+prompt: "Fix a race condition when concurrent HTTP handlers enqueue transactions through store.Store.Tx without blocking the reader pool."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/store/..."
+  must_change_globs:
+    - "internal/store/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

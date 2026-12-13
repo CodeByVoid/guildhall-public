@@ -1,0 +1,784 @@
+// AdminService: hub operations, people, policies, providers, budgets, audit, nodes, alerts, storage,
+// cloud runners and diagnostics (Dev Plan §2.3, §2.3.1; R15, R53, R56). Requests and responses of the
+// v6 groups live in their message files (alerts, onduty, members, handover, storage, cloudrunner,
+// diagnostics, privacy, hubstatus, node).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/alerts.proto";
+import "guildhall/v1/cloudrunner.proto";
+import "guildhall/v1/common.proto";
+import "guildhall/v1/diagnostics.proto";
+import "guildhall/v1/handover.proto";
+import "guildhall/v1/hubstatus.proto";
+import "guildhall/v1/members.proto";
+import "guildhall/v1/node.proto";
+import "guildhall/v1/onduty.proto";
+import "guildhall/v1/privacy.proto";
+import "guildhall/v1/storage.proto";
+import "guildhall/v1/wall.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Admin-grade methods. From iOS, iPadOS, Android and H5 only reads and the emergency actions (AckAlert,
+// AssignAlert, RunHeavyJobsNow, DrainBuildNode, KillSwitch, plus BuildService.PauseQueue/ResumeQueue)
+// are accepted; other mutations return `permission_denied/desktop_required`.
+service AdminService {
+  // ---- v4: hub and operations (P18) ----
+
+  // HubStatus plus the v5 detail fields for P18.
+  rpc GetHubStatus(GetHubStatusRequest) returns (GetHubStatusResponse);
+  // Branch locks.
+  rpc ListLocks(ListLocksRequest) returns (ListLocksResponse);
+  // Releases a lock whose lease expired.
+  rpc ReleaseExpiredLock(ReleaseExpiredLockRequest) returns (ReleaseExpiredLockResponse);
+  // Hermes and coding executor processes and slots.
+  rpc ListExecutors(ListExecutorsRequest) returns (ListExecutorsResponse);
+  // Stops an executor process.
+  rpc StopExecutor(StopExecutorRequest) returns (StopExecutorResponse);
+  // Clean-up runs.
+  rpc ListCleanupRuns(ListCleanupRunsRequest) returns (ListCleanupRunsResponse);
+  // Runs clean-up at a level now.
+  rpc RunCleanupNow(RunCleanupNowRequest) returns (RunCleanupNowResponse);
+  // Returns the clean-up policy.
+  rpc GetCleanupPolicy(GetCleanupPolicyRequest) returns (GetCleanupPolicyResponse);
+  // Updates the clean-up policy (the deny list is hard-coded and not part of it).
+  rpc UpdateCleanupPolicy(UpdateCleanupPolicyRequest) returns (UpdateCleanupPolicyResponse);
+  // Missed scheduled jobs.
+  rpc ListMissedJobs(ListMissedJobsRequest) returns (ListMissedJobsResponse);
+  // Runs a missed scheduled job now.
+  rpc RunMissedJob(RunMissedJobRequest) returns (RunMissedJobResponse);
+  // Wall devices.
+  rpc ListWalls(ListWallsRequest) returns (ListWallsResponse);
+  // Updates a wall's name, scope, mode and ambient start.
+  rpc UpdateWall(UpdateWallRequest) returns (UpdateWallResponse);
+  // Revokes a wall.
+  rpc RevokeWall(RevokeWallRequest) returns (RevokeWallResponse);
+  // Kill switch on or off (proposal P13; emergency action on mobile and H5).
+  rpc KillSwitch(KillSwitchRequest) returns (KillSwitchResponse);
+
+  // ---- v4: policies, roles, organizations, providers, models, budgets, audit (P19, P20) ----
+
+  // Policy keys and values.
+  rpc GetPolicies(GetPoliciesRequest) returns (GetPoliciesResponse);
+  // Updates one policy key (audited `policy.updated`).
+  rpc UpdatePolicy(UpdatePolicyRequest) returns (UpdatePolicyResponse);
+  // Role definitions and grants.
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse);
+  // Grants a role (V6-1 rules; `super_admin` is two-person).
+  rpc GrantRole(GrantRoleRequest) returns (GrantRoleResponse);
+  // Revokes a role.
+  rpc RevokeRole(RevokeRoleRequest) returns (RevokeRoleResponse);
+  // Organizations (billing and credential owners).
+  rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse);
+  // Creates or updates an organization.
+  rpc SaveOrganization(SaveOrganizationRequest) returns (SaveOrganizationResponse);
+  // Provider accounts (no credential values).
+  rpc ListProviderAccounts(ListProviderAccountsRequest) returns (ListProviderAccountsResponse);
+  // Creates or updates a provider account.
+  rpc SaveProviderAccount(SaveProviderAccountRequest) returns (SaveProviderAccountResponse);
+  // Starts a vendor login for a subscription account (runs on the hub).
+  rpc StartProviderLogin(StartProviderLoginRequest) returns (StartProviderLoginResponse);
+  // Records the vendor terms check (Q22).
+  rpc RecordTermsCheck(RecordTermsCheckRequest) returns (RecordTermsCheckResponse);
+  // Tests a provider account.
+  rpc TestProviderAccount(TestProviderAccountRequest) returns (TestProviderAccountResponse);
+  // Model bindings per scope and role.
+  rpc ListModelBindings(ListModelBindingsRequest) returns (ListModelBindingsResponse);
+  // Saves a model binding.
+  rpc SaveModelBinding(SaveModelBindingRequest) returns (SaveModelBindingResponse);
+  // Budgets; every cap absent = Unlimited.
+  rpc ListBudgets(ListBudgetsRequest) returns (ListBudgetsResponse);
+  // Saves a budget; `cap_micro` absent = Unlimited.
+  rpc SaveBudget(SaveBudgetRequest) returns (SaveBudgetResponse);
+  // Queries the audit log (P20).
+  rpc QueryAudit(QueryAuditRequest) returns (QueryAuditResponse);
+  // Exports the audit log.
+  rpc ExportAudit(ExportAuditRequest) returns (ExportAuditResponse);
+  // Hermes processes and profiles.
+  rpc GetHermesStatus(GetHermesStatusRequest) returns (GetHermesStatusResponse);
+
+  // ---- v5: hub profile and build nodes (R15) ----
+
+  // Hub profile.
+  rpc GetHubProfile(GetHubProfileRequest) returns (GetHubProfileResponse);
+  // Forces a profile or returns to detection.
+  rpc SetHubProfile(SetHubProfileRequest) returns (SetHubProfileResponse);
+  // Build nodes.
+  rpc ListBuildNodes(ListBuildNodesRequest) returns (ListBuildNodesResponse);
+  // One build node with its checks.
+  rpc GetBuildNode(GetBuildNodeRequest) returns (GetBuildNodeResponse);
+  // Creates a node and its one-time enrolment token and install command.
+  rpc CreateBuildNodeToken(CreateBuildNodeTokenRequest) returns (CreateBuildNodeTokenResponse);
+  // Updates name, labels, pinned kinds, enabled and overflow.
+  rpc UpdateBuildNode(UpdateBuildNodeRequest) returns (UpdateBuildNodeResponse);
+  // Sets `trusted_signing` (super_admin).
+  rpc SetNodeTrustedSigning(SetNodeTrustedSigningRequest) returns (SetNodeTrustedSigningResponse);
+  // Drains or enables a node (emergency action on mobile and H5).
+  rpc DrainBuildNode(DrainBuildNodeRequest) returns (DrainBuildNodeResponse);
+  // Revokes a node's certificate.
+  rpc RevokeBuildNode(RevokeBuildNodeRequest) returns (RevokeBuildNodeResponse);
+  // Deletes a node row.
+  rpc DeleteBuildNode(DeleteBuildNodeRequest) returns (DeleteBuildNodeResponse);
+  // Opens the heavy-job window now (lead, admin; emergency action on mobile and H5; R14, R56).
+  rpc RunHeavyJobsNow(RunHeavyJobsNowRequest) returns (RunHeavyJobsNowResponse);
+  // Backup sets (C22).
+  rpc ListBackups(ListBackupsRequest) returns (ListBackupsResponse);
+  // Runs a backup now (C22).
+  rpc RunBackupNow(RunBackupNowRequest) returns (RunBackupNowResponse);
+
+  // ---- v6: alerts and on-duty (V6-2) ----
+
+  // Alert inbox.
+  rpc ListAlerts(ListAlertsRequest) returns (ListAlertsResponse);
+  // Acknowledges an alert (E).
+  rpc AckAlert(AckAlertRequest) returns (AckAlertResponse);
+  // Assigns an alert (E).
+  rpc AssignAlert(AssignAlertRequest) returns (AssignAlertResponse);
+  // Resolves an alert with a note.
+  rpc ResolveAlert(ResolveAlertRequest) returns (ResolveAlertResponse);
+  // On-duty roster and the next 8 weeks of slots.
+  rpc GetOnDutyRoster(GetOnDutyRosterRequest) returns (GetOnDutyRosterResponse);
+  // Saves the roster.
+  rpc SaveOnDutyRoster(SaveOnDutyRosterRequest) returns (SaveOnDutyRosterResponse);
+  // Who is on duty now.
+  rpc GetOnDutyNow(GetOnDutyNowRequest) returns (GetOnDutyNowResponse);
+
+  // ---- v6: members, roles, handover and two-person actions (V6-1, V6-3) ----
+
+  // Members, optionally with Feishu candidates.
+  rpc ListMembers(AdminServiceListMembersRequest) returns (AdminServiceListMembersResponse);
+  // Provisions a Feishu user as an invited member.
+  rpc ProvisionMember(ProvisionMemberRequest) returns (ProvisionMemberResponse);
+  // Updates department, language and project membership.
+  rpc UpdateMember(UpdateMemberRequest) returns (UpdateMemberResponse);
+  // Deactivates a member and starts the handover.
+  rpc DeactivateMember(DeactivateMemberRequest) returns (DeactivateMemberResponse);
+  // Reactivates a member with the base role only.
+  rpc ReactivateMember(ReactivateMemberRequest) returns (ReactivateMemberResponse);
+  // Starts an ownership transfer (the owner only).
+  rpc StartOwnershipTransfer(StartOwnershipTransferRequest) returns (StartOwnershipTransferResponse);
+  // Accepts an ownership transfer (the target only).
+  rpc AcceptOwnershipTransfer(AcceptOwnershipTransferRequest) returns (AcceptOwnershipTransferResponse);
+  // A handover checklist.
+  rpc GetHandover(GetHandoverRequest) returns (GetHandoverResponse);
+  // Reassigns, closes or waives a handover item.
+  rpc ResolveHandoverItem(ResolveHandoverItemRequest) returns (ResolveHandoverItemResponse);
+  // The "Who can do what" matrix.
+  rpc GetEffectivePermissions(GetEffectivePermissionsRequest) returns (GetEffectivePermissionsResponse);
+  // Pending and past two-person requests.
+  rpc ListTwoPersonActions(ListTwoPersonActionsRequest) returns (ListTwoPersonActionsResponse);
+  // Confirms a two-person request as the second person.
+  rpc ConfirmTwoPersonAction(ConfirmTwoPersonActionRequest) returns (ConfirmTwoPersonActionResponse);
+  // Cancels a two-person request.
+  rpc CancelTwoPersonAction(CancelTwoPersonActionRequest) returns (CancelTwoPersonActionResponse);
+
+  // ---- v6: storage, archive and backups (V6-8) ----
+
+  // Git archive remote.
+  rpc GetArchiveRemote(GetArchiveRemoteRequest) returns (GetArchiveRemoteResponse);
+  // Saves the archive remote.
+  rpc SaveArchiveRemote(SaveArchiveRemoteRequest) returns (SaveArchiveRemoteResponse);
+  // Tests the archive remote (dns, tcp_tls/ssh_host_key, auth, read, write).
+  rpc TestArchiveRemote(TestArchiveRemoteRequest) returns (TestArchiveRemoteResponse);
+  // Off-site backup targets.
+  rpc ListBackupTargets(ListBackupTargetsRequest) returns (ListBackupTargetsResponse);
+  // Creates or updates a backup target.
+  rpc SaveBackupTarget(SaveBackupTargetRequest) returns (SaveBackupTargetResponse);
+  // Deletes a backup target.
+  rpc DeleteBackupTarget(DeleteBackupTargetRequest) returns (DeleteBackupTargetResponse);
+  // Tests a backup target.
+  rpc TestBackupTarget(TestBackupTargetRequest) returns (TestBackupTargetResponse);
+  // Writes and reads back a small encrypted test set (async).
+  rpc RunBackupTest(RunBackupTestRequest) returns (RunBackupTestResponse);
+  // Restores a set into a scratch folder and checks it (async).
+  rpc RunRestoreTest(RunRestoreTestRequest) returns (RunRestoreTestResponse);
+
+  // ---- v6: cloud runners (V6-9) ----
+
+  // Cloud runners with spend this month.
+  rpc ListCloudRunners(ListCloudRunnersRequest) returns (ListCloudRunnersResponse);
+  // Creates or updates a cloud runner.
+  rpc SaveCloudRunner(SaveCloudRunnerRequest) returns (SaveCloudRunnerResponse);
+  // Enables or disables a runner (enabling needs a passed test).
+  rpc SetCloudRunnerEnabled(SetCloudRunnerEnabledRequest) returns (SetCloudRunnerEnabledResponse);
+  // Runs a tiny test job (async).
+  rpc TestCloudRunner(TestCloudRunnerRequest) returns (TestCloudRunnerResponse);
+  // Deletes a runner.
+  rpc DeleteCloudRunner(DeleteCloudRunnerRequest) returns (DeleteCloudRunnerResponse);
+
+  // ---- v6: diagnostics and privacy (V6-7) ----
+
+  // Crash report master switch and retention.
+  rpc GetDiagnosticsPolicy(GetDiagnosticsPolicyRequest) returns (GetDiagnosticsPolicyResponse);
+  // Sets the crash report master switch and retention.
+  rpc SetDiagnosticsPolicy(SetDiagnosticsPolicyRequest) returns (SetDiagnosticsPolicyResponse);
+  // Client errors grouped by stack hash.
+  rpc ListClientErrors(ListClientErrorsRequest) returns (ListClientErrorsResponse);
+  // Publishes a new privacy notice version; every member acknowledges again.
+  rpc PublishPrivacyNotice(PublishPrivacyNoticeRequest) returns (PublishPrivacyNoticeResponse);
+}
+
+// Request of AdminService.GetHubStatus.
+message GetHubStatusRequest {}
+
+// One row of the P18 status strip.
+message StatusStrip {
+  string profile_chip_key = 1;
+  MemoryPressure memory_pressure = 2;
+  int32 disk_used_percent = 3;
+  UpsState ups_state = 4;
+  int32 active_alerts = 5;
+  OnDutyNow on_duty = 6;
+}
+
+// Response of AdminService.GetHubStatus.
+message GetHubStatusResponse {
+  HubStatus status = 1;
+  StatusStrip strip = 2;
+  // Hermes processes live and the cap, executor slots used and the cap.
+  int32 hermes_live = 3;
+  int32 hermes_cap = 4;
+  int32 executors_live = 5;
+  int32 executors_cap = 6;
+  int32 turns_running = 7;
+  int32 turns_cap = 8;
+  // After 20 minutes of draining: "Waiting for n coding turns" (R14).
+  int32 draining_turns = 9;
+  string boot_id = 10;
+  string guildd_version = 11;
+  int64 uptime_s = 12;
+}
+
+// A branch lock (table `lock`).
+message Lock {
+  // Repository + branch.
+  string resource = 1;
+  string holder_turn_id = 2;
+  string holder_thread_id = 3;
+  MemberRef holder_member = 4;
+  string holder_boot_id = 5;
+  int64 fencing_token = 6;
+  int64 lease_expires_at = 7;
+  int64 heartbeat_at = 8;
+  bool expired = 9;
+}
+
+// Request of AdminService.ListLocks.
+message ListLocksRequest {}
+
+// Response of AdminService.ListLocks.
+message ListLocksResponse {
+  repeated Lock locks = 1;
+}
+
+// Request of AdminService.ReleaseExpiredLock.
+message ReleaseExpiredLockRequest {
+  string idempotency_key = 1;
+  string resource = 2;
+  int64 fencing_token = 3;
+}
+
+// Response of AdminService.ReleaseExpiredLock.
+message ReleaseExpiredLockResponse {}
+
+// An executor process (Hermes or a coding executor).
+message Executor {
+  string id = 1;
+  // `hermes`, `claude_code`, `codex`, `acp:<name>`.
+  string backend = 2;
+  string profile = 3;
+  int32 pid = 4;
+  string turn_id = 5;
+  string thread_id = 6;
+  int64 rss_bytes = 7;
+  int64 started_at = 8;
+  optional int64 idle_since = 9;
+  int32 slot = 10;
+}
+
+// Request of AdminService.ListExecutors.
+message ListExecutorsRequest {}
+
+// Response of AdminService.ListExecutors.
+message ListExecutorsResponse {
+  repeated Executor executors = 1;
+  int32 slots_total = 2;
+}
+
+// Request of AdminService.StopExecutor.
+message StopExecutorRequest {
+  string idempotency_key = 1;
+  string executor_id = 2;
+  string reason = 3;
+}
+
+// Response of AdminService.StopExecutor.
+message StopExecutorResponse {}
+
+// A clean-up run (table `cleanup_run`).
+message CleanupRun {
+  string id = 1;
+  int32 level = 2;
+  // `schedule`, `disk_threshold`, `manual`.
+  string trigger = 3;
+  int64 started_at = 4;
+  optional int64 ended_at = 5;
+  int64 freed_bytes = 6;
+  int32 items = 7;
+  repeated string errors = 8;
+}
+
+// Request of AdminService.ListCleanupRuns.
+message ListCleanupRunsRequest {
+  string page_token = 1;
+}
+
+// Response of AdminService.ListCleanupRuns.
+message ListCleanupRunsResponse {
+  repeated CleanupRun runs = 1;
+  string next_page_token = 2;
+}
+
+// Request of AdminService.RunCleanupNow.
+message RunCleanupNowRequest {
+  string idempotency_key = 1;
+  int32 level = 2;
+}
+
+// Response of AdminService.RunCleanupNow.
+message RunCleanupNowResponse {
+  CleanupRun run = 1;
+}
+
+// The clean-up policy (Dev Plan §5.1) as YAML text plus its version.
+message CleanupPolicy {
+  string yaml = 1;
+  int64 version = 2;
+  string updated_by = 3;
+  optional int64 updated_at = 4;
+}
+
+// Request of AdminService.GetCleanupPolicy.
+message GetCleanupPolicyRequest {}
+
+// Response of AdminService.GetCleanupPolicy.
+message GetCleanupPolicyResponse {
+  CleanupPolicy policy = 1;
+}
+
+// Request of AdminService.UpdateCleanupPolicy.
+message UpdateCleanupPolicyRequest {
+  string idempotency_key = 1;
+  string yaml = 2;
+  int64 expected_version = 3;
+}
+
+// Response of AdminService.UpdateCleanupPolicy.
+message UpdateCleanupPolicyResponse {
+  CleanupPolicy policy = 1;
+}
+
+// A missed scheduled job (table `schedule_run`).
+message MissedJob {
+  string job = 1;
+  int64 due_at = 2;
+  string state = 3;
+  string reason = 4;
+}
+
+// Request of AdminService.ListMissedJobs.
+message ListMissedJobsRequest {}
+
+// Response of AdminService.ListMissedJobs.
+message ListMissedJobsResponse {
+  repeated MissedJob jobs = 1;
+}
+
+// Request of AdminService.RunMissedJob.
+message RunMissedJobRequest {
+  string idempotency_key = 1;
+  string job = 2;
+  int64 due_at = 3;
+}
+
+// Response of AdminService.RunMissedJob.
+message RunMissedJobResponse {
+  MissedJob job = 1;
+}
+
+// Request of AdminService.ListWalls.
+message ListWallsRequest {}
+
+// Response of AdminService.ListWalls.
+message ListWallsResponse {
+  repeated WallDevice walls = 1;
+}
+
+// Request of AdminService.UpdateWall.
+message UpdateWallRequest {
+  string idempotency_key = 1;
+  string wall_id = 2;
+  optional string name = 3;
+  optional string scope = 4;
+  WallMode mode = 5;
+  // HH:MM; empty string clears the daily switch.
+  optional string ambient_start = 6;
+  int64 expected_version = 7;
+}
+
+// Response of AdminService.UpdateWall.
+message UpdateWallResponse {
+  WallDevice wall = 1;
+}
+
+// Request of AdminService.RevokeWall.
+message RevokeWallRequest {
+  string idempotency_key = 1;
+  string wall_id = 2;
+}
+
+// Response of AdminService.RevokeWall.
+message RevokeWallResponse {
+  WallDevice wall = 1;
+}
+
+// Request of AdminService.KillSwitch. Turning it off for scope `all` needs super_admin.
+message KillSwitchRequest {
+  string idempotency_key = 1;
+  bool on = 2;
+  string scope = 3;
+  bool include_build_intake = 4;
+  string reason = 5;
+  Reauth reauth = 6;
+}
+
+// Response of AdminService.KillSwitch.
+message KillSwitchResponse {
+  KillSwitchStatus status = 1;
+}
+
+// One policy key (for example `turn.queue.merge_same_sender`, `privacy.prompt_retention_days`).
+message Policy {
+  string key = 1;
+  string value_json = 2;
+  string default_json = 3;
+  int64 version = 4;
+  string updated_by = 5;
+  optional int64 updated_at = 6;
+}
+
+// Request of AdminService.GetPolicies.
+message GetPoliciesRequest {}
+
+// Response of AdminService.GetPolicies.
+message GetPoliciesResponse {
+  repeated Policy policies = 1;
+}
+
+// Request of AdminService.UpdatePolicy.
+message UpdatePolicyRequest {
+  string idempotency_key = 1;
+  string key = 2;
+  string value_json = 3;
+  int64 expected_version = 4;
+}
+
+// Response of AdminService.UpdatePolicy.
+message UpdatePolicyResponse {
+  Policy policy = 1;
+}
+
+// Organization kind.
+enum OrganizationKind {
+  ORGANIZATION_KIND_UNSPECIFIED = 0;
+  ORGANIZATION_KIND_PERSONAL = 1;
+  ORGANIZATION_KIND_COMPANY = 2;
+}
+
+// An organization (table `organization`).
+message Organization {
+  string id = 1;
+  string name = 2;
+  OrganizationKind kind = 3;
+  string billing_contact = 4;
+  int64 created_at = 5;
+  int64 version = 6;
+}
+
+// Request of AdminService.ListOrganizations.
+message ListOrganizationsRequest {}
+
+// Response of AdminService.ListOrganizations.
+message ListOrganizationsResponse {
+  repeated Organization organizations = 1;
+}
+
+// Request of AdminService.SaveOrganization.
+message SaveOrganizationRequest {
+  string idempotency_key = 1;
+  Organization organization = 2;
+  int64 expected_version = 3;
+}
+
+// Response of AdminService.SaveOrganization.
+message SaveOrganizationResponse {
+  Organization organization = 1;
+}
+
+// Provider account mode.
+enum ProviderMode {
+  PROVIDER_MODE_UNSPECIFIED = 0;
+  PROVIDER_MODE_SUBSCRIPTION = 1;
+  PROVIDER_MODE_API_KEY = 2;
+  PROVIDER_MODE_CLOUD = 3;
+}
+
+// Vendor terms check record (Q22).
+message TermsCheck {
+  string vendor = 1;
+  string plan = 2;
+  string use = 3;
+  string checked_on = 4;
+  string link = 5;
+  MemberRef checked_by = 6;
+}
+
+// A model provider account (table `provider_account`). Credentials are never returned.
+message ProviderAccount {
+  string id = 1;
+  string organization_id = 2;
+  // For example `anthropic`, `openai`, `google`.
+  string vendor = 3;
+  ProviderMode mode = 4;
+  string label = 5;
+  bool secret_set = 6;
+  TermsCheck terms_check = 7;
+  bool enabled = 8;
+  optional int64 window_reset_at = 9;
+  string limits_json = 10;
+  // `ok`, `login_expired`, `failing`, `untested`.
+  string status = 11;
+  TestResult last_test = 12;
+  int64 version = 13;
+}
+
+// Request of AdminService.ListProviderAccounts.
+message ListProviderAccountsRequest {
+  string organization_id = 1;
+}
+
+// Response of AdminService.ListProviderAccounts.
+message ListProviderAccountsResponse {
+  repeated ProviderAccount accounts = 1;
+}
+
+// Request of AdminService.SaveProviderAccount.
+message SaveProviderAccountRequest {
+  string idempotency_key = 1;
+  optional string id = 2;
+  string organization_id = 3;
+  string vendor = 4;
+  ProviderMode mode = 5;
+  string label = 6;
+  // Write-only (api_key mode).
+  optional string api_key = 7;
+  bool enabled = 8;
+  string limits_json = 9;
+  int64 expected_version = 10;
+}
+
+// Response of AdminService.SaveProviderAccount.
+message SaveProviderAccountResponse {
+  ProviderAccount account = 1;
+}
+
+// Request of AdminService.StartProviderLogin.
+message StartProviderLoginRequest {
+  string idempotency_key = 1;
+  string account_id = 2;
+}
+
+// Response of AdminService.StartProviderLogin: a URL and code the person opens to finish the login.
+message StartProviderLoginResponse {
+  string login_url = 1;
+  string user_code = 2;
+  int64 expires_at = 3;
+}
+
+// Request of AdminService.RecordTermsCheck.
+message RecordTermsCheckRequest {
+  string idempotency_key = 1;
+  string account_id = 2;
+  TermsCheck terms_check = 3;
+}
+
+// Response of AdminService.RecordTermsCheck.
+message RecordTermsCheckResponse {
+  ProviderAccount account = 1;
+}
+
+// Request of AdminService.TestProviderAccount.
+message TestProviderAccountRequest {
+  string idempotency_key = 1;
+  string account_id = 2;
+}
+
+// Response of AdminService.TestProviderAccount.
+message TestProviderAccountResponse {
+  TestResult result = 1;
+}
+
+// A model binding (table `model_binding`).
+message ModelBinding {
+  string id = 1;
+  // `project` or `thread`.
+  string scope_kind = 2;
+  string scope_id = 3;
+  // `coordinator`, `coder`, `reporter`.
+  string role = 4;
+  string backend = 5;
+  string model = 6;
+  string effort = 7;
+  // Ordered provider account ids.
+  repeated string account_ids = 8;
+  int64 version = 9;
+}
+
+// Request of AdminService.ListModelBindings.
+message ListModelBindingsRequest {
+  string scope_kind = 1;
+  string scope_id = 2;
+}
+
+// Response of AdminService.ListModelBindings.
+message ListModelBindingsResponse {
+  repeated ModelBinding bindings = 1;
+}
+
+// Request of AdminService.SaveModelBinding. A subscription account on a multi-member project needs a
+// recorded terms check (`failed_precondition/terms_check_missing`).
+message SaveModelBindingRequest {
+  string idempotency_key = 1;
+  ModelBinding binding = 2;
+  int64 expected_version = 3;
+}
+
+// Response of AdminService.SaveModelBinding.
+message SaveModelBindingResponse {
+  ModelBinding binding = 1;
+}
+
+// A budget (table `budget`). `cap_micro` absent = Unlimited (R50).
+message Budget {
+  // `member`, `project`, `organization`, `thread`.
+  string scope_kind = 1;
+  string scope_id = 2;
+  // `day`, `week`, `month`.
+  string period = 3;
+  optional int64 cap_micro = 4;
+  int64 spent_micro = 5;
+}
+
+// Request of AdminService.ListBudgets.
+message ListBudgetsRequest {
+  string scope_kind = 1;
+}
+
+// Response of AdminService.ListBudgets.
+message ListBudgetsResponse {
+  repeated Budget budgets = 1;
+}
+
+// Request of AdminService.SaveBudget. `cap_micro` absent = Unlimited.
+message SaveBudgetRequest {
+  string idempotency_key = 1;
+  string scope_kind = 2;
+  string scope_id = 3;
+  string period = 4;
+  optional int64 cap_micro = 5;
+}
+
+// Response of AdminService.SaveBudget.
+message SaveBudgetResponse {
+  Budget budget = 1;
+}
+
+// One audit record (table `audit`, hash-chained).
+message AuditRecord {
+  int64 seq = 1;
+  int64 at = 2;
+  string actor = 3;
+  // For example `setting.changed`, `privacy.acked`, `window.changed`.
+  string action = 4;
+  string target = 5;
+  string details_json = 6;
+  ClientKind client_kind = 7;
+  string device_id = 8;
+  bytes hash = 9;
+}
+
+// Request of AdminService.QueryAudit.
+message QueryAuditRequest {
+  TimeRange time = 1;
+  string actor = 2;
+  repeated string action = 3;
+  string target = 4;
+  // Security events are visible to super_admin only.
+  bool include_security = 5;
+  string page_token = 6;
+  int32 page_size = 7;
+}
+
+// Response of AdminService.QueryAudit.
+message QueryAuditResponse {
+  repeated AuditRecord records = 1;
+  string next_page_token = 2;
+  // Result of the last chain verification.
+  bool chain_verified = 3;
+}
+
+// Request of AdminService.ExportAudit.
+message ExportAuditRequest {
+  string idempotency_key = 1;
+  TimeRange time = 2;
+}
+
+// Response of AdminService.ExportAudit.
+message ExportAuditResponse {
+  BlobRef export = 1;
+}
+
+// A Hermes process.
+message HermesProcess {
+  string profile = 1;
+  int32 pid = 2;
+  int64 rss_bytes = 3;
+  int64 started_at = 4;
+  string state = 5;
+}
+
+// Request of AdminService.GetHermesStatus.
+message GetHermesStatusRequest {}
+
+// Response of AdminService.GetHermesStatus.
+message GetHermesStatusResponse {
+  repeated HermesProcess processes = 1;
+  int32 cap = 2;
+  string version = 3;
+}
+
+// Request of AdminService.RunHeavyJobsNow. Fails with `failed_precondition/no_heavy_jobs` when no
+// job waits for the window and `failed_precondition/window_not_needed` when the window is not needed.
+message RunHeavyJobsNowRequest {
+  string idempotency_key = 1;
+  string reason = 2;
+  Reauth reauth = 3;
+}
+
+// Response of AdminService.RunHeavyJobsNow. Ends when no heavy job is left or after 60 minutes.
+message RunHeavyJobsNowResponse {
+  WindowStatus window = 1;
+  int64 ends_by = 2;
+}

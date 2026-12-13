@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Guild Hall macOS remote build node LaunchAgent (Master Plan Part 20 C15, R26, Dev Plan §20.10, WP-116).
+  Rendered by guild-buildd node service install or ops/node/install-mac.sh into
+  ~/Library/LaunchAgents/com.guildhall.buildnode.plist.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>{{LABEL}}</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>{{BINARY}}</string>
+		<string>--node</string>
+		<string>run</string>
+		<string>--home</string>
+		<string>{{NODE_HOME}}</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>{{NODE_HOME}}</string>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ProcessType</key>
+	<string>Standard</string>
+	<key>Nice</key>
+	<integer>5</integer>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+	<key>ExitTimeOut</key>
+	<integer>30</integer>
+	<key>SoftResourceLimits</key>
+	<dict>
+		<key>NumberOfFiles</key>
+		<integer>8192</integer>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>{{STDOUT_PATH}}</string>
+	<key>StandardErrorPath</key>
+	<string>{{STDERR_PATH}}</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>{{USER_HOME}}</string>
+		<key>PATH</key>
+		<string>{{PATH}}</string>
+	</dict>
+</dict>
+</plist>

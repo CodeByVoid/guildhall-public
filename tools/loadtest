@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Runs the Guild Hall 10-member load test and verdict tool (`backend/cmd/loadtest`, WP-034, WP-170, WP-171).
+# Supports `--profile lean` (8 GB baseline gate) and `--profile standard` (16 GB headroom check),
+# `--quick` for sub-10s CI verification, `--report <file>` for machine-readable JSON output,
+# and `verdict <report.json>` for pass/fail gate checking.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CALLER_PWD="$(pwd)"
+ARGS=()
+
+resolve_path() {
+  local p="$1"
+  if [[ "${p}" != /* ]]; then
+    echo "${CALLER_PWD}/${p}"
+  else
+    echo "${p}"
+  fi
+}
+
+if [[ $# -ge 1 && "$1" == "verdict" ]]; then
+  ARGS+=("verdict")
+  shift
+  if [[ $# -ge 1 ]]; then
+    ARGS+=("$(resolve_path "$1")")
+    shift
+  fi
+fi
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --report)
+      if [[ $# -lt 2 ]]; then
+        echo "loadtest: missing value for $1" >&2
+        exit 2
+      fi
+      ARGS+=("$1" "$(resolve_path "$2")")
+      shift 2
+      ;;
+    --report=*)
+      ARGS+=("--report=$(resolve_path "${1#*=}")")
+      shift
+      ;;
+    *)
+      ARGS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+cd "${ROOT}/backend"
+if command -v go >/dev/null 2>&1; then
+  exec go run ./cmd/loadtest ${ARGS[@]+"${ARGS[@]}"}
+else
+  exec mise exec -- go run ./cmd/loadtest ${ARGS[@]+"${ARGS[@]}"}
+fi

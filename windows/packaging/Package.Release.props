@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release MSBuild properties for WP-157 Windows MSIX x64 + ARM64 packaging.
+     Import via `-p:CustomAfterMicrosoftCommonProps=...\windows\packaging\Package.Release.props`
+     or pass properties from `windows/packaging/scripts/package-msix.ps1`.
+     Signing is NEVER enabled in project files; WindowsSigner handles signing ephemerally outside MSBuild. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <AppxBundle>Always</AppxBundle>
+    <AppxBundlePlatforms>x64|ARM64</AppxBundlePlatforms>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
+    <AppxAutoIncrementPackageRevision>false</AppxAutoIncrementPackageRevision>
+    <AppxSymbolPackageEnabled>true</AppxSymbolPackageEnabled>
+    <GenerateTestArtifacts>false</GenerateTestArtifacts>
+
+    <!-- Preserve PDB symbols for WP-186 crash report symbolication -->
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>portable</DebugType>
+    <Optimize>true</Optimize>
+
+    <!-- Self-contained Windows App SDK deployment for zero-prerequisite sideloading on Windows 11 23H2+ -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+</Project>

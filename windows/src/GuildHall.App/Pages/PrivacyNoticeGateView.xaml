@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GuildHall.App.Pages.PrivacyNoticeGateView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Full-screen V6 Privacy Notice Gate (Dev Plan §7.16, R38, Q17, WP-151).
+         Covers the entire workspace before Home. Exactly ONE action button ("I have read this" / "我已阅读") —
+         no decline and no close button. -->
+    <Grid Background="{ThemeResource GhSurfaceCanvasBrush}" Padding="{StaticResource GhPaddingS6}">
+        <Border
+            Style="{StaticResource GhElevatedCardBorderStyle}"
+            MaxWidth="640"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center">
+            <StackPanel Spacing="16">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="TitleText" Style="{StaticResource GhTitleLargeTextStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock x:Name="VersionDateText" Style="{StaticResource GhCaptionTextStyle}" VerticalAlignment="Center" />
+                        <HyperlinkButton
+                            x:Name="AlternateLanguageButton"
+                            Padding="0"
+                            Click="OnToggleLanguageClicked" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Loading state -->
+                <StackPanel x:Name="LoadingPanel" Orientation="Horizontal" Spacing="8" Visibility="Collapsed">
+                    <ProgressRing IsActive="True" Width="20" Height="20" />
+                    <TextBlock x:Name="LoadingText" Style="{StaticResource GhBodyCompactTextStyle}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Load error state (app remains blocked behind the notice) -->
+                <StackPanel x:Name="LoadErrorPanel" Spacing="12" Visibility="Collapsed">
+                    <TextBlock
+                        x:Name="LoadErrorText"
+                        Style="{StaticResource GhBodyCompactTextStyle}"
+                        Foreground="{ThemeResource GhStatusCriticalBrush}" />
+                    <Button
+                        x:Name="RetryLoadButton"
+                        Style="{StaticResource GhSecondaryButtonStyle}"
+                        Click="OnRetryLoadClicked" />
+                </StackPanel>
+
+                <!-- Notice content -->
+                <ScrollViewer x:Name="NoticeBodyScroll" MaxHeight="360">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Name="NoticeBodyText" Style="{StaticResource GhBodyTextStyle}" />
+
+                        <Border Style="{StaticResource GhSecondaryCardBorderStyle}">
+                            <StackPanel Spacing="6">
+                                <TextBlock x:Name="RecordedHeadingText" Style="{StaticResource GhHeadlineTextStyle}" />
+                                <TextBlock x:Name="RecordedActiveTimeText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                                <TextBlock x:Name="RecordedPromptsText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                                <TextBlock x:Name="RecordedCrashText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource GhSecondaryCardBorderStyle}">
+                            <StackPanel Spacing="6">
+                                <TextBlock x:Name="NeverHeadingText" Style="{StaticResource GhHeadlineTextStyle}" />
+                                <TextBlock x:Name="NeverListText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock x:Name="ContactAdminText" Style="{StaticResource GhCaptionTextStyle}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border
+                    x:Name="AckErrorBanner"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource GhStatusCriticalTintBrush}"
+                    BorderBrush="{ThemeResource GhStatusCriticalBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource GhRadiusCard}"
+                    Padding="{StaticResource GhPaddingS3}">
+                    <TextBlock
+                        x:Name="AckErrorText"
+                        Style="{StaticResource GhBodyCompactTextStyle}"
+                        Foreground="{ThemeResource GhStatusCriticalBrush}" />
+                </Border>
+
+                <!-- Single acknowledgement button: no decline and no close (Q17, R38) -->
+                <Button
+                    x:Name="AcknowledgeButton"
+                    Style="{StaticResource GhPrimaryButtonStyle}"
+                    HorizontalAlignment="Stretch"
+                    Click="OnAcknowledgeClicked" />
+            </StackPanel>
+        </Border>
+    </Grid>
+
+</UserControl>

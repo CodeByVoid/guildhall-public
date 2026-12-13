@@ -1,0 +1,1253 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "02_thread_steer",
+  "description": "Running turn steered mid-flight, agent question (NEEDS_INPUT) answered by prompt, exclusive_window wait detail without hardcoded clock text, and queued message edit/withdraw/queue.changed.",
+  "topic": "thread:thr_01J00000000000000000000002",
+  "topic_kind": "thread",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Snapshot with an active running turn",
+      "frame": {
+        "snapshot": {
+          "seq": "5",
+          "thread": {
+            "runningTurn": {
+              "backend": "claude_code",
+              "id": "trn_01J00000000000000000000002",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "startedAt": "1797120004000",
+              "state": "TURN_STATE_RUNNING",
+              "threadId": "thr_01J00000000000000000000002"
+            },
+            "thread": {
+              "createdAt": "1797120000000",
+              "creatorId": "mem_01J00000000000000000000001",
+              "id": "thr_01J00000000000000000000002",
+              "lastSeq": "5",
+              "projectId": "prj_01J00000000000000000000001",
+              "status": "THREAD_STATUS_RUNNING",
+              "title": "Refactor build queue router",
+              "updatedAt": "1797120005000",
+              "visibility": "THREAD_VISIBILITY_SHARED"
+            }
+          },
+          "topic": "thread:thr_01J00000000000000000000002"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "snapshot",
+        "last_seq": 5,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 5,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120005000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 2,
+      "comment": "Member sends a STEER message; running turn enters STEERING",
+      "frame": {
+        "event": {
+          "at": "1797120006000",
+          "messageAdded": {
+            "by": "mem_01J00000000000000000000001",
+            "message": {
+              "clientMsgId": "cmsg_steer_1",
+              "createdAt": "1797120006000",
+              "id": "msg_01J00000000000000000000010",
+              "kind": "MESSAGE_KIND_PROMPT",
+              "mode": "MESSAGE_MODE_STEER",
+              "senderId": "mem_01J00000000000000000000001",
+              "seq": "6",
+              "state": "MESSAGE_STATE_IN_TURN",
+              "text": "Keep node_required separate from heavy_window.",
+              "threadId": "thr_01J00000000000000000000002",
+              "turnId": "trn_01J00000000000000000000002"
+            }
+          },
+          "seq": "6",
+          "topic": "thread:thr_01J00000000000000000000002",
+          "type": "message.added"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 6,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_steer_1",
+            "created_at": 1797120006000,
+            "id": "msg_01J00000000000000000000010",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 6,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Keep node_required separate from heavy_window.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_STEERING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 6,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120006000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Agent acknowledges steer with text delta; turn returns to RUNNING",
+      "frame": {
+        "event": {
+          "agentTextDelta": {
+            "itemId": "txt_steer_1",
+            "text": "Understood — separating node_required from heavy_window.",
+            "turnId": "trn_01J00000000000000000000002"
+          },
+          "at": "1797120006500",
+          "seq": "7",
+          "topic": "thread:thr_01J00000000000000000000002",
+          "type": "agent.text.delta"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 7,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_steer_1",
+            "created_at": 1797120006000,
+            "id": "msg_01J00000000000000000000010",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 6,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Keep node_required separate from heavy_window.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "txt_steer_1",
+            "kind": "text",
+            "text": "Understood — separating node_required from heavy_window.",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 7,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120006500,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Agent asks a clarifying question; thread enters NEEDS_INPUT",
+      "frame": {
+        "event": {
+          "agentQuestion": {
+            "options": [
+              "Heavy only",
+              "Heavy and overflow"
+            ],
+            "question": "Should cloud runners also accept overflow standard jobs?",
+            "turnId": "trn_01J00000000000000000000002"
+          },
+          "at": "1797120007000",
+          "seq": "8",
+          "topic": "thread:thr_01J00000000000000000000002",
+          "type": "agent.question"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 8,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_steer_1",
+            "created_at": 1797120006000,
+            "id": "msg_01J00000000000000000000010",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 6,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Keep node_required separate from heavy_window.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": {
+          "options": [
+            "Heavy only",
+            "Heavy and overflow"
+          ],
+          "question": "Should cloud runners also accept overflow standard jobs?",
+          "turn_id": "trn_01J00000000000000000000002"
+        },
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "txt_steer_1",
+            "kind": "text",
+            "text": "Understood — separating node_required from heavy_window.",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 8,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_NEEDS_INPUT",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120007000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Member answers the question; NEEDS_INPUT clears back to RUNNING",
+      "frame": {
+        "event": {
+          "at": "1797120008000",
+          "messageAdded": {
+            "by": "mem_01J00000000000000000000001",
+            "message": {
+              "clientMsgId": "cmsg_answer_1",
+              "createdAt": "1797120008000",
+              "id": "msg_01J00000000000000000000011",
+              "kind": "MESSAGE_KIND_PROMPT",
+              "mode": "MESSAGE_MODE_STEER",
+              "senderId": "mem_01J00000000000000000000001",
+              "seq": "9",
+              "state": "MESSAGE_STATE_IN_TURN",
+              "text": "Heavy only.",
+              "threadId": "thr_01J00000000000000000000002",
+              "turnId": "trn_01J00000000000000000000002"
+            }
+          },
+          "seq": "9",
+          "topic": "thread:thr_01J00000000000000000000002",
+          "type": "message.added"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 9,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_steer_1",
+            "created_at": 1797120006000,
+            "id": "msg_01J00000000000000000000010",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 6,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Keep node_required separate from heavy_window.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_answer_1",
+            "created_at": 1797120008000,
+            "id": "msg_01J00000000000000000000011",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 9,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Heavy only.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_STEERING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "txt_steer_1",
+            "kind": "text",
+            "text": "Understood — separating node_required from heavy_window.",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 9,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120008000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 6,
+      "comment": "Turn waits on exclusive_window with window_end_at timestamp (no hardcoded clock string)",
+      "frame": {
+        "event": {
+          "at": "1797120009000",
+          "seq": "10",
+          "topic": "thread:thr_01J00000000000000000000002",
+          "turnWaiting": {
+            "detail": {
+              "actionKey": "turn.wait.exclusiveWindow",
+              "windowEndAt": "1797134400000"
+            },
+            "reason": "exclusive_window",
+            "turnId": "trn_01J00000000000000000000002"
+          },
+          "type": "turn.waiting"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 10,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_steer_1",
+            "created_at": 1797120006000,
+            "id": "msg_01J00000000000000000000010",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 6,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Keep node_required separate from heavy_window.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_answer_1",
+            "created_at": 1797120008000,
+            "id": "msg_01J00000000000000000000011",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 9,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Heavy only.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_WAITING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "txt_steer_1",
+            "kind": "text",
+            "text": "Understood — separating node_required from heavy_window.",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 10,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_WAITING",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120009000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": "exclusive_window"
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": {
+          "detail": {
+            "action_key": "turn.wait.exclusiveWindow",
+            "eta_at": null,
+            "expected_duration_s": null,
+            "job_id": "",
+            "lock_resource": "",
+            "n_ahead": null,
+            "started_by_name": "",
+            "window_end_at": 1797134400000,
+            "window_start_at": null
+          },
+          "reason": "exclusive_window",
+          "turn_id": "trn_01J00000000000000000000002"
+        }
+      }
+    },
+    {
+      "step": 7,
+      "comment": "Member queues a follow-up message, edits it, then withdraws it",
+      "frame": {
+        "event": {
+          "at": "1797120010000",
+          "messageAdded": {
+            "by": "mem_01J00000000000000000000001",
+            "message": {
+              "clientMsgId": "cmsg_q_1",
+              "createdAt": "1797120010000",
+              "id": "msg_01J00000000000000000000012",
+              "kind": "MESSAGE_KIND_PROMPT",
+              "mode": "MESSAGE_MODE_QUEUE",
+              "senderId": "mem_01J00000000000000000000001",
+              "seq": "11",
+              "state": "MESSAGE_STATE_QUEUED",
+              "text": "Also update docs",
+              "threadId": "thr_01J00000000000000000000002"
+            }
+          },
+          "seq": "11",
+          "topic": "thread:thr_01J00000000000000000000002",
+          "type": "message.added"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 11,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_steer_1",
+            "created_at": 1797120006000,
+            "id": "msg_01J00000000000000000000010",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 6,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Keep node_required separate from heavy_window.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_answer_1",
+            "created_at": 1797120008000,
+            "id": "msg_01J00000000000000000000011",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 9,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Heavy only.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_q_1",
+            "created_at": 1797120010000,
+            "id": "msg_01J00000000000000000000012",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 11,
+            "state": "MESSAGE_STATE_QUEUED",
+            "text": "Also update docs",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": ""
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_q_1",
+            "created_at": 1797120010000,
+            "id": "msg_01J00000000000000000000012",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 11,
+            "state": "MESSAGE_STATE_QUEUED",
+            "text": "Also update docs",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": ""
+          }
+        ],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_WAITING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "txt_steer_1",
+            "kind": "text",
+            "text": "Understood — separating node_required from heavy_window.",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 11,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 1,
+          "repository_id": "",
+          "status": "THREAD_STATUS_WAITING",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120010000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": "exclusive_window"
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": {
+          "detail": {
+            "action_key": "turn.wait.exclusiveWindow",
+            "eta_at": null,
+            "expected_duration_s": null,
+            "job_id": "",
+            "lock_resource": "",
+            "n_ahead": null,
+            "started_by_name": "",
+            "window_end_at": 1797134400000,
+            "window_start_at": null
+          },
+          "reason": "exclusive_window",
+          "turn_id": "trn_01J00000000000000000000002"
+        }
+      }
+    },
+    {
+      "step": 8,
+      "comment": "Member edits queued message before it enters a turn",
+      "frame": {
+        "event": {
+          "at": "1797120011000",
+          "messageEdited": {
+            "by": "mem_01J00000000000000000000001",
+            "message": {
+              "clientMsgId": "cmsg_q_1",
+              "createdAt": "1797120010000",
+              "id": "msg_01J00000000000000000000012",
+              "kind": "MESSAGE_KIND_PROMPT",
+              "mode": "MESSAGE_MODE_QUEUE",
+              "senderId": "mem_01J00000000000000000000001",
+              "seq": "11",
+              "state": "MESSAGE_STATE_QUEUED",
+              "text": "Also update buildq README and tests",
+              "threadId": "thr_01J00000000000000000000002"
+            }
+          },
+          "seq": "12",
+          "topic": "thread:thr_01J00000000000000000000002",
+          "type": "message.edited"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 12,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_steer_1",
+            "created_at": 1797120006000,
+            "id": "msg_01J00000000000000000000010",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 6,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Keep node_required separate from heavy_window.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_answer_1",
+            "created_at": 1797120008000,
+            "id": "msg_01J00000000000000000000011",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 9,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Heavy only.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_q_1",
+            "created_at": 1797120010000,
+            "id": "msg_01J00000000000000000000012",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 11,
+            "state": "MESSAGE_STATE_QUEUED",
+            "text": "Also update buildq README and tests",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": ""
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_q_1",
+            "created_at": 1797120010000,
+            "id": "msg_01J00000000000000000000012",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 11,
+            "state": "MESSAGE_STATE_QUEUED",
+            "text": "Also update buildq README and tests",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": ""
+          }
+        ],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_WAITING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "txt_steer_1",
+            "kind": "text",
+            "text": "Understood — separating node_required from heavy_window.",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 12,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 1,
+          "repository_id": "",
+          "status": "THREAD_STATUS_WAITING",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120011000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": "exclusive_window"
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": {
+          "detail": {
+            "action_key": "turn.wait.exclusiveWindow",
+            "eta_at": null,
+            "expected_duration_s": null,
+            "job_id": "",
+            "lock_resource": "",
+            "n_ahead": null,
+            "started_by_name": "",
+            "window_end_at": 1797134400000,
+            "window_start_at": null
+          },
+          "reason": "exclusive_window",
+          "turn_id": "trn_01J00000000000000000000002"
+        }
+      }
+    },
+    {
+      "step": 9,
+      "comment": "Member withdraws queued message and queue.changed confirms empty queue",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120012000",
+              "messageWithdrawn": {
+                "by": "mem_01J00000000000000000000001",
+                "message": {
+                  "clientMsgId": "cmsg_q_1",
+                  "createdAt": "1797120010000",
+                  "id": "msg_01J00000000000000000000012",
+                  "kind": "MESSAGE_KIND_PROMPT",
+                  "mode": "MESSAGE_MODE_QUEUE",
+                  "senderId": "mem_01J00000000000000000000001",
+                  "seq": "11",
+                  "state": "MESSAGE_STATE_WITHDRAWN",
+                  "text": "Also update buildq README and tests",
+                  "threadId": "thr_01J00000000000000000000002"
+                }
+              },
+              "seq": "13",
+              "topic": "thread:thr_01J00000000000000000000002",
+              "type": "message.withdrawn"
+            },
+            {
+              "at": "1797120012050",
+              "queueChanged": {
+                "threadId": "thr_01J00000000000000000000002"
+              },
+              "seq": "14",
+              "topic": "thread:thr_01J00000000000000000000002",
+              "type": "queue.changed"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 14,
+        "last_turn": null,
+        "locks": [],
+        "messages": [
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_steer_1",
+            "created_at": 1797120006000,
+            "id": "msg_01J00000000000000000000010",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 6,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Keep node_required separate from heavy_window.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_answer_1",
+            "created_at": 1797120008000,
+            "id": "msg_01J00000000000000000000011",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_STEER",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 9,
+            "state": "MESSAGE_STATE_IN_TURN",
+            "text": "Heavy only.",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": "trn_01J00000000000000000000002"
+          },
+          {
+            "attachments": [],
+            "client_msg_id": "cmsg_q_1",
+            "created_at": 1797120010000,
+            "id": "msg_01J00000000000000000000012",
+            "kind": "MESSAGE_KIND_PROMPT",
+            "mode": "MESSAGE_MODE_QUEUE",
+            "reactions": [],
+            "reply_to_id": "",
+            "sender_id": "mem_01J00000000000000000000001",
+            "seq": 11,
+            "state": "MESSAGE_STATE_WITHDRAWN",
+            "text": "Also update buildq README and tests",
+            "thread_id": "thr_01J00000000000000000000002",
+            "turn_id": ""
+          }
+        ],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "claude_code",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000002",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120004000,
+          "state": "TURN_STATE_WAITING",
+          "thread_id": "thr_01J00000000000000000000002",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [
+          {
+            "item_id": "txt_steer_1",
+            "kind": "text",
+            "text": "Understood — separating node_required from heavy_window.",
+            "turn_id": "trn_01J00000000000000000000002"
+          }
+        ],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000002",
+          "last_seq": 14,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000001",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_WAITING",
+          "title": "Refactor build queue router",
+          "unread": 0,
+          "updated_at": 1797120012050,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": "exclusive_window"
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000002",
+        "typing_member_ids": [],
+        "waiting": {
+          "detail": {
+            "action_key": "turn.wait.exclusiveWindow",
+            "eta_at": null,
+            "expected_duration_s": null,
+            "job_id": "",
+            "lock_resource": "",
+            "n_ahead": null,
+            "started_by_name": "",
+            "window_end_at": 1797134400000,
+            "window_start_at": null
+          },
+          "reason": "exclusive_window",
+          "turn_id": "trn_01J00000000000000000000002"
+        }
+      }
+    }
+  ]
+}

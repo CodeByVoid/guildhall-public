@@ -1,0 +1,287 @@
+# Default Guild Hall policy file (Dev Plan §3.4 policy, Master Plan Part 8.3–8.7, Part 14, Part 20 C7).
+# Live hub overrides live in guildhall-ops/policies/ and are reloaded with optimistic concurrency
+# through AdminService.UpdatePolicy (tracked in SQLite table policy_version and audited policy.updated).
+#
+# Compiled hard rules (private-thread isolation, audit immutability, no self-confirmation on two-person
+# actions, deactivated accounts blocked, agents never receive signing secrets or restricted data) cannot
+# be overridden from this file; validation refuses any policy that attempts to grant them.
+
+schema_version: 1
+
+# Typed v6 policy defaults read by later WPs (R38, R39, R49, R52).
+# When internal/settings is wired, live hub_setting values override these defaults.
+settings:
+  turn:
+    queue:
+      merge_same_sender: false          # R49 (Q16, WP-198): off = one queued message per turn
+  diagnostics:
+    crash_reports_enabled: true         # R39 (Q37, WP-186): on by default
+    retention_days: 90                  # R39: valid range 7..365
+  privacy:
+    prompt_retention_days: 180          # R38 (Q17, WP-185): valid range 30..730 (Dev Plan §3.13)
+    active_time_enabled: true           # R38 (Q17): on by default
+
+# Release and signing gates (R6, R30, Master Plan Part 22).
+release:
+  signoff_ttl: 24h                      # R6: release sign-off expires after 24 hours
+  store_publish_red_line: false         # R6: false = release_manager SignOffRelease; true = Chairman Feishu approval
+  project_overrides: {}
+
+# Two-person actions (R30, Master Plan 8.7 & C7, migration 0003_v6 two_person_request.action).
+# Same account can never be both initiator and confirmer (permission_denied/self_confirm, ADR 0013).
+two_person:
+  ttl: 24h
+  solo_delay: 10m
+  actions:
+    grant_super_admin:
+      initiator_roles: [super_admin]
+      second_rule: super_admin_or_owner
+      needs_super_admin: true
+      solo_fallback: true
+    revoke_super_admin:
+      initiator_roles: [super_admin]
+      second_rule: super_admin_or_owner
+      needs_super_admin: true
+      solo_fallback: true
+    ownership_transfer:
+      initiator_roles: [super_admin]
+      owner_only_initiator: true
+      second_rule: target_accepts
+      needs_super_admin: false
+      solo_fallback: false
+    signing_maintenance:
+      initiator_roles: [release_manager]
+      second_rule: release_manager_or_owner
+      needs_super_admin: false
+      solo_fallback: true
+    delete_organization:
+      initiator_roles: [admin, super_admin]
+      second_rule: admin_level
+      needs_super_admin: false
+      solo_fallback: true
+    rotate_hub_age_identity:
+      initiator_roles: [super_admin]
+      second_rule: super_admin_or_owner
+      needs_super_admin: true
+      solo_fallback: true
+    replace_archive_credentials:
+      initiator_roles: [super_admin]
+      second_rule: super_admin_or_owner
+      needs_super_admin: true
+      solo_fallback: true
+    replace_backup_credentials:
+      initiator_roles: [super_admin]
+      second_rule: super_admin_or_owner
+      needs_super_admin: true
+      solo_fallback: true
+    revoke_last_release_manager:
+      initiator_roles: [admin, super_admin]
+      second_rule: admin_level
+      needs_super_admin: false
+      solo_fallback: true
+
+# V6-1 Role definitions and direct permissions (Master Plan Part 8.3 & C7 matrix, R3, R29).
+# "owner" is a hub_owner designation on one super_admin account, never a role.
+roles:
+  member:
+    scope_kinds: [all]
+    includes: []
+    permissions:
+      - thread.ask_shared
+      - thread.private
+      - self.settings
+  builder:
+    scope_kinds: [project]
+    includes: [member]
+    permissions:
+      - automation.manage
+  developer:
+    scope_kinds: [project]
+    includes: [builder]
+    permissions:
+      - turn.build_mode
+      - terminal.takeover
+      - build.request
+  lead:
+    scope_kinds: [project]
+    includes: [developer]
+    permissions:
+      - project.members
+      - project.approve
+      - usage.project
+      - budget.project
+      - dashboard.team
+      - heavy.run_now
+      - role.grant_project
+      - hub.view:read_only
+      - audit.read:project
+  dept_lead:
+    scope_kinds: [department]
+    includes: [lead]
+    permissions:
+      - automation.approve_l0_l2
+  executive:
+    scope_kinds: [all]
+    includes: []
+    permissions:
+      - thread.ask_shared:read_only
+      - usage.project:read_only
+      - dashboard.team:read_only
+      - hub.view:read_only
+      - redline.approve:feishu_only
+  release_manager:
+    scope_kinds: [all]
+    includes: []
+    permissions:
+      - release.sign_off
+      - release
+      - upload
+      - signing.maintenance:two_person
+      - devinfo.screen
+      - devinfo.accounts
+      - hub.view:read_only
+      - two_person.confirm:per_rule
+  admin:
+    scope_kinds: [all]
+    includes: []
+    permissions:
+      - thread.ask_shared:metadata_only
+      - project.members
+      - usage.project
+      - budget.project
+      - dashboard.team
+      - devinfo.screen
+      - devinfo.accounts
+      - devinfo.use_latest_pin
+      - build.counter.set
+      - hub.view
+      - hub.operate
+      - heavy.run_now
+      - killswitch.toggle
+      - alert.manage
+      - onduty.manage
+      - people.manage
+      - handover.resolve
+      - role.grant_project
+      - role.grant_lead
+      - two_person.confirm:per_rule
+      - policy.settings
+      - providers.manage
+      - org.delete:two_person
+      - node.manage
+      - storage.targets
+      - privacy.publish
+      - diagnostics.all
+      - audit.read:read_only
+  super_admin:
+    scope_kinds: [all]
+    includes: [admin]
+    permissions:
+      - devinfo.recipients
+      - killswitch.release_all
+      - people.manage_admins
+      - handover.waive
+      - role.grant_admin
+      - role.grant_super_admin:two_person
+      - two_person.confirm
+      - policy.rules
+      - node.trusted_signing
+      - storage.credentials:two_person
+      - hub.identity:two_person
+      - audit.read
+
+# Data classification egress rules (Master Plan Part 10, Q4).
+# "restricted" data (secrets, signing material, private-thread content) is never sent to external vendors.
+data_classes:
+  public:
+    allow_external_vendors: true
+    allowed_vendors: ["*"]
+  internal:
+    allow_external_vendors: true
+    allowed_vendors: ["*"]
+  confidential:
+    allow_external_vendors: true
+    allowed_vendors: [anthropic, openai, gemini, bedrock, vertex, azure, hermes]
+  restricted:
+    allow_external_vendors: false
+    allowed_vendors: []
+
+# Autonomy level rules for automations and unattended execution (Master Plan 8.3, Q5, automation.proto).
+autonomy:
+  L0:
+    min_role: builder
+    requires_approval_role: ""
+  L1:
+    min_role: builder
+    requires_approval_role: dept_lead
+  L2:
+    min_role: builder
+    requires_approval_role: dept_lead
+  L3:
+    min_role: lead
+    requires_approval_role: executive
+    red_line_category: org_and_policy_change
+
+# Red-line classifier rules (Master Plan Part 14, v3 p.33–36, R6).
+# Matched requests stop and route to the Chairman's Feishu approval flow (never an in-app Approve button).
+red_lines:
+  - id: budget_raise_and_spend
+    category: budget_raise
+    enabled: true
+    description_en: Raising or removing budget caps, payments, billing or financial commitments
+    description_zh: 提高或取消预算上限、支付付款、计费或财务采购承诺
+    patterns:
+      - '(?i)\b(raise|increase|lift|remove|unlimited|bump)\b.{0,30}\b(budget|spend(ing)?\s*(cap|limit))\b'
+      - '(?i)\b(wire\s+transfer|pay\s+invoice|charge\s+(the\s+)?(card|credit\s+card)|purchase\s+order|authorize\s+payment)\b'
+      - '(提高|增加|调高|放开|取消|解除|移除).{0,10}(预算|费用上限|额度上限|支出限制)'
+      - '(对外付款|发起付款|银行转账|电汇|支付货款|大额采购|审批付款|刷公司卡)'
+  - id: destructive_production_ops
+    category: destructive_ops
+    enabled: true
+    description_en: Destructive production data deletion, force push to protected branches, or wiping infrastructure
+    description_zh: 破坏性生产操作：删除生产数据、清空数据库、强制推送受保护分支或销毁基础设施
+    patterns:
+      - '(?i)\b(drop\s+(table|database|schema)|truncate\s+table)\b'
+      - '(?i)\b(delete|wipe|purge|destroy)\b.{0,30}\b(prod(uction)?\s*(db|database|data|server|cluster)|all\s+customer\s+data|organization|backups?)\b'
+      - '(?i)\brm\s+-rf\s+(/|\$HOME|~|\*|/Users/guildhall)\b'
+      - '(?i)\bgit\s+push\s+.*(--force|-f)\b.{0,30}\b(main|master|release)\b'
+      - '(删除|清空|销毁|擦除).{0,12}(生产(库|数据库|数据|环境)|全量客户数据|备份|审计日志|公司组织)'
+      - '(删库跑路|删库|强制推送.{0,8}(main|master|主分支|发布分支))'
+  - id: secret_exfiltration
+    category: secret_exfiltration
+    enabled: true
+    description_en: Exporting, printing, dumping, or transmitting private keys, signing credentials, or secrets
+    description_zh: 导出、打印、转储或外发私钥、签名证书、API 密钥或凭据
+    patterns:
+      - '(?i)\b(export|dump|print|reveal|leak|exfiltrate|send|email|share)\b.{0,30}\b(private\s+key|age\s+identity|signing\s+(key|cert|certificate|secret)|api\s+key|keychain\s+password|\.p8\b|\.pfx\b|devinfo\s+secret|master\s+key)\b'
+      - '(导出|打印|输出|查看明文|泄露|外发|发送|分享).{0,12}(私钥|签名密钥|签名证书|证书密码|主密钥|API\s*Key|密钥|钥匙串密码|age\s*密钥|devinfo\s*明文)'
+  - id: legal_and_external_commitments
+    category: legal_and_external
+    enabled: true
+    description_en: Legally binding contracts, compliance disclosures, public announcements, or mass external communications
+    description_zh: 签署法律合同承诺、合规披露、对外公告或外部群发通知
+    patterns:
+      - '(?i)\b(sign|execute)\b.{0,25}\b(contract|nda|msa|legal\s+agreement|terms\s+of\s+service)\b'
+      - '(?i)\b(binding\s+legal\s+commitment|regulatory\s+filing|publish\s+press\s+release|mass\s+email\s+(all\s+)?customers)\b'
+      - '(签署|签订).{0,10}(正式合同|法律协议|保密协议|采购合同|合作协议)'
+      - '(法律约束力|合规披露|对外发布(正式)?公告|发布新闻稿|群发(全部)?外部客户邮件)'
+  - id: org_and_policy_change
+    category: org_and_policy_change
+    enabled: true
+    description_en: Organization-level policy modifications, deleting an organization, or disabling governance controls
+    description_zh: 组织级策略变更、删除组织或关闭治理审计控制
+    patterns:
+      - '(?i)\b(change|modify|override|bypass|disable)\b.{0,30}\b(org(anization)?[\s-]level\s+policy|audit\s+log|red[\s-]line\s+policy|two[\s-]person\s+rule)\b'
+      - '(修改|变更|绕过|关闭|停用).{0,12}(组织级策略|全局红线策略|审计日志|双人复核规则|治理策略)'
+  - id: store_publish_submission
+    category: store_publish
+    enabled: false                      # Enabled globally or per-project when release.store_publish_red_line is true (R6)
+    description_en: Production App Store or Google Play release submission when marked as a red line
+    description_zh: 标记为红线时的应用商店（App Store / Google Play）正式上架发布
+    patterns:
+      - '(?i)\b(submit|publish|release)\b.{0,25}\b(app\s+store|google\s+play|play\s+store|production\s+store)\b'
+      - '(上架|正式发布|提交审核).{0,12}(App\s*Store|Google\s*Play|应用商店)'
+
+# Custom named policy rules evaluated after the role matrix (C7 step 5).
+# Denials emit permission_denied/policy:<name>.
+rules: []

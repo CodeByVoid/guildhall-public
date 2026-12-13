@@ -1,0 +1,67 @@
+# Default Guild Hall clean-up policy (Dev Plan §5.1, Master Plan 12.4–12.6, Part 20 C21, Part 21.11).
+# The never-delete deny list (including archive/, db/, audit/, secrets/, config/, /opt/guildhall/,
+# signer RAM disks, devinfo cache, node keys) is compiled into guildd and cannot be configured or
+# weakened from this file (Dev Plan §0.2 items 12 & 24, Q18).
+thresholds:
+  level1: 70
+  level2: 80
+  hold_builds: 85
+  level3: 90
+  stop: 95
+schedule:
+  nightly: "02:30"
+  weekly:
+    day: sunday
+    at: "03:30"
+  monitor_every: 10m
+retention:
+  build_logs_full_days: 30
+  build_logs_trimmed_days: 180
+  test_results_days: 30
+  artifacts_keep_latest: 3
+  non_release_artifacts_days: 7
+  release_artifacts_days: 90
+  preview_after_close_days: 7
+  worktree_after_merge_hours: 24
+  worktree_idle_days: 30
+  executor_sessions_days: 30
+  service_logs:
+    plain_days: 14
+    compressed_days: 90
+  prompt_text_days: 180
+  client_errors_days: 90
+caps_gb:
+  derived_data_per_project: 15
+  gradle: 15
+  swiftpm: 10
+  npm: 10
+  pnpm: 10
+  nuget: 10
+  go: 10
+  cargo: 10
+  android: 10
+unused_cache_days: 14
+disk_class:
+  small:
+    retention:
+      build_logs_full_days: 14
+      build_logs_trimmed_days: 90
+      test_results_days: 14
+      non_release_artifacts_days: 3
+      release_artifacts_days: 30
+      preview_after_close_days: 2
+      worktree_idle_days: 7
+      executor_sessions_days: 14
+      service_logs:
+        plain_days: 7
+        compressed_days: 30
+    caps_gb:
+      derived_data_per_project: 8
+      gradle: 8
+      swiftpm: 4
+      npm: 4
+      pnpm: 4
+      nuget: 4
+      go: 4
+      cargo: 4
+      android: 4

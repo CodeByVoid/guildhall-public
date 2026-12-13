@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GuildHall.App.Pages.Admin.AdminPeoplePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:GuildHall.Design.Controls">
+
+    <!-- P19 Admin · People, accounts and policies (WP-156, WP-184, WP-192, WP-193, WP-194, WP-198, WP-199, WP-306):
+         8 V6 tabs in exact order; Tab 7 hidden unless release_manager / admin / super_admin; 4 states on every tab. -->
+    <Grid Background="{ThemeResource GhSurfaceCanvasBrush}" Padding="{StaticResource GhPaddingS6}" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="PageTitleText" Grid.Row="0" Style="{StaticResource GhTitleLargeTextStyle}" />
+
+        <!-- Exact 8-tab bar (Tab 7 Signing hidden for non-release-manager/non-admin) -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="TabMembersBtn" Style="{StaticResource GhSecondaryButtonStyle}" Tag="members" Click="OnTabClicked" />
+                <Button x:Name="TabRolesBtn" Style="{StaticResource GhSecondaryButtonStyle}" Tag="roles" Click="OnTabClicked" />
+                <Button x:Name="TabOnDutyBtn" Style="{StaticResource GhSecondaryButtonStyle}" Tag="onduty" Click="OnTabClicked" />
+                <Button x:Name="TabHandoversBtn" Style="{StaticResource GhSecondaryButtonStyle}" Tag="handovers" Click="OnTabClicked" />
+                <Button x:Name="TabPoliciesBtn" Style="{StaticResource GhSecondaryButtonStyle}" Tag="policies" Click="OnTabClicked" />
+                <Button x:Name="TabProvidersBtn" Style="{StaticResource GhSecondaryButtonStyle}" Tag="providers" Click="OnTabClicked" />
+                <Button x:Name="TabSigningBtn" Style="{StaticResource GhSecondaryButtonStyle}" Tag="signing" Click="OnTabClicked" />
+                <Button x:Name="TabBudgetsBtn" Style="{StaticResource GhSecondaryButtonStyle}" Tag="budgets" Click="OnTabClicked" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border
+            x:Name="ActionErrorBanner"
+            Grid.Row="2"
+            Visibility="Collapsed"
+            Background="{ThemeResource GhStatusCriticalTintBrush}"
+            BorderBrush="{ThemeResource GhStatusCriticalBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource GhRadiusCard}"
+            Padding="{StaticResource GhPaddingS3}">
+            <TextBlock x:Name="ActionErrorText" Style="{StaticResource GhBodyCompactTextStyle}" Foreground="{ThemeResource GhStatusCriticalBrush}" />
+        </Border>
+
+        <design:FourStateHost x:Name="TabStateHost" Grid.Row="3" RetryRequested="OnRetryRequested">
+            <design:FourStateHost.BodyContent>
+                <ScrollViewer>
+                    <StackPanel Spacing="16">
+                        <!-- TAB 1: Members -->
+                        <StackPanel x:Name="MembersPanel" Spacing="12">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="MemberSearchBox" Grid.Column="0" Style="{StaticResource GhInputTextBoxStyle}" PlaceholderText="Search members or Feishu account" TextChanged="OnMemberSearchChanged" />
+                                <Button x:Name="SearchFeishuButton" Grid.Column="1" Style="{StaticResource GhPrimaryButtonStyle}" Content="Search Feishu &amp; invite" Click="OnSearchFeishuClicked" />
+                            </Grid>
+                            <ItemsControl x:Name="MembersList" />
+                        </StackPanel>
+
+                        <!-- TAB 2: Roles & "Who can do what" -->
+                        <StackPanel x:Name="RolesPanel" Spacing="12" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="ShowGrantsSubTabBtn" Style="{StaticResource GhSecondaryButtonStyle}" Content="Grants" Click="OnShowGrantsClicked" />
+                                <Button x:Name="ShowMatrixSubTabBtn" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnShowMatrixClicked" />
+                                <Button x:Name="CopyMatrixCsvBtn" Style="{StaticResource GhPrimaryButtonStyle}" Click="OnCopyMatrixCsvClicked" />
+                            </StackPanel>
+                            <ItemsControl x:Name="RoleGrantsList" />
+                            <ItemsControl x:Name="EffectivePermissionsList" Visibility="Collapsed" />
+                        </StackPanel>
+
+                        <!-- TAB 3: On-duty -->
+                        <StackPanel x:Name="OnDutyPanel" Spacing="12" Visibility="Collapsed">
+                            <Border Style="{StaticResource GhCardBorderStyle}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock x:Name="OnDutyNowText" Style="{StaticResource GhHeadlineTextStyle}" />
+                                    <TextBlock x:Name="OnDutyRoutingText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                                    <TextBlock x:Name="OnDutyErrorsText" Style="{StaticResource GhCaptionTextStyle}" Foreground="{ThemeResource GhStatusCriticalBrush}" />
+                                    <Button x:Name="SendTestAlertButton" Style="{StaticResource GhPrimaryButtonStyle}" Content="Send test alert" Click="OnSendTestAlertClicked" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 4: Handovers -->
+                        <StackPanel x:Name="HandoversPanel" Spacing="12" Visibility="Collapsed">
+                            <TextBlock x:Name="HandoversEmptyText" Style="{StaticResource GhBodyCompactTextStyle}" Visibility="Collapsed" />
+                            <ItemsControl x:Name="HandoversList" />
+                        </StackPanel>
+
+                        <!-- TAB 5: Policies (WP-198 merge_same_sender + active-time + retention + privacy versions + Phase 3 automation policies L0-L2) -->
+                        <StackPanel x:Name="PoliciesPanel" Spacing="12" Visibility="Collapsed">
+                            <Border Style="{StaticResource GhCardBorderStyle}">
+                                <StackPanel Spacing="10">
+                                    <ToggleSwitch x:Name="MergeQueuedToggle" Toggled="OnMergeQueuedToggled" />
+                                    <TextBlock x:Name="MergeQueuedHelpText" Style="{StaticResource GhCaptionTextStyle}" />
+                                    <ToggleSwitch x:Name="ActiveTimePolicyToggle" />
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="200" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="PromptRetentionBox" Grid.Column="0" Style="{StaticResource GhInputTextBoxStyle}" Header="Prompt retention (30–3,650 d)" />
+                                        <Button x:Name="SaveRetentionButton" Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource GhPrimaryButtonStyle}" Click="OnSaveRetentionClicked" />
+                                    </Grid>
+                                    <TextBlock x:Name="AutomationPoliciesHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                                    <ItemsControl x:Name="AutomationPoliciesList" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 6: Providers and models -->
+                        <StackPanel x:Name="ProvidersPanel" Spacing="12" Visibility="Collapsed">
+                            <Border Style="{StaticResource GhCardBorderStyle}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Style="{StaticResource GhHeadlineTextStyle}" Text="Provider accounts &amp; model bindings" />
+                                    <ItemsControl x:Name="ProvidersList" />
+                                    <ItemsControl x:Name="BindingsList" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 7: Developer info and signing (WP-192, WP-193, WP-194) -->
+                        <StackPanel x:Name="SigningPanel" Spacing="12" Visibility="Collapsed">
+                            <Border Style="{StaticResource GhCardBorderStyle}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Style="{StaticResource GhHeadlineTextStyle}" Text="Apple &amp; Google Play Developer Accounts" />
+                                    <TextBlock x:Name="AppleStatusText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button x:Name="CheckAppleButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnCheckAppleClicked" />
+                                        <Button x:Name="ConfirmAppleButton" Style="{StaticResource GhPrimaryButtonStyle}" Click="OnConfirmAppleClicked" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="PlayStatusText" Style="{StaticResource GhBodyCompactTextStyle}" />
+                                    <ToggleSwitch x:Name="PlayInternalToggle" Header="Google Play internal testing channel" Toggled="OnPlayInternalToggled" />
+                                    <TextBlock x:Name="PlayInternalErrorText" Style="{StaticResource GhCaptionTextStyle}" Foreground="{ThemeResource GhStatusCriticalBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GhCardBorderStyle}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Style="{StaticResource GhHeadlineTextStyle}" Text="Windows Signing Provider (WP-193)" />
+                                    <ComboBox x:Name="WindowsProviderCombo" HorizontalAlignment="Stretch" SelectionChanged="OnWindowsProviderSelected">
+                                        <ComboBoxItem x:Name="WinProvNoneItem" Tag="none" />
+                                        <ComboBoxItem x:Name="WinProvSelfSignedItem" Tag="self_signed_test" />
+                                        <ComboBoxItem x:Name="WinProvLocalPfxItem" Tag="local_pfx" />
+                                        <ComboBoxItem x:Name="WinProvExternalItem" Tag="external" IsEnabled="False" />
+                                    </ComboBox>
+                                    <TextBlock x:Name="WindowsExpiryInfoText" Style="{StaticResource GhCaptionTextStyle}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button x:Name="TestWindowsSigningButton" Style="{StaticResource GhSecondaryButtonStyle}" Content="Test signing" Click="OnTestWindowsSigningClicked" />
+                                        <Button x:Name="TestDevinfoRemoteButton" Style="{StaticResource GhSecondaryButtonStyle}" Content="Test devinfo repo (6 checks)" Click="OnTestDevinfoRemoteClicked" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="WindowsSigningResultText" Style="{StaticResource GhCaptionTextStyle}" />
+                                    <TextBlock x:Name="MirrorDriftText" Style="{StaticResource GhCaptionTextStyle}" Foreground="{ThemeResource GhStatusInfoBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Guided Checklist Wizards (WP-194) -->
+                            <Border Style="{StaticResource GhCardBorderStyle}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Style="{StaticResource GhHeadlineTextStyle}" Text="Guided Checklist Wizards (WP-194)" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button x:Name="WizardAddAppButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnStartAddAppChecklistClicked" />
+                                        <Button x:Name="WizardAddRmButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnStartAddRmChecklistClicked" />
+                                        <Button x:Name="WizardRemoveRmButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnStartRemoveRmChecklistClicked" />
+                                    </StackPanel>
+                                    <ItemsControl x:Name="ChecklistStepsList" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 8: Budgets (WP-199 Unlimited default across all 4 scopes; ZERO budget warn/banner/wait when null!) -->
+                        <StackPanel x:Name="BudgetsPanel" Spacing="12" Visibility="Collapsed">
+                            <Border Style="{StaticResource GhCardBorderStyle}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock x:Name="BudgetsHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                                    <ItemsControl x:Name="BudgetsList" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </design:FourStateHost.BodyContent>
+        </design:FourStateHost>
+    </Grid>
+
+</UserControl>

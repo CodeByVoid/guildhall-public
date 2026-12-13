@@ -1,0 +1,946 @@
+// Stream protocol (Dev Plan §2.4; Master Plan C2): one WebSocket per device at `wss://<hub>/stream`,
+// subprotocol `guildhall.v1`, binary frames, each one ClientFrame or ServerFrame.
+//
+// Events: `Event.type` is the event type string (R16, R53, §2.4) and `Event.payload` carries the typed
+// payload. Normative mapping: the oneof field for type `a.b_c` is named `a_b_c` (every `.` becomes `_`),
+// and each field's comment states its type string as `event: "<type>"`. Several types may share one
+// payload message. Clients MUST ignore unknown types and fields (§2.5); a payload case unknown to an old
+// client still arrives with its `type` string.
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/alerts.proto";
+import "guildhall/v1/backlog.proto";
+import "guildhall/v1/build.proto";
+import "guildhall/v1/checklist.proto";
+import "guildhall/v1/cloudrunner.proto";
+import "guildhall/v1/common.proto";
+import "guildhall/v1/dailylog.proto";
+import "guildhall/v1/devaccounts.proto";
+import "guildhall/v1/handover.proto";
+import "guildhall/v1/hubstatus.proto";
+import "guildhall/v1/members.proto";
+import "guildhall/v1/node.proto";
+import "guildhall/v1/notification.proto";
+import "guildhall/v1/onduty.proto";
+import "guildhall/v1/project.proto";
+import "guildhall/v1/run.proto";
+import "guildhall/v1/settings.proto";
+import "guildhall/v1/signing.proto";
+import "guildhall/v1/storage.proto";
+import "guildhall/v1/thread.proto";
+import "guildhall/v1/wall.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// ---------- Client frames ----------
+
+// A frame from a client.
+message ClientFrame {
+  // Exactly one frame.
+  oneof frame {
+    Hello hello = 1;
+    Subscribe subscribe = 2;
+    Unsubscribe unsubscribe = 3;
+    Presence presence = 4;
+    Typing typing = 5;
+    ActivityPing activity_ping = 6;
+    Ping ping = 7;
+  }
+}
+
+// First frame; the server replies Welcome, or StreamError and closes.
+message Hello {
+  // Member access token or wall token.
+  string access_token = 1;
+  string device_id = 2;
+  string app_version = 3;
+  int32 protocol_version = 4;
+  string language = 5;
+}
+
+// Subscribes to a topic: `thread:<id>`, `project:<id>`, `me`, `buildq`, `job:<id>`, `hub`, `team`,
+// `wall`, `signing`. `from_seq` 0 asks for a snapshot.
+message Subscribe {
+  string topic = 1;
+  int64 from_seq = 2;
+}
+
+// Unsubscribes from a topic.
+message Unsubscribe {
+  string topic = 1;
+}
+
+// Presence state of the member in a thread.
+enum PresenceState {
+  PRESENCE_STATE_UNSPECIFIED = 0;
+  PRESENCE_STATE_OPEN = 1;
+  PRESENCE_STATE_FOCUSED = 2;
+  PRESENCE_STATE_BACKGROUND = 3;
+}
+
+// Presence, every 15 s while a thread is open.
+message Presence {
+  string thread_id = 1;
+  PresenceState state = 2;
+}
+
+// Typing, at most every 3 s while typing.
+message Typing {
+  string thread_id = 1;
+}
+
+// Activity for the ledger, every 60 s while focused (foreground app time only, R38).
+message ActivityPing {
+  bool focused = 1;
+  bool had_input_last_5_min = 2;
+}
+
+// Keepalive every 25 s.
+message Ping {
+  string nonce = 1;
+}
+
+// ---------- Server frames ----------
+
+// A frame from the hub.
+message ServerFrame {
+  // Exactly one frame.
+  oneof frame {
+    Welcome welcome = 1;
+    Snapshot snapshot = 2;
+    Event event = 3;
+    Batch batch = 4;
+    PresenceUpdate presence_update = 5;
+    TypingUpdate typing_update = 6;
+    Resync resync = 7;
+    HubStatus hub_status = 8;
+    StreamError error = 9;
+    Pong pong = 10;
+  }
+}
+
+// Reply to Hello.
+message Welcome {
+  // Empty for wall connections.
+  Member member = 1;
+  int64 server_time = 2;
+  HubStatus hub_status = 3;
+  // Changes on every guildd restart; clients re-subscribe with their last seqs.
+  string boot_id = 4;
+  int32 protocol_version = 5;
+  // Capability strings (§2.5, C35 CR7), for example `roles_v6`, `alerts`, `queue_eta`.
+  repeated string capabilities = 6;
+  // [V6] With acked_version < current_version the client shows the privacy notice first.
+  PrivacyState privacy = 7;
+  // PROP-A18 feature flags.
+  map<string, bool> feature_flags = 8;
+  // Wall connections: the wall device.
+  WallDevice wall = 9;
+}
+
+// State of a topic at `seq`, sent when from_seq is 0, too old or inside a compacted range.
+message Snapshot {
+  string topic = 1;
+  int64 seq = 2;
+  // Typed state of the topic kind.
+  oneof state {
+    ThreadSnapshot thread = 3;
+    ProjectSnapshot project = 4;
+    MeSnapshot me = 5;
+    BuildqSnapshot buildq = 6;
+    JobSnapshot job = 7;
+    HubSnapshot hub = 8;
+    TeamSnapshot team = 9;
+    WallSnapshot wall = 10;
+    SigningSnapshot signing = 11;
+  }
+  // `compacted`, `too_old` or empty.
+  string reason = 12;
+}
+
+// Coalesced events (50 ms window); each keeps its own seq.
+message Batch {
+  repeated Event events = 1;
+}
+
+// One member's presence in a thread.
+message MemberPresence {
+  string member_id = 1;
+  PresenceState state = 2;
+}
+
+// Presence of a thread (not stored).
+message PresenceUpdate {
+  string thread_id = 1;
+  repeated MemberPresence members = 2;
+}
+
+// A member is typing (not stored).
+message TypingUpdate {
+  string thread_id = 1;
+  string member_id = 2;
+}
+
+// The client must re-subscribe with from_seq 0. Reasons: `slow_consumer`, `server_gap`,
+// `permission_changed`.
+message Resync {
+  string topic = 1;
+  string reason = 2;
+}
+
+// Error frame (§2.6 codes and errors.md reasons).
+message StreamError {
+  // Connect code name, for example `unauthenticated`.
+  string code = 1;
+  string reason = 2;
+  string message = 3;
+}
+
+// Reply to Ping.
+message Pong {
+  string nonce = 1;
+}
+
+// ---------- Snapshots ----------
+
+// `thread:<id>` snapshot.
+message ThreadSnapshot {
+  Thread thread = 1;
+  // Recent messages (newest last).
+  repeated Message messages = 2;
+  Turn running_turn = 3;
+  repeated Message queued = 4;
+  CatchUpCard catch_up = 5;
+  repeated SideEffect open_side_effects = 6;
+  repeated BuildJob jobs = 7;
+  repeated SignOffRequest signoffs = 8;
+}
+
+// `project:<id>` snapshot (board, backlog, daily log, threads list).
+message ProjectSnapshot {
+  Project project = 1;
+  repeated Thread threads = 2;
+  repeated BacklogItem backlog = 3;
+  repeated DailyLogEntry daily_log = 4;
+  // Admins who are not members get metadata only (no titles of messages).
+  bool metadata_only = 5;
+}
+
+// `me` snapshot (inbox, notifications, my jobs, settings).
+message MeSnapshot {
+  Member member = 1;
+  repeated Notification notifications = 2;
+  int32 unread = 3;
+  repeated BuildJob my_jobs = 4;
+  repeated Setting settings = 5;
+  PrivacyState privacy = 6;
+  repeated SignOffRequest signoff_cards = 7;
+  OwnershipTransfer pending_transfer = 8;
+}
+
+// `buildq` snapshot.
+message BuildqSnapshot {
+  repeated BuildJob jobs = 1;
+  QueueStatus status = 2;
+}
+
+// `job:<id>` snapshot.
+message JobSnapshot {
+  BuildJob job = 1;
+  // Last part of the log; older bytes come from BuildService.GetJobLog.
+  bytes log_tail = 2;
+  int64 log_offset = 3;
+}
+
+// `hub` snapshot (admins): status, strip, newest 50 open alerts, on-duty pair, nodes.
+message HubSnapshot {
+  HubStatus status = 1;
+  repeated Alert open_alerts = 2;
+  OnDutyNow on_duty = 3;
+  repeated BuildNode nodes = 4;
+  repeated TwoPersonRequest pending_two_person = 5;
+}
+
+// `team` snapshot.
+message TeamSnapshot {
+  string date = 1;
+  repeated string member_ids = 2;
+  int32 active_now = 3;
+  int32 turns_today = 4;
+  int32 jobs_today = 5;
+}
+
+// `signing` snapshot (release managers and admins).
+message SigningSnapshot {
+  DevinfoPin pin = 1;
+  repeated CredentialExpiry expiries = 2;
+  repeated SigningEvent recent_events = 3;
+}
+
+// ---------- Events ----------
+
+// One event of a topic; seq is gapless per topic.
+message Event {
+  string topic = 1;
+  int64 seq = 2;
+  int64 at = 3;
+  // Event type string, for example `alert.raised`.
+  string type = 4;
+  // Idempotency key of the mutation that caused the event, if any (C35 mutation echo).
+  string idempotency_key = 5;
+  // Typed payload; the field for type `a.b_c` is `a_b_c` (ADR 0014).
+  oneof payload {
+    // ---- topic thread:<id> ----
+    // event: "message.added"
+    MessagePayload message_added = 10;
+    // event: "message.edited"
+    MessagePayload message_edited = 11;
+    // event: "message.withdrawn"
+    MessagePayload message_withdrawn = 12;
+    // event: "queue.changed"
+    QueueChanged queue_changed = 13;
+    // event: "turn.started"
+    TurnPayload turn_started = 14;
+    // event: "turn.waiting"
+    TurnWaiting turn_waiting = 15;
+    // event: "turn.ended"
+    TurnPayload turn_ended = 16;
+    // event: "agent.text.delta"
+    AgentText agent_text_delta = 17;
+    // event: "agent.text.final"
+    AgentText agent_text_final = 18;
+    // event: "agent.reasoning.summary"
+    AgentText agent_reasoning_summary = 19;
+    // event: "agent.plan"
+    AgentPlan agent_plan = 20;
+    // event: "agent.tool.started"
+    AgentTool agent_tool_started = 21;
+    // event: "agent.tool.updated"
+    AgentTool agent_tool_updated = 22;
+    // event: "agent.tool.ended"
+    AgentTool agent_tool_ended = 23;
+    // event: "agent.terminal.output"
+    AgentTerminalOutput agent_terminal_output = 24;
+    // event: "agent.file.changed"
+    AgentFileChanged agent_file_changed = 25;
+    // event: "agent.usage"
+    AgentUsage agent_usage = 26;
+    // event: "agent.question"
+    AgentQuestion agent_question = 27;
+    // event: "approval.requested"
+    ApprovalPayload approval_requested = 28;
+    // event: "approval.updated"
+    ApprovalPayload approval_updated = 29;
+    // event: "build.job.queued"
+    BuildJobPayload build_job_queued = 30;
+    // event: "build.job.position"
+    BuildJobPayload build_job_position = 31;
+    // event: "build.job.started"
+    BuildJobPayload build_job_started = 32;
+    // event: "build.job.progress"
+    BuildJobPayload build_job_progress = 33;
+    // event: "build.job.ended"
+    BuildJobPayload build_job_ended = 34;
+    // event: "lock.waiting"
+    LockPayload lock_waiting = 35;
+    // event: "lock.acquired"
+    LockPayload lock_acquired = 36;
+    // event: "lock.released"
+    LockPayload lock_released = 37;
+    // event: "side_effect.planned"
+    SideEffectPayload side_effect_planned = 38;
+    // event: "side_effect.confirmed"
+    SideEffectPayload side_effect_confirmed = 39;
+    // event: "side_effect.failed"
+    SideEffectPayload side_effect_failed = 40;
+    // event: "side_effect.uncertain"
+    SideEffectPayload side_effect_uncertain = 41;
+    // event: "catchup.updated"
+    CatchUpPayload catchup_updated = 42;
+    // event: "comment.added"
+    MessagePayload comment_added = 43;
+    // event: "reaction.changed"
+    ReactionChanged reaction_changed = 44;
+    // event: "decision.pinned"
+    DecisionPayload decision_pinned = 45;
+    // event: "thread.renamed"
+    ThreadPayload thread_renamed = 46;
+    // event: "thread.status"
+    ThreadPayload thread_status = 47;
+    // event: "thread.interrupted"
+    ThreadInterrupted thread_interrupted = 48;
+    // event: "thread.moved_to_project"
+    ThreadPayload thread_moved_to_project = 49;
+    // event: "release.signoff.requested"
+    SignOffPayload release_signoff_requested = 50;
+    // event: "release.signoff.updated"
+    SignOffPayload release_signoff_updated = 51;
+
+    // ---- topic project:<id> ----
+    // event: "thread.updated"
+    ThreadPayload thread_updated = 60;
+    // event: "backlog.updated"
+    BacklogPayload backlog_updated = 61;
+    // event: "board.card_moved"
+    BoardCardPayload board_card_moved = 62;
+    // event: "dailylog.added"
+    DailyLogPayload dailylog_added = 63;
+
+    // ---- topic buildq ----
+    // event: "buildq.changed"
+    BuildqChanged buildq_changed = 70;
+    // event: "build.job.routed"
+    BuildJobRouted build_job_routed = 71;
+    // event: "build.job.manual_window"
+    ManualWindowPayload build_job_manual_window = 72;
+
+    // ---- topic job:<id> ----
+    // event: "job.log"
+    JobLogPayload job_log = 75;
+
+    // ---- topic me ----
+    // event: "privacy.notice_published"
+    PrivacyNoticePublished privacy_notice_published = 80;
+    // event: "alert.routed"
+    AlertRouted alert_routed = 81;
+    // event: "diagnostics.changed"
+    ListChanged diagnostics_changed = 82;
+    // event: "signing.card"
+    SignOffPayload signing_card = 83;
+    // event: "notification.added"
+    NotificationPayload notification_added = 84;
+    // event: "notification.updated"
+    NotificationPayload notification_updated = 85;
+    // event: "flags.changed"
+    FlagsChanged flags_changed = 86;
+
+    // ---- topic hub (admins; also role and ownership events on me) ----
+    // event: "hub.profile"
+    HubProfilePayload hub_profile = 100;
+    // event: "hub.guard"
+    HubGuard hub_guard = 101;
+    // event: "hub.window"
+    HubWindowPayload hub_window = 102;
+    // event: "node.state"
+    NodeStatePayload node_state = 103;
+    // event: "nodes.changed"
+    ListChanged nodes_changed = 104;
+    // event: "schedule.missed"
+    ScheduleMissed schedule_missed = 105;
+    // event: "alert.raised"
+    AlertPayload alert_raised = 106;
+    // event: "alert.acked"
+    AlertPayload alert_acked = 107;
+    // event: "alert.assigned"
+    AlertPayload alert_assigned = 108;
+    // event: "alert.resolved"
+    AlertPayload alert_resolved = 109;
+    // event: "alert.cleared"
+    AlertPayload alert_cleared = 110;
+    // event: "onduty.changed"
+    OnDutyChanged onduty_changed = 111;
+    // event: "member.provisioned"
+    MemberPayload member_provisioned = 112;
+    // event: "member.activated"
+    MemberPayload member_activated = 113;
+    // event: "member.deactivated"
+    MemberPayload member_deactivated = 114;
+    // event: "member.reactivated"
+    MemberPayload member_reactivated = 115;
+    // event: "member.updated"
+    MemberPayload member_updated = 116;
+    // event: "role.granted"
+    RolePayload role_granted = 117;
+    // event: "role.revoked"
+    RolePayload role_revoked = 118;
+    // event: "ownership.transfer_started"
+    OwnershipPayload ownership_transfer_started = 119;
+    // event: "ownership.transferred"
+    OwnershipPayload ownership_transferred = 120;
+    // event: "handover.started"
+    HandoverPayload handover_started = 121;
+    // event: "handover.item_resolved"
+    HandoverPayload handover_item_resolved = 122;
+    // event: "handover.completed"
+    HandoverPayload handover_completed = 123;
+    // event: "twoperson.requested"
+    TwoPersonPayload twoperson_requested = 124;
+    // event: "twoperson.confirmed"
+    TwoPersonPayload twoperson_confirmed = 125;
+    // event: "twoperson.cancelled"
+    TwoPersonPayload twoperson_cancelled = 126;
+    // event: "twoperson.expired"
+    TwoPersonPayload twoperson_expired = 127;
+    // event: "window.changed"
+    WindowChanged window_changed = 128;
+    // event: "storage.status"
+    StorageStatus storage_status = 129;
+    // event: "test.progress"
+    TestPayload test_progress = 130;
+    // event: "test.completed"
+    TestPayload test_completed = 131;
+    // event: "cloudrunner.changed"
+    CloudRunnerPayload cloudrunner_changed = 132;
+    // event: "setting.changed"
+    SettingChanged setting_changed = 133;
+    // event: "client_errors.changed"
+    ListChanged client_errors_changed = 134;
+    // event: "privacy.acked"
+    PrivacyAcked privacy_acked = 135;
+    // event: "signing.windows_provider_changed"
+    WindowsProviderPayload signing_windows_provider_changed = 136;
+    // event: "signing.windows_test"
+    TestPayload signing_windows_test = 137;
+    // event: "developer_account.saved"
+    DeveloperAccountPayload developer_account_saved = 138;
+    // event: "developer_account.checked"
+    DeveloperAccountPayload developer_account_checked = 139;
+    // event: "developer_account.confirmed"
+    DeveloperAccountPayload developer_account_confirmed = 140;
+    // event: "devinfo.remote_saved"
+    DevinfoRemotePayload devinfo_remote_saved = 141;
+    // event: "devinfo.remote_tested"
+    TestPayload devinfo_remote_tested = 142;
+    // event: "devinfo.drift_reported"
+    DevinfoRemotePayload devinfo_drift_reported = 143;
+    // event: "checklist.started"
+    ChecklistPayload checklist_started = 144;
+    // event: "checklist.step_updated"
+    ChecklistPayload checklist_step_updated = 145;
+    // event: "checklist.completed"
+    ChecklistPayload checklist_completed = 146;
+    // event: "checklist.cancelled"
+    ChecklistPayload checklist_cancelled = 147;
+
+    // ---- topic signing (release managers and admins) ----
+    // event: "signing.event"
+    SigningEventPayload signing_event = 160;
+    // event: "signing.expiry_alert"
+    SigningExpiryAlert signing_expiry_alert = 161;
+
+    // ---- topic team ----
+    // event: "team.changed"
+    TeamChanged team_changed = 170;
+
+    // ---- topic wall ----
+    // event: "wall.updated"
+    WallSnapshot wall_updated = 180;
+  }
+}
+
+// ---------- Event payloads ----------
+
+// A message added, edited, withdrawn or a comment.
+message MessagePayload {
+  Message message = 1;
+  string by = 2;
+}
+
+// The queued messages of a thread changed.
+message QueueChanged {
+  string thread_id = 1;
+  // Queued message ids in order.
+  repeated string message_ids = 2;
+}
+
+// A turn started or ended.
+message TurnPayload {
+  Turn turn = 1;
+}
+
+// Details of a turn waiting (C4 table). Absent fields do not apply.
+message TurnWaitingDetail {
+  // `exclusive_window`: when coding turns resume.
+  optional int64 window_end_at = 1;
+  optional int64 window_start_at = 2;
+  optional int64 eta_at = 3;
+  optional int64 expected_duration_s = 4;
+  // `agent_slot`: turns ahead (no ETA).
+  optional int32 n_ahead = 5;
+  string started_by_name = 6;
+  // i18n key of the "what you can do" line.
+  string action_key = 7;
+  string lock_resource = 8;
+  string job_id = 9;
+}
+
+// A turn waits. Reasons: `agent_slot`, `lock`, `build_slot`, `approval`, `memory`, `exclusive_window`,
+// `heavy_window`, `budget_cap` (only when a cap is set).
+message TurnWaiting {
+  string turn_id = 1;
+  string reason = 2;
+  TurnWaitingDetail detail = 3;
+}
+
+// Agent text (delta, final) or reasoning summary.
+message AgentText {
+  string turn_id = 1;
+  string item_id = 2;
+  string text = 3;
+  // agent.text.final: the stored message.
+  string message_id = 4;
+}
+
+// One plan step.
+message PlanStep {
+  string title = 1;
+  // `pending`, `in_progress`, `completed`.
+  string state = 2;
+}
+
+// The agent's plan.
+message AgentPlan {
+  string turn_id = 1;
+  repeated PlanStep steps = 2;
+}
+
+// A tool call of the agent.
+message AgentTool {
+  string turn_id = 1;
+  string call_id = 2;
+  string tool = 3;
+  string title = 4;
+  string input_summary = 5;
+  string output_summary = 6;
+  // `running`, `succeeded`, `failed`.
+  string state = 7;
+  optional int32 exit_code = 8;
+}
+
+// Terminal output of a tool call.
+message AgentTerminalOutput {
+  string turn_id = 1;
+  string call_id = 2;
+  bytes data = 3;
+}
+
+// A file the agent changed.
+message AgentFileChanged {
+  string turn_id = 1;
+  string path = 2;
+  // `added`, `modified`, `deleted`, `renamed`.
+  string change = 3;
+  int32 additions = 4;
+  int32 deletions = 5;
+}
+
+// Usage so far of a turn.
+message AgentUsage {
+  string turn_id = 1;
+  int64 tokens_in = 2;
+  int64 tokens_out = 3;
+  int64 cost_micro = 4;
+}
+
+// The agent needs input.
+message AgentQuestion {
+  string turn_id = 1;
+  string question = 2;
+  repeated string options = 3;
+}
+
+// A Feishu approval mirrored in Guild Hall.
+message ApprovalPayload {
+  string approval_id = 1;
+  string category = 2;
+  // `pending`, `approved`, `rejected`, `expired`.
+  string state = 3;
+  string feishu_instance = 4;
+  optional int64 deadline = 5;
+  string summary = 6;
+}
+
+// A build job event on a thread or the buildq topic.
+message BuildJobPayload {
+  BuildJob job = 1;
+  int32 position = 2;
+  optional int64 eta_at = 3;
+  Route route = 4;
+  // build.job.progress.
+  optional int32 percent = 5;
+  string label = 6;
+  // build.job.ended.
+  string summary = 7;
+}
+
+// A branch lock event.
+message LockPayload {
+  string resource = 1;
+  string holder_turn_id = 2;
+  int64 fencing_token = 3;
+  string waiting_turn_id = 4;
+}
+
+// A side effect event.
+message SideEffectPayload {
+  SideEffect side_effect = 1;
+}
+
+// The catch-up card changed.
+message CatchUpPayload {
+  CatchUpCard card = 1;
+}
+
+// Reactions on a message changed.
+message ReactionChanged {
+  string message_id = 1;
+  repeated Reaction reactions = 2;
+}
+
+// A decision was pinned.
+message DecisionPayload {
+  Decision decision = 1;
+}
+
+// A thread changed (renamed, status, moved, list row).
+message ThreadPayload {
+  Thread thread = 1;
+}
+
+// A thread was interrupted by a hub restart (Part 11.4).
+message ThreadInterrupted {
+  string thread_id = 1;
+  repeated string confirmed = 2;
+  repeated string uncertain = 3;
+}
+
+// A release sign-off card.
+message SignOffPayload {
+  SignOffRequest request = 1;
+}
+
+// A backlog item changed.
+message BacklogPayload {
+  BacklogItem item = 1;
+}
+
+// A board card moved.
+message BoardCardPayload {
+  BoardCard card = 1;
+}
+
+// A daily log entry was added.
+message DailyLogPayload {
+  DailyLogEntry entry = 1;
+}
+
+// The queue order or the running job changed.
+message BuildqChanged {
+  repeated BuildJob jobs = 1;
+  QueueStatus status = 2;
+}
+
+// A job was routed (R16; route values include `cloud:<runner>`).
+message BuildJobRouted {
+  string job_id = 1;
+  Route route = 2;
+  string node = 3;
+  bool node_required = 4;
+}
+
+// "Run heavy jobs now" started.
+message ManualWindowPayload {
+  ManualWindow manual_window = 1;
+}
+
+// Log bytes of a job.
+message JobLogPayload {
+  string job_id = 1;
+  int64 offset = 2;
+  bytes data = 3;
+}
+
+// A new privacy notice version was published.
+message PrivacyNoticePublished {
+  int32 version = 1;
+}
+
+// An alert was routed or escalated to this member.
+message AlertRouted {
+  string alert_id = 1;
+  int32 escalation_level = 2;
+}
+
+// A list changed; the client refreshes it.
+message ListChanged {
+  int32 count = 1;
+}
+
+// Feature flags changed.
+message FlagsChanged {
+  map<string, bool> flags = 1;
+}
+
+// A notification was added or changed.
+message NotificationPayload {
+  Notification notification = 1;
+}
+
+// The hub profile changed.
+message HubProfilePayload {
+  HubProfile profile = 1;
+}
+
+// The memory or disk guard changed level.
+message HubGuard {
+  // `memory` or `disk`.
+  string guard = 1;
+  string level = 2;
+  string detail = 3;
+}
+
+// The exclusive window was entered or left (v5), or "Run heavy jobs now" started.
+message HubWindowPayload {
+  WindowStatus window = 1;
+  string manual_by = 2;
+  optional int64 manual_at = 3;
+}
+
+// A build node changed state (with wizard checks and health).
+message NodeStatePayload {
+  BuildNode node = 1;
+}
+
+// A scheduled job was missed.
+message ScheduleMissed {
+  MissedJobRef job = 1;
+}
+
+// Reference to a missed scheduled job.
+message MissedJobRef {
+  string job = 1;
+  int64 due_at = 2;
+  string reason = 3;
+}
+
+// An alert event; a deduplicated repeat of `alert.raised` keeps the id with a higher count.
+message AlertPayload {
+  Alert alert = 1;
+  string by = 2;
+  ClientKind client_kind = 3;
+  AlertCounts open_counts = 4;
+}
+
+// The on-duty pair changed.
+message OnDutyChanged {
+  string roster_id = 1;
+  OnDutyNow on_duty = 2;
+}
+
+// A member lifecycle event.
+message MemberPayload {
+  Member member = 1;
+  string by = 2;
+}
+
+// A role was granted or revoked.
+message RolePayload {
+  RoleGrant grant = 1;
+  string by = 2;
+}
+
+// An ownership transfer event.
+message OwnershipPayload {
+  OwnershipTransfer transfer = 1;
+}
+
+// A handover event.
+message HandoverPayload {
+  string handover_id = 1;
+  string member_id = 2;
+  HandoverItem item = 3;
+  int32 open_items = 4;
+}
+
+// A two-person request event.
+message TwoPersonPayload {
+  TwoPersonRequest request = 1;
+}
+
+// The exclusive window setting changed.
+message WindowChanged {
+  ExclusiveWindowSetting setting = 1;
+  int64 version = 2;
+  string by = 3;
+  // Re-derived window-relative schedule times (R12).
+  map<string, string> derived_times = 4;
+}
+
+// Archive remote push, lag and target health.
+message StorageStatus {
+  ArchiveRemoteStatus archive_status = 1;
+  optional int64 last_push_at = 2;
+  optional int64 lag_seconds = 3;
+  repeated BackupTarget targets = 4;
+}
+
+// Progress or result of an async test.
+message TestPayload {
+  string test_id = 1;
+  // `archive_remote`, `backup_target`, `backup_test`, `restore_test`, `cloud_runner`, `devinfo_remote`,
+  // `windows_signing`, `developer_account`.
+  string kind = 2;
+  string subject_id = 3;
+  TestResult result = 4;
+}
+
+// A cloud runner changed.
+message CloudRunnerPayload {
+  CloudRunner runner = 1;
+}
+
+// A setting changed (old and new value).
+message SettingChanged {
+  string key = 1;
+  SettingScope scope = 2;
+  string old_json = 3;
+  string new_json = 4;
+  int64 version = 5;
+  string by = 6;
+}
+
+// A member acknowledged the privacy notice.
+message PrivacyAcked {
+  string member_id = 1;
+  int32 version = 2;
+  string client = 3;
+  string device_id = 4;
+}
+
+// The Windows signing provider changed.
+message WindowsProviderPayload {
+  WindowsSigningProvider provider = 1;
+  string by = 2;
+}
+
+// A developer account event.
+message DeveloperAccountPayload {
+  DeveloperAccount account = 1;
+}
+
+// A devinfo remote event.
+message DevinfoRemotePayload {
+  DevinfoRemote remote = 1;
+}
+
+// A checklist event.
+message ChecklistPayload {
+  ChecklistRun run = 1;
+}
+
+// A signing job decrypted or cleaned up.
+message SigningEventPayload {
+  SigningEvent event = 1;
+}
+
+// A credential crossed an expiry level.
+message SigningExpiryAlert {
+  CredentialExpiry credential = 1;
+}
+
+// Team numbers changed.
+message TeamChanged {
+  string date = 1;
+}

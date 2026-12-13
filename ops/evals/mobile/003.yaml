@@ -1,0 +1,15 @@
+id: "mobile-003"
+project_type: "mobile"
+title: "iOS biometric re-authentication for emergency actions"
+prompt: "Require Face ID or device passcode challenge before acknowledging a critical alert or pausing build queue on P18."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter EmergencyReauthTests"
+  must_change_globs:
+    - "apple/GuildHall/Features/Admin/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

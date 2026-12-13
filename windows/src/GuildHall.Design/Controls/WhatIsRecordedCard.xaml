@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GuildHall.Design.Controls.WhatIsRecordedCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:GuildHall.Design.Controls">
+
+    <Border Style="{StaticResource GhCardBorderStyle}">
+        <StackPanel Spacing="12">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Name="TitleText"
+                    Grid.Column="0"
+                    Style="{StaticResource GhHeadlineTextStyle}"
+                    VerticalAlignment="Center" />
+                <controls:StatusChip
+                    x:Name="ActiveTimeChip"
+                    Grid.Column="1"
+                    IconKey="GhIconCheckCirclePath" />
+                <controls:StatusChip
+                    x:Name="CrashStateChip"
+                    Grid.Column="2"
+                    IconKey="GhIconDiagnosticsPath" />
+            </Grid>
+
+            <TextBlock
+                x:Name="LiveNoticeSummaryText"
+                Style="{StaticResource GhBodyCompactTextStyle}"
+                Visibility="Collapsed" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource GhSecondaryCardBorderStyle}">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="RecordedHeadingText" Style="{StaticResource GhLabelTextStyle}" />
+                        <ItemsControl x:Name="RecordedItemsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock
+                                        Style="{StaticResource GhBodyCompactTextStyle}"
+                                        Margin="0,0,0,4"
+                                        Text="{x:Bind}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource GhSecondaryCardBorderStyle}">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="NeverHeadingText" Style="{StaticResource GhLabelTextStyle}" />
+                        <ItemsControl x:Name="NeverItemsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock
+                                        Style="{StaticResource GhBodyCompactTextStyle}"
+                                        Margin="0,0,0,4"
+                                        Text="{x:Bind}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock
+                x:Name="AckedFootnoteText"
+                Style="{StaticResource GhCaptionTextStyle}"
+                Visibility="Collapsed" />
+        </StackPanel>
+    </Border>
+
+</UserControl>

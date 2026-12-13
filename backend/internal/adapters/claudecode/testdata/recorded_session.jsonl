@@ -1,0 +1,11 @@
+{"type":"system","subtype":"init","session_id":"cc_rec_01","model":"claude-sonnet-4-6","tools":["Read","Edit","Bash","TodoWrite"]}
+{"type":"stream_event","session_id":"cc_rec_01","event":{"type":"message_start","message":{"id":"msg_rec_1","model":"claude-sonnet-4-6"}}}
+{"type":"stream_event","session_id":"cc_rec_01","event":{"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"Checking project layout and test failure."}}}
+{"type":"stream_event","session_id":"cc_rec_01","event":{"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Investigating the build error..."}}}
+{"type":"assistant","session_id":"cc_rec_01","message":{"id":"msg_rec_1","role":"assistant","content":[{"type":"tool_use","id":"toolu_todo","name":"TodoWrite","input":{"todos":[{"content":"Inspect handler.go","status":"completed"},{"content":"Fix nil pointer","status":"in_progress"},{"content":"Run go test","status":"pending"}]}},{"type":"tool_use","id":"toolu_edit","name":"Edit","input":{"file_path":"internal/api/handler.go","old_string":"a","new_string":"b"}}]}}
+{"type":"user","session_id":"cc_rec_01","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_todo","content":"ok","is_error":false},{"type":"tool_result","tool_use_id":"toolu_edit","content":"Updated internal/api/handler.go","is_error":false}]}}
+{"type":"assistant","session_id":"cc_rec_01","message":{"id":"msg_rec_2","role":"assistant","content":[{"type":"tool_use","id":"toolu_bash","name":"Bash","input":{"command":"go test ./internal/api/..."}}]}}
+{"type":"user","session_id":"cc_rec_01","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_bash","content":"ok  \tinternal/api\t0.14s\n","is_error":false,"exit_code":0}]}}
+{"type":"future_claude_telemetry","session_id":"cc_rec_01","metric":"experimental_latency_ms","value":42}
+{"type":"assistant","session_id":"cc_rec_01","message":{"id":"msg_rec_3","role":"assistant","content":[{"type":"text","text":"Fixed handler.go and verified tests pass."}]}}
+{"type":"result","subtype":"success","session_id":"cc_rec_01","is_error":false,"duration_ms":250,"num_turns":1,"result":"Fixed handler.go and verified tests pass.","total_cost_usd":0.0035,"usage":{"input_tokens":500,"cache_read_input_tokens":100,"output_tokens":120}}

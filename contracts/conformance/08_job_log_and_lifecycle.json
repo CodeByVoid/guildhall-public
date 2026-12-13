@@ -1,0 +1,413 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "08_job_log_and_lifecycle",
+  "description": "Single build job topic: initial JobSnapshot with tail bytes, contiguous job.log append, overlapping reconnect log chunk deduplication, progress update, and unsigned Windows MSIX artifact completion (R45).",
+  "topic": "job:job_01J00000000000000000000042",
+  "topic_kind": "job",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Initial job snapshot with 16 bytes of log tail starting at offset 0",
+      "frame": {
+        "snapshot": {
+          "job": {
+            "job": {
+              "enqueuedAt": "1797120000000",
+              "id": "job_01J00000000000000000000042",
+              "kind": "JOB_KIND_WINDOWS",
+              "projectId": "prj_01J00000000000000000000001",
+              "resourceClass": "RESOURCE_CLASS_HEAVY",
+              "startedAt": "1797120000500",
+              "state": "JOB_STATE_RUNNING",
+              "threadId": "thr_01J00000000000000000000001",
+              "title": "Build Windows MSIX"
+            },
+            "logTail": "PT0+IGJ1aWxkIHN0YXJ0Cg=="
+          },
+          "seq": "1",
+          "topic": "job:job_01J00000000000000000000042"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "job": {
+          "app_key": "",
+          "artifacts": [],
+          "build_number": null,
+          "channel": "",
+          "cmd": "",
+          "cwd_rel": "",
+          "end_reason": "",
+          "ended_at": null,
+          "enqueued_at": 1797120000000,
+          "eta_at": null,
+          "exit_code": null,
+          "heavy_type": "",
+          "id": "job_01J00000000000000000000042",
+          "initiator_id": "",
+          "kind": "JOB_KIND_WINDOWS",
+          "manual_window": null,
+          "needs_signing": false,
+          "node_id": "",
+          "node_name": "",
+          "node_required": false,
+          "position": 0,
+          "priority": "JOB_PRIORITY_UNSPECIFIED",
+          "progress_label": "",
+          "progress_percent": null,
+          "project_id": "prj_01J00000000000000000000001",
+          "ran_on": "",
+          "replaced_by": "",
+          "requires": [],
+          "resource_class": "RESOURCE_CLASS_HEAVY",
+          "retry_of": "",
+          "route": null,
+          "signed_with": null,
+          "src_commit": "",
+          "started_at": 1797120000500,
+          "state": "JOB_STATE_RUNNING",
+          "summary": "",
+          "thread_id": "thr_01J00000000000000000000001",
+          "timeout_s": 0,
+          "title": "Build Windows MSIX",
+          "turn_id": "",
+          "waiting_reason": ""
+        },
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "log_next_offset": 16,
+        "log_offset": 0,
+        "log_tail_base64": "PT0+IGJ1aWxkIHN0YXJ0Cg==",
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "job:job_01J00000000000000000000042"
+      }
+    },
+    {
+      "step": 2,
+      "comment": "Contiguous job.log chunk at offset 16",
+      "frame": {
+        "event": {
+          "at": "1797120001000",
+          "jobLog": {
+            "data": "ZG90bmV0IGJ1aWxkIE9LCg==",
+            "jobId": "job_01J00000000000000000000042",
+            "offset": "16"
+          },
+          "seq": "2",
+          "topic": "job:job_01J00000000000000000000042",
+          "type": "job.log"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "job": {
+          "app_key": "",
+          "artifacts": [],
+          "build_number": null,
+          "channel": "",
+          "cmd": "",
+          "cwd_rel": "",
+          "end_reason": "",
+          "ended_at": null,
+          "enqueued_at": 1797120000000,
+          "eta_at": null,
+          "exit_code": null,
+          "heavy_type": "",
+          "id": "job_01J00000000000000000000042",
+          "initiator_id": "",
+          "kind": "JOB_KIND_WINDOWS",
+          "manual_window": null,
+          "needs_signing": false,
+          "node_id": "",
+          "node_name": "",
+          "node_required": false,
+          "position": 0,
+          "priority": "JOB_PRIORITY_UNSPECIFIED",
+          "progress_label": "",
+          "progress_percent": null,
+          "project_id": "prj_01J00000000000000000000001",
+          "ran_on": "",
+          "replaced_by": "",
+          "requires": [],
+          "resource_class": "RESOURCE_CLASS_HEAVY",
+          "retry_of": "",
+          "route": null,
+          "signed_with": null,
+          "src_commit": "",
+          "started_at": 1797120000500,
+          "state": "JOB_STATE_RUNNING",
+          "summary": "",
+          "thread_id": "thr_01J00000000000000000000001",
+          "timeout_s": 0,
+          "title": "Build Windows MSIX",
+          "turn_id": "",
+          "waiting_reason": ""
+        },
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "log_next_offset": 32,
+        "log_offset": 0,
+        "log_tail_base64": "PT0+IGJ1aWxkIHN0YXJ0CmRvdG5ldCBidWlsZCBPSwo=",
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "job:job_01J00000000000000000000042"
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Overlapping job.log chunk starting at offset 28 appends only new suffix bytes",
+      "frame": {
+        "event": {
+          "at": "1797120001500",
+          "jobLog": {
+            "data": "IE9LCnBhY2thZ2VkIE1TSVgK",
+            "jobId": "job_01J00000000000000000000042",
+            "offset": "28"
+          },
+          "seq": "3",
+          "topic": "job:job_01J00000000000000000000042",
+          "type": "job.log"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "job": {
+          "app_key": "",
+          "artifacts": [],
+          "build_number": null,
+          "channel": "",
+          "cmd": "",
+          "cwd_rel": "",
+          "end_reason": "",
+          "ended_at": null,
+          "enqueued_at": 1797120000000,
+          "eta_at": null,
+          "exit_code": null,
+          "heavy_type": "",
+          "id": "job_01J00000000000000000000042",
+          "initiator_id": "",
+          "kind": "JOB_KIND_WINDOWS",
+          "manual_window": null,
+          "needs_signing": false,
+          "node_id": "",
+          "node_name": "",
+          "node_required": false,
+          "position": 0,
+          "priority": "JOB_PRIORITY_UNSPECIFIED",
+          "progress_label": "",
+          "progress_percent": null,
+          "project_id": "prj_01J00000000000000000000001",
+          "ran_on": "",
+          "replaced_by": "",
+          "requires": [],
+          "resource_class": "RESOURCE_CLASS_HEAVY",
+          "retry_of": "",
+          "route": null,
+          "signed_with": null,
+          "src_commit": "",
+          "started_at": 1797120000500,
+          "state": "JOB_STATE_RUNNING",
+          "summary": "",
+          "thread_id": "thr_01J00000000000000000000001",
+          "timeout_s": 0,
+          "title": "Build Windows MSIX",
+          "turn_id": "",
+          "waiting_reason": ""
+        },
+        "last_outcome": "applied",
+        "last_seq": 3,
+        "log_next_offset": 46,
+        "log_offset": 0,
+        "log_tail_base64": "PT0+IGJ1aWxkIHN0YXJ0CmRvdG5ldCBidWlsZCBPSwpwYWNrYWdlZCBNU0lYCg==",
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "job:job_01J00000000000000000000042"
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Job progress reaches 90%",
+      "frame": {
+        "event": {
+          "at": "1797120002000",
+          "buildJobProgress": {
+            "label": "Uploading MSIX artifact",
+            "percent": 90
+          },
+          "seq": "4",
+          "topic": "job:job_01J00000000000000000000042",
+          "type": "build.job.progress"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "job": {
+          "app_key": "",
+          "artifacts": [],
+          "build_number": null,
+          "channel": "",
+          "cmd": "",
+          "cwd_rel": "",
+          "end_reason": "",
+          "ended_at": null,
+          "enqueued_at": 1797120000000,
+          "eta_at": null,
+          "exit_code": null,
+          "heavy_type": "",
+          "id": "job_01J00000000000000000000042",
+          "initiator_id": "",
+          "kind": "JOB_KIND_WINDOWS",
+          "manual_window": null,
+          "needs_signing": false,
+          "node_id": "",
+          "node_name": "",
+          "node_required": false,
+          "position": 0,
+          "priority": "JOB_PRIORITY_UNSPECIFIED",
+          "progress_label": "Uploading MSIX artifact",
+          "progress_percent": 90,
+          "project_id": "prj_01J00000000000000000000001",
+          "ran_on": "",
+          "replaced_by": "",
+          "requires": [],
+          "resource_class": "RESOURCE_CLASS_HEAVY",
+          "retry_of": "",
+          "route": null,
+          "signed_with": null,
+          "src_commit": "",
+          "started_at": 1797120000500,
+          "state": "JOB_STATE_RUNNING",
+          "summary": "",
+          "thread_id": "thr_01J00000000000000000000001",
+          "timeout_s": 0,
+          "title": "Build Windows MSIX",
+          "turn_id": "",
+          "waiting_reason": ""
+        },
+        "last_outcome": "applied",
+        "last_seq": 4,
+        "log_next_offset": 46,
+        "log_offset": 0,
+        "log_tail_base64": "PT0+IGJ1aWxkIHN0YXJ0CmRvdG5ldCBidWlsZCBPSwpwYWNrYWdlZCBNU0lYCg==",
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "job:job_01J00000000000000000000042"
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Job finishes with unsigned Windows label (R45 provider none)",
+      "frame": {
+        "event": {
+          "at": "1797120003000",
+          "buildJobEnded": {
+            "job": {
+              "artifacts": [
+                {
+                  "name": "GuildHall-1.0.42.msix",
+                  "retentionClass": "release",
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "sizeBytes": "24117248"
+                }
+              ],
+              "endedAt": "1797120003000",
+              "enqueuedAt": "1797120000000",
+              "exitCode": 0,
+              "id": "job_01J00000000000000000000042",
+              "kind": "JOB_KIND_WINDOWS",
+              "projectId": "prj_01J00000000000000000000001",
+              "ranOn": "node: Win-Builder-01",
+              "signedWith": {
+                "appKey": "guildhall-win",
+                "label": "unsigned",
+                "method": "none"
+              },
+              "startedAt": "1797120000500",
+              "state": "JOB_STATE_SUCCEEDED",
+              "threadId": "thr_01J00000000000000000000001",
+              "title": "Build Windows MSIX"
+            },
+            "summary": "MSIX built (Unsigned)"
+          },
+          "seq": "5",
+          "topic": "job:job_01J00000000000000000000042",
+          "type": "build.job.ended"
+        }
+      },
+      "expect_state": {
+        "has_snapshot": true,
+        "job": {
+          "app_key": "",
+          "artifacts": [
+            {
+              "name": "GuildHall-1.0.42.msix",
+              "retention_class": "release",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "size_bytes": 24117248
+            }
+          ],
+          "build_number": null,
+          "channel": "",
+          "cmd": "",
+          "cwd_rel": "",
+          "end_reason": "",
+          "ended_at": 1797120003000,
+          "enqueued_at": 1797120000000,
+          "eta_at": null,
+          "exit_code": 0,
+          "heavy_type": "",
+          "id": "job_01J00000000000000000000042",
+          "initiator_id": "",
+          "kind": "JOB_KIND_WINDOWS",
+          "manual_window": null,
+          "needs_signing": false,
+          "node_id": "",
+          "node_name": "",
+          "node_required": false,
+          "position": 0,
+          "priority": "JOB_PRIORITY_UNSPECIFIED",
+          "progress_label": "",
+          "progress_percent": null,
+          "project_id": "prj_01J00000000000000000000001",
+          "ran_on": "node: Win-Builder-01",
+          "replaced_by": "",
+          "requires": [],
+          "resource_class": "RESOURCE_CLASS_UNSPECIFIED",
+          "retry_of": "",
+          "route": null,
+          "signed_with": {
+            "app_key": "guildhall-win",
+            "devinfo_commit": "",
+            "label": "unsigned",
+            "method": "none"
+          },
+          "src_commit": "",
+          "started_at": 1797120000500,
+          "state": "JOB_STATE_SUCCEEDED",
+          "summary": "MSIX built (Unsigned)",
+          "thread_id": "thr_01J00000000000000000000001",
+          "timeout_s": 0,
+          "title": "Build Windows MSIX",
+          "turn_id": "",
+          "waiting_reason": ""
+        },
+        "last_outcome": "applied",
+        "last_seq": 5,
+        "log_next_offset": 46,
+        "log_offset": 0,
+        "log_tail_base64": "PT0+IGJ1aWxkIHN0YXJ0CmRvdG5ldCBidWlsZCBPSwpwYWNrYWdlZCBNU0lYCg==",
+        "needs_resync": false,
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "topic": "job:job_01J00000000000000000000042"
+      }
+    }
+  ]
+}

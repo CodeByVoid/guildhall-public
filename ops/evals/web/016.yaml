@@ -1,0 +1,15 @@
+id: "web-016"
+project_type: "web"
+title: "Unlimited budget clean display"
+prompt: "Show Unlimited beside monthly spend when budget cap is null and hide all progress bars or warning banners."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- budgets-unlimited"
+  must_change_globs:
+    - "web/src/features/budgets/**/*.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

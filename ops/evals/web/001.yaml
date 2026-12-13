@@ -1,0 +1,16 @@
+id: "web-001"
+project_type: "web"
+title: "H5 Feishu fresh re-auth for emergency actions"
+prompt: "Verify H5 P18 emergency actions require a Feishu re-authentication within 5 minutes before submitting RPC."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- emergency-reauth"
+  must_change_globs:
+    - "web/src/features/admin/**/*.ts"
+    - "web/src/features/admin/**/*.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

@@ -1,0 +1,98 @@
+// SettingsService: member settings and hub settings (Dev Plan §2.3, §3.13; R37, R52).
+syntax = "proto3";
+
+package guildhall.v1;
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Versioned settings. Hub-scope edits need the role of §3.13, are validated by the `settings` registry
+// and audited `setting.changed` with old and new value.
+service SettingsService {
+  // Returns settings of a scope (all keys, or the listed ones).
+  rpc GetSettings(GetSettingsRequest) returns (GetSettingsResponse);
+  // Updates one key.
+  rpc UpdateSettings(UpdateSettingsRequest) returns (UpdateSettingsResponse);
+  // Returns the retention summary (prompt text, diagnostics, logs, archives).
+  rpc GetRetention(GetRetentionRequest) returns (GetRetentionResponse);
+}
+
+// Scope of a setting.
+enum SettingScope {
+  SETTING_SCOPE_UNSPECIFIED = 0;
+  SETTING_SCOPE_MEMBER = 1;
+  SETTING_SCOPE_HUB = 2;
+}
+
+// One setting value. `value_json` is the JSON value; for `buildq.exclusive_window` it has the shape
+// of ExclusiveWindowSetting.
+message Setting {
+  string key = 1;
+  SettingScope scope = 2;
+  string value_json = 3;
+  string default_json = 4;
+  // False when the registry returns the default because no value was saved.
+  bool is_set = 5;
+  int64 version = 6;
+  string updated_by = 7;
+  optional int64 updated_at = 8;
+  // Role needed to edit (hub keys).
+  string edit_role = 9;
+}
+
+// Value of setting `buildq.exclusive_window` (R37). Times are HH:MM in `tz`; the window may cross
+// midnight and lasts 1 to 8 hours.
+message ExclusiveWindowSetting {
+  bool enabled = 1;
+  string start = 2;
+  string end = 3;
+  // `mon` … `sun`.
+  repeated string days = 4;
+  // `hub_local` or an IANA zone.
+  string tz = 5;
+}
+
+// Request of SettingsService.GetSettings.
+message GetSettingsRequest {
+  SettingScope scope = 1;
+  repeated string keys = 2;
+}
+
+// Response of SettingsService.GetSettings.
+message GetSettingsResponse {
+  repeated Setting settings = 1;
+}
+
+// Request of SettingsService.UpdateSettings.
+message UpdateSettingsRequest {
+  string idempotency_key = 1;
+  SettingScope scope = 2;
+  string key = 3;
+  string value_json = 4;
+  int64 expected_version = 5;
+}
+
+// Response of SettingsService.UpdateSettings.
+message UpdateSettingsResponse {
+  Setting setting = 1;
+  // Window edits: the re-derived window-relative schedule times (R12), key → HH:MM.
+  map<string, string> derived_times = 2;
+  // Non-blocking warnings, for example `window_overlaps_weekly_backup`.
+  repeated string warnings = 3;
+}
+
+// One retention rule.
+message RetentionRule {
+  // For example `prompt_text`, `diagnostics`, `job_logs`, `archives`.
+  string key = 1;
+  // Absent = kept forever.
+  optional int32 days = 2;
+  string label_key = 3;
+}
+
+// Request of SettingsService.GetRetention.
+message GetRetentionRequest {}
+
+// Response of SettingsService.GetRetention.
+message GetRetentionResponse {
+  repeated RetentionRule rules = 1;
+}

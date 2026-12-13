@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildhall.local/schema/environments.schema.json",
+  "title": "Guild Hall devinfo environments registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["environments"],
+  "properties": {
+    "environments": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "dev": { "$ref": "#/$defs/envConfig" },
+        "staging": { "$ref": "#/$defs/envConfig" },
+        "prod": { "$ref": "#/$defs/envConfig" }
+      }
+    }
+  },
+  "$defs": {
+    "envConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_base_url", "push_environment", "store_track"],
+      "properties": {
+        "api_base_url": { "type": "string", "pattern": "^https://.+$" },
+        "push_environment": { "enum": ["development", "production"] },
+        "firebase_project_id": { "type": "string", "minLength": 1 },
+        "store_track": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "apple": { "type": "string", "minLength": 1 },
+                "android": { "type": "string", "minLength": 1 },
+                "windows": { "type": "string", "minLength": 1 }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

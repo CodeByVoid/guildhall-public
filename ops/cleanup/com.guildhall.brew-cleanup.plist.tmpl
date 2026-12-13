@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Guild Hall Homebrew cache clean-up LaunchAgent (Master Plan 12.4, Part 20 C21; Dev Plan §5.2).
+  Installed under the hubadmin account (/Users/hubadmin/Library/LaunchAgents/com.guildhall.brew-cleanup.plist)
+  because the guildhall service user cannot write Homebrew paths.
+  Triggered either on the weekly Sunday schedule or asynchronously when guildd writes the trigger file
+  ($GH/run/brew-cleanup.trigger) during a Level 2/3 clean-up pass.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.guildhall.brew-cleanup</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>{{.ScriptPath}}</string>
+		<string>{{.TriggerPath}}</string>
+	</array>
+	<key>WatchPaths</key>
+	<array>
+		<string>{{.TriggerPath}}</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Weekday</key>
+		<integer>0</integer>
+		<key>Hour</key>
+		<integer>3</integer>
+		<key>Minute</key>
+		<integer>30</integer>
+	</dict>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>Nice</key>
+	<integer>10</integer>
+	<key>StandardOutPath</key>
+	<string>{{.StdOutPath}}</string>
+	<key>StandardErrorPath</key>
+	<string>{{.StdErrPath}}</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+	</dict>
+</dict>
+</plist>

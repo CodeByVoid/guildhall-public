@@ -1,0 +1,15 @@
+id: "mobile-013"
+project_type: "mobile"
+title: "Deep link guildhall:// alert routing"
+prompt: "Parse guildhall://admin/p18/alerts/<id> and navigate directly to the alert detail sheet after session hydration."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "swift test --filter DeepLinkRouterTests"
+  must_change_globs:
+    - "apple/GuildKit/Sources/Navigation/**/*.swift"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

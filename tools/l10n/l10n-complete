@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Runs the WP-230 v6 localization completeness, glossary, placeholder, null-budget,
+# privacy-notice, and literal clock-time lint suite across the master catalog,
+# all clients (Apple, Android, Web, Windows), and Feishu card templates.
+#
+# Spec: Dev Plan §14.3, WP-230 (steps 1-9); Master Plan Part 20 C35, R22, R37, R46, R50, V6-6, Q6.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TARGET_ROOT="${ROOT}"
+EXTRA_ARGS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --root)
+      TARGET_ROOT="$2"
+      shift 2
+      ;;
+    --root=*)
+      TARGET_ROOT="${1#*=}"
+      shift
+      ;;
+    -*)
+      EXTRA_ARGS+=("$1")
+      shift
+      ;;
+    *)
+      TARGET_ROOT="$1"
+      shift
+      ;;
+  esac
+done
+
+# Resolve relative --root paths against caller's working directory before cd'ing into i18n/gen/.
+if [[ "${TARGET_ROOT}" != /* ]]; then
+  TARGET_ROOT="$(pwd)/${TARGET_ROOT}"
+fi
+
+cd "${ROOT}/i18n/gen"
+if command -v go >/dev/null 2>&1; then
+  exec go run . complete --root "${TARGET_ROOT}" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}
+else
+  exec mise exec -- go run . complete --root "${TARGET_ROOT}" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}
+fi

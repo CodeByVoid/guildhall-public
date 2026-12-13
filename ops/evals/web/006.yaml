@@ -1,0 +1,15 @@
+id: "web-006"
+project_type: "web"
+title: "Bilingual en and zh-Hans locale switching"
+prompt: "Switch UI copy cleanly between en and zh-Hans using generated catalog without untranslated fallback keys."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- i18n-locale"
+  must_change_globs:
+    - "web/src/i18n/**/*.ts"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

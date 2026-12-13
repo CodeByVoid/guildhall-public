@@ -1,0 +1,105 @@
+// NotificationService: inbox P30 and notification preferences (Dev Plan §2.3; Master Plan C35).
+syntax = "proto3";
+
+package guildhall.v1;
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// The caller's notifications.
+service NotificationService {
+  // Lists notifications.
+  rpc List(NotificationServiceListRequest) returns (NotificationServiceListResponse);
+  // Marks notifications read.
+  rpc MarkRead(MarkReadRequest) returns (MarkReadResponse);
+  // Marks every notification read.
+  rpc MarkAllRead(MarkAllReadRequest) returns (MarkAllReadResponse);
+  // Updates notification preferences.
+  rpc UpdatePreferences(UpdatePreferencesRequest) returns (UpdatePreferencesResponse);
+  // (C35, v5) One-line preview for a push extension; never private-thread text.
+  rpc GetPreview(GetPreviewRequest) returns (GetPreviewResponse);
+}
+
+// Notification state.
+enum NotificationState {
+  NOTIFICATION_STATE_UNSPECIFIED = 0;
+  NOTIFICATION_STATE_UNREAD = 1;
+  NOTIFICATION_STATE_READ = 2;
+  // Held by the focus status until `held_until`.
+  NOTIFICATION_STATE_HELD = 3;
+}
+
+// A notification (table `notification`).
+message Notification {
+  string id = 1;
+  // For example `tag`, `needs_input`, `job_ended`, `signoff`, `alert_routed`.
+  string kind = 2;
+  string ref = 3;
+  NotificationState state = 4;
+  optional int64 held_until = 5;
+  int64 at = 6;
+  string title_key = 7;
+  map<string, string> params = 8;
+  string link = 9;
+}
+
+// Per-kind delivery preference.
+message NotificationPreference {
+  string kind = 1;
+  bool push = 2;
+  bool feishu = 3;
+  bool in_app = 4;
+}
+
+// Request of NotificationService.List.
+message NotificationServiceListRequest {
+  repeated NotificationState state = 1;
+  string page_token = 2;
+}
+
+// Response of NotificationService.List.
+message NotificationServiceListResponse {
+  repeated Notification notifications = 1;
+  int32 unread = 2;
+  string next_page_token = 3;
+  repeated NotificationPreference preferences = 4;
+}
+
+// Request of NotificationService.MarkRead.
+message MarkReadRequest {
+  string idempotency_key = 1;
+  repeated string ids = 2;
+}
+
+// Response of NotificationService.MarkRead.
+message MarkReadResponse {
+  int32 unread = 1;
+}
+
+// Request of NotificationService.MarkAllRead.
+message MarkAllReadRequest {
+  string idempotency_key = 1;
+}
+
+// Response of NotificationService.MarkAllRead.
+message MarkAllReadResponse {}
+
+// Request of NotificationService.UpdatePreferences.
+message UpdatePreferencesRequest {
+  string idempotency_key = 1;
+  repeated NotificationPreference preferences = 2;
+}
+
+// Response of NotificationService.UpdatePreferences.
+message UpdatePreferencesResponse {
+  repeated NotificationPreference preferences = 1;
+}
+
+// Request of NotificationService.GetPreview.
+message GetPreviewRequest {
+  string notification_id = 1;
+}
+
+// Response of NotificationService.GetPreview.
+message GetPreviewResponse {
+  string line = 1;
+}

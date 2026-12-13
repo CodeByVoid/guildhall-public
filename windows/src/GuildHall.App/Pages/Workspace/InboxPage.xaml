@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GuildHall.App.Pages.Workspace.InboxPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:GuildHall.Design.Controls"
+    xmlns:ws="using:GuildHall.App.Pages.Workspace">
+
+    <ScrollViewer Background="{ThemeResource GhSurfaceCanvasBrush}" Padding="{StaticResource GhPaddingS6}">
+        <StackPanel Spacing="16" MaxWidth="1120">
+            <!-- Header -->
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleText" Style="{StaticResource GhTitleLargeTextStyle}" />
+                    <design:StatusChip x:Name="UnreadChip" Tone="Warning" IconKey="GhIconInboxPath" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="MarkAllReadButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnMarkAllReadClicked" />
+                    <Button x:Name="RefreshButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnRefreshClicked" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Filter Tabs -->
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="TabAllButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnTabAllClicked" />
+                <Button x:Name="TabApprovalsButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnTabApprovalsClicked" />
+                <Button x:Name="TabMentionsButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnTabMentionsClicked" />
+                <Button x:Name="TabHandoversButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnTabHandoversClicked" />
+                <Button x:Name="TabUnreadButton" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnTabUnreadClicked" />
+            </StackPanel>
+
+            <!-- Error Banner -->
+            <Border
+                x:Name="ErrorBannerBorder"
+                Visibility="Collapsed"
+                Background="{ThemeResource GhStatusCriticalTintBrush}"
+                BorderBrush="{ThemeResource GhStatusCriticalBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource GhRadiusCard}"
+                Padding="{StaticResource GhPaddingS3}">
+                <TextBlock
+                    x:Name="ErrorBannerText"
+                    Style="{StaticResource GhBodyCompactTextStyle}"
+                    Foreground="{ThemeResource GhStatusCriticalBrush}"
+                    TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Pending Hub Ownership Transfer (24h countdown) -->
+            <Border
+                x:Name="OwnershipTransferCard"
+                Visibility="Collapsed"
+                Background="{ThemeResource GhStatusWarningTintBrush}"
+                BorderBrush="{ThemeResource GhStatusWarningBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource GhRadiusCard}"
+                Padding="{StaticResource GhPaddingS4}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock x:Name="OwnershipHeadingText" Style="{StaticResource GhTitleTextStyle}" Foreground="{ThemeResource GhStatusWarningBrush}" />
+                        <TextBlock x:Name="OwnershipDetailText" Style="{StaticResource GhBodyCompactTextStyle}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="OwnershipCountdownText" Style="{StaticResource GhCaptionTextStyle}" />
+                    </StackPanel>
+                    <Button
+                        x:Name="AcceptOwnershipButton"
+                        Grid.Column="1"
+                        Style="{StaticResource GhPrimaryButtonStyle}"
+                        VerticalAlignment="Center"
+                        Click="OnAcceptOwnershipClicked" />
+                </Grid>
+            </Border>
+
+            <!-- Read-only Feishu Red-Line Approvals (Open in Feishu ONLY — ZERO Approve button, R6) -->
+            <Border x:Name="FeishuApprovalsCard" Visibility="Collapsed" Style="{StaticResource GhCardBorderStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="FeishuApprovalsHeadingText" Style="{StaticResource GhTitleTextStyle}" />
+                    <ItemsRepeater x:Name="FeishuApprovalsRepeater">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="8" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="ws:InboxFeishuDisplayRow">
+                                <Border
+                                    Background="{ThemeResource GhAccentAiTintBrush}"
+                                    BorderBrush="{ThemeResource GhAccentAiBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource GhRadiusCard}"
+                                    Padding="{StaticResource GhPaddingS3}">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Spacing="4">
+                                            <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Title}" />
+                                            <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind MetaLine}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button
+                                            Grid.Column="1"
+                                            Style="{StaticResource GhSecondaryButtonStyle}"
+                                            VerticalAlignment="Center"
+                                            Tag="{x:Bind FeishuUrl}"
+                                            Content="{x:Bind OpenInFeishuLabel}"
+                                            Click="OnOpenInFeishuClicked" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </Border>
+
+            <!-- Release Manager Sign-offs (Sign off release / Decline — zero Approve) -->
+            <Border x:Name="SignoffsCard" Visibility="Collapsed" Style="{StaticResource GhCardBorderStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="SignoffsHeadingText" Style="{StaticResource GhTitleTextStyle}" />
+                    <ItemsRepeater x:Name="SignoffsRepeater">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="8" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="ws:InboxSignOffDisplayRow">
+                                <Border
+                                    Background="{ThemeResource GhSurfaceSecondaryBrush}"
+                                    BorderBrush="{ThemeResource GhBorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource GhRadiusCard}"
+                                    Padding="{StaticResource GhPaddingS3}">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Spacing="4">
+                                            <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Title}" />
+                                            <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind Detail}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Visibility="{x:Bind ActionsVisibility}">
+                                            <Button
+                                                Style="{StaticResource GhPrimaryButtonStyle}"
+                                                Tag="{x:Bind RequestId}"
+                                                Content="{x:Bind SignOffLabel}"
+                                                Click="OnSignOffReleaseClicked" />
+                                            <Button
+                                                Style="{StaticResource GhSecondaryButtonStyle}"
+                                                Tag="{x:Bind RequestId}"
+                                                Content="{x:Bind DeclineLabel}"
+                                                Click="OnDeclineReleaseClicked" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </Border>
+
+            <!-- Two-Person Confirmations (R30 non-self check) -->
+            <Border x:Name="TwoPersonCard" Visibility="Collapsed" Style="{StaticResource GhCardBorderStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="TwoPersonHeadingText" Style="{StaticResource GhTitleTextStyle}" />
+                    <ItemsRepeater x:Name="TwoPersonRepeater">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="8" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="ws:InboxTwoPersonDisplayRow">
+                                <Border
+                                    Background="{ThemeResource GhSurfaceSecondaryBrush}"
+                                    BorderBrush="{ThemeResource GhBorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource GhRadiusCard}"
+                                    Padding="{StaticResource GhPaddingS3}">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Spacing="4">
+                                            <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Title}" />
+                                            <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind Detail}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Style="{StaticResource GhCaptionTextStyle}"
+                                                Foreground="{ThemeResource GhStatusWarningBrush}"
+                                                Text="{x:Bind SelfBlockedNotice}"
+                                                Visibility="{x:Bind SelfBlockedVisibility}" />
+                                        </StackPanel>
+                                        <Button
+                                            Grid.Column="1"
+                                            Style="{StaticResource GhPrimaryButtonStyle}"
+                                            VerticalAlignment="Center"
+                                            Tag="{x:Bind RequestId}"
+                                            Content="{x:Bind ConfirmLabel}"
+                                            Visibility="{x:Bind ConfirmVisibility}"
+                                            Click="OnConfirmTwoPersonClicked" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </Border>
+
+            <!-- Handover Checklists -->
+            <Border x:Name="HandoversCard" Visibility="Collapsed" Style="{StaticResource GhCardBorderStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock x:Name="HandoversHeadingText" Style="{StaticResource GhTitleTextStyle}" />
+                    <ItemsRepeater x:Name="HandoversRepeater">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="6" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="ws:InboxHandoverDisplayRow">
+                                <Border
+                                    Background="{ThemeResource GhSurfaceSecondaryBrush}"
+                                    BorderBrush="{ThemeResource GhBorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource GhRadiusTag}"
+                                    Padding="{StaticResource GhPaddingS3}">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Title}" />
+                                        <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind Summary}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </Border>
+
+            <!-- Notification Feed -->
+            <design:FourStateHost x:Name="InboxStateHost" RetryRequested="OnRetryRequested">
+                <design:FourStateHost.BodyContent>
+                    <ItemsRepeater x:Name="NotificationsRepeater">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="8" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="ws:InboxNotificationDisplayRow">
+                                <Border Style="{StaticResource GhCardBorderStyle}">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Spacing="4">
+                                            <TextBlock Style="{StaticResource GhLabelTextStyle}" Text="{x:Bind Title}" />
+                                            <TextBlock Style="{StaticResource GhCaptionTextStyle}" Text="{x:Bind Detail}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <Button
+                                                Style="{StaticResource GhSecondaryButtonStyle}"
+                                                Tag="{x:Bind NotificationId}"
+                                                Content="{x:Bind MarkReadLabel}"
+                                                Visibility="{x:Bind MarkReadVisibility}"
+                                                Click="OnMarkReadClicked" />
+                                            <Button
+                                                Style="{StaticResource GhSecondaryButtonStyle}"
+                                                Tag="{x:Bind NotificationId}"
+                                                Content="{x:Bind OpenLabel}"
+                                                Click="OnOpenNotificationClicked" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </design:FourStateHost.BodyContent>
+            </design:FourStateHost>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

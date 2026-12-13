@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guildhall.local/schema/recipients.schema.json",
+  "title": "Guild Hall devinfo SOPS age recipients",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recipients"],
+  "properties": {
+    "recipients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "age", "role", "added"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+          "age": {
+            "type": "string",
+            "pattern": "^(age1[0-9a-z]{58}|age1yubikey1[0-9a-z]{40,96})$"
+          },
+          "role": { "enum": ["hub", "release_manager", "break_glass", "build_node"] },
+          "member": { "type": "string", "pattern": "^member:[a-z0-9_-]+$" },
+          "holder": { "type": "string", "minLength": 1 },
+          "added": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        }
+      }
+    }
+  }
+}

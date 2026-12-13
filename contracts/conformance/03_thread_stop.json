@@ -1,0 +1,758 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "03_thread_stop",
+  "description": "Turn acquires branch lock, requests Feishu approval and release sign-off, is stopped by a person (TURN_STATE_STOPPED -\u003e THREAD_STATUS_STOPPED -\u003e IDLE), releases lock, and private thread moves to project.",
+  "topic": "thread:thr_01J00000000000000000000003",
+  "topic_kind": "thread",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Snapshot of a private scratch thread",
+      "frame": {
+        "snapshot": {
+          "seq": "1",
+          "thread": {
+            "thread": {
+              "createdAt": "1797120000000",
+              "creatorId": "mem_01J00000000000000000000001",
+              "id": "thr_01J00000000000000000000003",
+              "lastSeq": "1",
+              "status": "THREAD_STATUS_IDLE",
+              "title": "Prepare release 1.2.0",
+              "updatedAt": "1797120000000",
+              "visibility": "THREAD_VISIBILITY_PRIVATE"
+            }
+          },
+          "topic": "thread:thr_01J00000000000000000000003"
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "last_turn": null,
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000003",
+          "last_seq": 1,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Prepare release 1.2.0",
+          "unread": 0,
+          "updated_at": 1797120000000,
+          "visibility": "THREAD_VISIBILITY_PRIVATE",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000003",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 2,
+      "comment": "Turn starts and waits on then acquires branch lock with fencing token",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120001000",
+              "seq": "2",
+              "topic": "thread:thr_01J00000000000000000000003",
+              "turnStarted": {
+                "turn": {
+                  "backend": "codex",
+                  "id": "trn_01J00000000000000000000003",
+                  "initiatorId": "mem_01J00000000000000000000001",
+                  "startedAt": "1797120001000",
+                  "state": "TURN_STATE_RUNNING",
+                  "threadId": "thr_01J00000000000000000000003"
+                }
+              },
+              "type": "turn.started"
+            },
+            {
+              "at": "1797120001200",
+              "lockWaiting": {
+                "fencingToken": "41",
+                "holderTurnId": "trn_01J00000000000000000000000",
+                "resource": "repo:app-ios:branch:release/1.2",
+                "waitingTurnId": "trn_01J00000000000000000000003"
+              },
+              "seq": "3",
+              "topic": "thread:thr_01J00000000000000000000003",
+              "type": "lock.waiting"
+            },
+            {
+              "at": "1797120001500",
+              "lockAcquired": {
+                "fencingToken": "42",
+                "holderTurnId": "trn_01J00000000000000000000003",
+                "resource": "repo:app-ios:branch:release/1.2"
+              },
+              "seq": "4",
+              "topic": "thread:thr_01J00000000000000000000003",
+              "type": "lock.acquired"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 4,
+        "last_turn": null,
+        "locks": [
+          {
+            "fencing_token": 42,
+            "holder_turn_id": "trn_01J00000000000000000000003",
+            "resource": "repo:app-ios:branch:release/1.2",
+            "state": "held",
+            "waiting_turn_id": ""
+          }
+        ],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "codex",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000003",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000003",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000003",
+          "last_seq": 4,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Prepare release 1.2.0",
+          "unread": 0,
+          "updated_at": 1797120001500,
+          "visibility": "THREAD_VISIBILITY_PRIVATE",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000003",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Feishu approval and release sign-off requested then updated",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "approvalRequested": {
+                "approvalId": "apr_01",
+                "category": "store_publish",
+                "deadline": "1797206400000",
+                "feishuInstance": "feishu_inst_99",
+                "state": "pending",
+                "summary": "Publish iOS 1.2.0 to App Store"
+              },
+              "at": "1797120002000",
+              "seq": "5",
+              "topic": "thread:thr_01J00000000000000000000003",
+              "type": "approval.requested"
+            },
+            {
+              "approvalUpdated": {
+                "approvalId": "apr_01",
+                "category": "store_publish",
+                "deadline": "1797206400000",
+                "feishuInstance": "feishu_inst_99",
+                "state": "approved",
+                "summary": "Publish iOS 1.2.0 to App Store"
+              },
+              "at": "1797120002500",
+              "seq": "6",
+              "topic": "thread:thr_01J00000000000000000000003",
+              "type": "approval.updated"
+            },
+            {
+              "at": "1797120002600",
+              "releaseSignoffRequested": {
+                "request": {
+                  "appKey": "ios-main",
+                  "buildNumber": "120",
+                  "expiresAt": "1797206400000",
+                  "jobId": "job_01J00000000000000000000010",
+                  "kind": "release",
+                  "requestId": "so_01",
+                  "requiredSigners": 1,
+                  "state": "SIGN_OFF_STATE_PENDING",
+                  "threadId": "thr_01J00000000000000000000003",
+                  "version": "1.2.0"
+                }
+              },
+              "seq": "7",
+              "topic": "thread:thr_01J00000000000000000000003",
+              "type": "release.signoff.requested"
+            },
+            {
+              "at": "1797120002700",
+              "releaseSignoffUpdated": {
+                "request": {
+                  "appKey": "ios-main",
+                  "buildNumber": "120",
+                  "expiresAt": "1797206400000",
+                  "jobId": "job_01J00000000000000000000010",
+                  "kind": "release",
+                  "requestId": "so_01",
+                  "requiredSigners": 1,
+                  "signers": [
+                    {
+                      "memberId": "mem_01J00000000000000000000003",
+                      "name": "Lin"
+                    }
+                  ],
+                  "state": "SIGN_OFF_STATE_SIGNED_OFF",
+                  "threadId": "thr_01J00000000000000000000003",
+                  "version": "1.2.0"
+                }
+              },
+              "seq": "8",
+              "topic": "thread:thr_01J00000000000000000000003",
+              "type": "release.signoff.updated"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [
+          {
+            "approval_id": "apr_01",
+            "category": "store_publish",
+            "deadline": 1797206400000,
+            "feishu_instance": "feishu_inst_99",
+            "state": "approved",
+            "summary": "Publish iOS 1.2.0 to App Store"
+          }
+        ],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 8,
+        "last_turn": null,
+        "locks": [
+          {
+            "fencing_token": 42,
+            "holder_turn_id": "trn_01J00000000000000000000003",
+            "resource": "repo:app-ios:branch:release/1.2",
+            "state": "held",
+            "waiting_turn_id": ""
+          }
+        ],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": {
+          "backend": "codex",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "",
+          "ended_at": null,
+          "id": "trn_01J00000000000000000000003",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_RUNNING",
+          "thread_id": "thr_01J00000000000000000000003",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "side_effects": [],
+        "signoffs": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [
+              {
+                "member_id": "mem_01J00000000000000000000003",
+                "name": "Lin"
+              }
+            ],
+            "state": "SIGN_OFF_STATE_SIGNED_OFF",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000003",
+          "last_seq": 8,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_RUNNING",
+          "title": "Prepare release 1.2.0",
+          "unread": 0,
+          "updated_at": 1797120002700,
+          "visibility": "THREAD_VISIBILITY_PRIVATE",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000003",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 4,
+      "comment": "Member stops the running turn",
+      "frame": {
+        "event": {
+          "at": "1797120003000",
+          "seq": "9",
+          "topic": "thread:thr_01J00000000000000000000003",
+          "turnEnded": {
+            "turn": {
+              "backend": "codex",
+              "endReason": "stopped_by_user",
+              "endedAt": "1797120003000",
+              "id": "trn_01J00000000000000000000003",
+              "initiatorId": "mem_01J00000000000000000000001",
+              "startedAt": "1797120001000",
+              "state": "TURN_STATE_STOPPED",
+              "threadId": "thr_01J00000000000000000000003"
+            }
+          },
+          "type": "turn.ended"
+        }
+      },
+      "expect_state": {
+        "approvals": [
+          {
+            "approval_id": "apr_01",
+            "category": "store_publish",
+            "deadline": 1797206400000,
+            "feishu_instance": "feishu_inst_99",
+            "state": "approved",
+            "summary": "Publish iOS 1.2.0 to App Store"
+          }
+        ],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 9,
+        "last_turn": {
+          "backend": "codex",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "stopped_by_user",
+          "ended_at": 1797120003000,
+          "id": "trn_01J00000000000000000000003",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_STOPPED",
+          "thread_id": "thr_01J00000000000000000000003",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "locks": [
+          {
+            "fencing_token": 42,
+            "holder_turn_id": "trn_01J00000000000000000000003",
+            "resource": "repo:app-ios:branch:release/1.2",
+            "state": "held",
+            "waiting_turn_id": ""
+          }
+        ],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [
+              {
+                "member_id": "mem_01J00000000000000000000003",
+                "name": "Lin"
+              }
+            ],
+            "state": "SIGN_OFF_STATE_SIGNED_OFF",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000003",
+          "last_seq": 9,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_STOPPED",
+          "title": "Prepare release 1.2.0",
+          "unread": 0,
+          "updated_at": 1797120003000,
+          "visibility": "THREAD_VISIBILITY_PRIVATE",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000003",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Branch lock released and thread returns from STOPPED to IDLE",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120003100",
+              "lockReleased": {
+                "fencingToken": "42",
+                "holderTurnId": "trn_01J00000000000000000000003",
+                "resource": "repo:app-ios:branch:release/1.2"
+              },
+              "seq": "10",
+              "topic": "thread:thr_01J00000000000000000000003",
+              "type": "lock.released"
+            },
+            {
+              "at": "1797120003200",
+              "seq": "11",
+              "threadStatus": {
+                "thread": {
+                  "id": "thr_01J00000000000000000000003",
+                  "status": "THREAD_STATUS_IDLE"
+                }
+              },
+              "topic": "thread:thr_01J00000000000000000000003",
+              "type": "thread.status"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "approvals": [
+          {
+            "approval_id": "apr_01",
+            "category": "store_publish",
+            "deadline": 1797206400000,
+            "feishu_instance": "feishu_inst_99",
+            "state": "approved",
+            "summary": "Publish iOS 1.2.0 to App Store"
+          }
+        ],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 11,
+        "last_turn": {
+          "backend": "codex",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "stopped_by_user",
+          "ended_at": 1797120003000,
+          "id": "trn_01J00000000000000000000003",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_STOPPED",
+          "thread_id": "thr_01J00000000000000000000003",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [
+              {
+                "member_id": "mem_01J00000000000000000000003",
+                "name": "Lin"
+              }
+            ],
+            "state": "SIGN_OFF_STATE_SIGNED_OFF",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000003",
+          "last_seq": 11,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Prepare release 1.2.0",
+          "unread": 0,
+          "updated_at": 1797120003200,
+          "visibility": "THREAD_VISIBILITY_PRIVATE",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000003",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    },
+    {
+      "step": 6,
+      "comment": "Private thread moved into shared project",
+      "frame": {
+        "event": {
+          "at": "1797120004000",
+          "seq": "12",
+          "threadMovedToProject": {
+            "thread": {
+              "id": "thr_01J00000000000000000000003",
+              "projectId": "prj_01J00000000000000000000002",
+              "title": "Prepare release 1.2.0",
+              "visibility": "THREAD_VISIBILITY_SHARED"
+            }
+          },
+          "topic": "thread:thr_01J00000000000000000000003",
+          "type": "thread.moved_to_project"
+        }
+      },
+      "expect_state": {
+        "approvals": [
+          {
+            "approval_id": "apr_01",
+            "category": "store_publish",
+            "deadline": 1797206400000,
+            "feishu_instance": "feishu_inst_99",
+            "state": "approved",
+            "summary": "Publish iOS 1.2.0 to App Store"
+          }
+        ],
+        "catch_up": null,
+        "decisions": [],
+        "files_changed": [],
+        "has_snapshot": true,
+        "interrupted": null,
+        "jobs": [],
+        "last_outcome": "applied",
+        "last_seq": 12,
+        "last_turn": {
+          "backend": "codex",
+          "cosender_ids": [],
+          "cost_micro": 0,
+          "effort": "",
+          "end_reason": "stopped_by_user",
+          "ended_at": 1797120003000,
+          "id": "trn_01J00000000000000000000003",
+          "initiator_id": "mem_01J00000000000000000000001",
+          "merged_message_seqs": [],
+          "model": "",
+          "profile": "",
+          "started_at": 1797120001000,
+          "state": "TURN_STATE_STOPPED",
+          "thread_id": "thr_01J00000000000000000000003",
+          "tokens_in": 0,
+          "tokens_out": 0
+        },
+        "locks": [],
+        "messages": [],
+        "needs_resync": false,
+        "pending_question": null,
+        "plan": [],
+        "presence": [],
+        "queued": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "running_turn": null,
+        "side_effects": [],
+        "signoffs": [
+          {
+            "app_key": "ios-main",
+            "build_number": 120,
+            "expires_at": 1797206400000,
+            "job_id": "job_01J00000000000000000000010",
+            "kind": "release",
+            "request_id": "so_01",
+            "required_signers": 1,
+            "signers": [
+              {
+                "member_id": "mem_01J00000000000000000000003",
+                "name": "Lin"
+              }
+            ],
+            "state": "SIGN_OFF_STATE_SIGNED_OFF",
+            "thread_id": "thr_01J00000000000000000000003",
+            "version": "1.2.0"
+          }
+        ],
+        "streaming_items": [],
+        "thread": {
+          "backend_override": "",
+          "branch": "",
+          "budget_cap_micro": null,
+          "created_at": 1797120000000,
+          "creator_id": "mem_01J00000000000000000000001",
+          "id": "thr_01J00000000000000000000003",
+          "last_seq": 12,
+          "parent_seq": 0,
+          "parent_thread_id": "",
+          "project_id": "prj_01J00000000000000000000002",
+          "queued_messages": 0,
+          "repository_id": "",
+          "status": "THREAD_STATUS_IDLE",
+          "title": "Prepare release 1.2.0",
+          "unread": 0,
+          "updated_at": 1797120004000,
+          "visibility": "THREAD_VISIBILITY_SHARED",
+          "waiting_reason": ""
+        },
+        "tools": [],
+        "topic": "thread:thr_01J00000000000000000000003",
+        "typing_member_ids": [],
+        "waiting": null
+      }
+    }
+  ]
+}

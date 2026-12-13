@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Regenerates deterministic conformance fixture JSON files under contracts/conformance/
+# using the Go reference reducers (Dev Plan §18.1, WP-010, ADR 0055).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUT="${ROOT}/contracts/conformance"
+EXTRA_ARGS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --out)
+      OUT="$2"
+      shift 2
+      ;;
+    --out=*)
+      OUT="${1#*=}"
+      shift
+      ;;
+    *)
+      EXTRA_ARGS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+# Resolve relative --out paths against the caller's working directory before cd'ing into backend/.
+if [[ "${OUT}" != /* ]]; then
+  OUT="$(pwd)/${OUT}"
+fi
+
+cd "${ROOT}/backend"
+if command -v go >/dev/null 2>&1; then
+  exec go run ./cmd/conformance-gen --out "${OUT}" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}
+else
+  exec mise exec -- go run ./cmd/conformance-gen --out "${OUT}" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}
+fi

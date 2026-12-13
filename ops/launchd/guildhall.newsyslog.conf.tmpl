@@ -1,0 +1,8 @@
+# Guild Hall log rotation (ADR 0023, WP-018).
+# Install on the hub as /etc/newsyslog.d/guildhall.conf (as hubadmin).
+# logfilename                              [owner:group]  mode  count  size(KB)  when   flags
+{{.LogDir}}/guildd.log                     guildhall:staff 640  14     51200     @T00   JN
+{{.LogDir}}/guildd.stdout.log              guildhall:staff 640  7      10240     @T00   JN
+{{.LogDir}}/guildd.stderr.log              guildhall:staff 640  7      10240     @T00   JN
+{{.LogDir}}/buildd.stdout.log              guildhall:staff 640  7      10240     @T00   JN
+{{.LogDir}}/buildd.stderr.log              guildhall:staff 640  7      10240     @T00   JN

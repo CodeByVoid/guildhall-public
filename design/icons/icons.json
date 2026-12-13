@@ -1,0 +1,253 @@
+{
+  "version": "1.0",
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 1.75,
+  "icons": [
+    {
+      "name": "admin",
+      "file": "admin.svg",
+      "category": "admin",
+      "sfSymbol": "slider.horizontal.3"
+    },
+    {
+      "name": "ai-sparkle",
+      "file": "ai-sparkle.svg",
+      "category": "thread",
+      "sfSymbol": "sparkles"
+    },
+    {
+      "name": "alert-critical",
+      "file": "alert-critical.svg",
+      "category": "alert",
+      "sfSymbol": "xmark.octagon"
+    },
+    {
+      "name": "alert-info",
+      "file": "alert-info.svg",
+      "category": "alert",
+      "sfSymbol": "info.circle"
+    },
+    {
+      "name": "alert-warning",
+      "file": "alert-warning.svg",
+      "category": "alert",
+      "sfSymbol": "exclamationmark.triangle"
+    },
+    {
+      "name": "archive",
+      "file": "archive.svg",
+      "category": "admin",
+      "sfSymbol": "archivebox"
+    },
+    {
+      "name": "automation",
+      "file": "automation.svg",
+      "category": "navigation",
+      "sfSymbol": "bolt"
+    },
+    {
+      "name": "backup",
+      "file": "backup.svg",
+      "category": "admin",
+      "sfSymbol": "externaldrive"
+    },
+    {
+      "name": "bell",
+      "file": "bell.svg",
+      "category": "alert",
+      "sfSymbol": "bell"
+    },
+    {
+      "name": "board",
+      "file": "board.svg",
+      "category": "navigation",
+      "sfSymbol": "rectangle.split.3x1"
+    },
+    {
+      "name": "brief",
+      "file": "brief.svg",
+      "category": "navigation",
+      "sfSymbol": "newspaper"
+    },
+    {
+      "name": "build-node",
+      "file": "build-node.svg",
+      "category": "build",
+      "sfSymbol": ""
+    },
+    {
+      "name": "build-queue",
+      "file": "build-queue.svg",
+      "category": "build",
+      "sfSymbol": "hammer"
+    },
+    {
+      "name": "check-circle",
+      "file": "check-circle.svg",
+      "category": "alert",
+      "sfSymbol": "checkmark.circle"
+    },
+    {
+      "name": "clock-eta",
+      "file": "clock-eta.svg",
+      "category": "build",
+      "sfSymbol": "clock"
+    },
+    {
+      "name": "cloud-runner",
+      "file": "cloud-runner.svg",
+      "category": "build",
+      "sfSymbol": "cloud"
+    },
+    {
+      "name": "comment",
+      "file": "comment.svg",
+      "category": "thread",
+      "sfSymbol": "text.bubble"
+    },
+    {
+      "name": "diagnostics",
+      "file": "diagnostics.svg",
+      "category": "admin",
+      "sfSymbol": "stethoscope"
+    },
+    {
+      "name": "exclusive-window",
+      "file": "exclusive-window.svg",
+      "category": "build",
+      "sfSymbol": ""
+    },
+    {
+      "name": "guild-mark",
+      "file": "guild-mark.svg",
+      "category": "brand",
+      "sfSymbol": ""
+    },
+    {
+      "name": "handover",
+      "file": "handover.svg",
+      "category": "admin",
+      "sfSymbol": "arrow.left.arrow.right"
+    },
+    {
+      "name": "home",
+      "file": "home.svg",
+      "category": "navigation",
+      "sfSymbol": "house"
+    },
+    {
+      "name": "hub-status",
+      "file": "hub-status.svg",
+      "category": "hub",
+      "sfSymbol": "server.rack"
+    },
+    {
+      "name": "inbox",
+      "file": "inbox.svg",
+      "category": "navigation",
+      "sfSymbol": "tray"
+    },
+    {
+      "name": "kill-switch",
+      "file": "kill-switch.svg",
+      "category": "alert",
+      "sfSymbol": "stop.circle"
+    },
+    {
+      "name": "ledger",
+      "file": "ledger.svg",
+      "category": "navigation",
+      "sfSymbol": "chart.bar"
+    },
+    {
+      "name": "library",
+      "file": "library.svg",
+      "category": "navigation",
+      "sfSymbol": "books.vertical"
+    },
+    {
+      "name": "lock",
+      "file": "lock.svg",
+      "category": "thread",
+      "sfSymbol": "lock"
+    },
+    {
+      "name": "on-duty",
+      "file": "on-duty.svg",
+      "category": "admin",
+      "sfSymbol": "person.badge.clock"
+    },
+    {
+      "name": "privacy",
+      "file": "privacy.svg",
+      "category": "admin",
+      "sfSymbol": "hand.raised"
+    },
+    {
+      "name": "projects",
+      "file": "projects.svg",
+      "category": "navigation",
+      "sfSymbol": "folder"
+    },
+    {
+      "name": "roles",
+      "file": "roles.svg",
+      "category": "admin",
+      "sfSymbol": "person.2"
+    },
+    {
+      "name": "runs",
+      "file": "runs.svg",
+      "category": "navigation",
+      "sfSymbol": "play.circle"
+    },
+    {
+      "name": "search",
+      "file": "search.svg",
+      "category": "navigation",
+      "sfSymbol": "magnifyingglass"
+    },
+    {
+      "name": "settings",
+      "file": "settings.svg",
+      "category": "navigation",
+      "sfSymbol": "gearshape"
+    },
+    {
+      "name": "signing",
+      "file": "signing.svg",
+      "category": "signing",
+      "sfSymbol": "checkmark.seal"
+    },
+    {
+      "name": "terminal",
+      "file": "terminal.svg",
+      "category": "thread",
+      "sfSymbol": "terminal"
+    },
+    {
+      "name": "thread",
+      "file": "thread.svg",
+      "category": "navigation",
+      "sfSymbol": "bubble.left.and.bubble.right"
+    },
+    {
+      "name": "thread-steer",
+      "file": "thread-steer.svg",
+      "category": "thread",
+      "sfSymbol": ""
+    },
+    {
+      "name": "ups-battery",
+      "file": "ups-battery.svg",
+      "category": "hub",
+      "sfSymbol": "battery.50percent"
+    },
+    {
+      "name": "wall",
+      "file": "wall.svg",
+      "category": "admin",
+      "sfSymbol": "tv"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+id: "web-002"
+project_type: "web"
+title: "TV wall full mode default and private exclusion"
+prompt: "Render TV wall in full mode by default and verify private threads are never rendered in full, summary, or ambient mode."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- wall-privacy"
+  must_change_globs:
+    - "web/src/features/wall/**/*.ts"
+    - "web/src/features/wall/**/*.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

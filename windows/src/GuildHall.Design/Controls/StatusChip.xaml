@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="GuildHall.Design.Controls.StatusChip"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border
+        x:Name="ChipBorder"
+        Background="{ThemeResource GhChipNeutralBgBrush}"
+        BorderBrush="{ThemeResource GhChipNeutralBorderBrush}"
+        BorderThickness="1"
+        CornerRadius="{StaticResource GhRadiusPill}"
+        Padding="10,4,10,4">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <PathIcon
+                x:Name="ChipIcon"
+                Width="14"
+                Height="14"
+                Visibility="Collapsed"
+                Foreground="{ThemeResource GhChipNeutralTextBrush}" />
+            <TextBlock
+                x:Name="ChipTextBlock"
+                Style="{StaticResource GhCaptionTextStyle}"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource GhChipNeutralTextBrush}"
+                TextTrimming="CharacterEllipsis"
+                MaxLines="1" />
+        </StackPanel>
+    </Border>
+
+</UserControl>

@@ -1,0 +1,70 @@
+<!-- P25 Daily Log & Daily Updates page (WP-156 + WP-221): kind filter, date nav, 08:05 personal update draft & Confirm and post. -->
+<UserControl
+    x:Class="GuildHall.App.Pages.Phase2.DailyLogPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:GuildHall.Design.Controls">
+
+    <Grid Background="{ThemeResource GhSurfaceCanvasBrush}" Padding="{StaticResource GhPaddingS6}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="PageTitleText" Style="{StaticResource GhTitleLargeTextStyle}" />
+                <TextBlock x:Name="SummaryText" Style="{StaticResource GhCaptionTextStyle}" Foreground="{ThemeResource GhTextSecondaryBrush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button x:Name="PrevDayButton" Content="←" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnPrevDayClicked" />
+                <TextBlock x:Name="SelectedDateText" Style="{StaticResource GhLabelTextStyle}" VerticalAlignment="Center" />
+                <Button x:Name="NextDayButton" Content="→" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnNextDayClicked" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Kind Filter Bar -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
+            <Button Tag="" Content="All" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnKindFilterClicked" />
+            <Button Tag="thread" Content="thread" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnKindFilterClicked" />
+            <Button Tag="commit" Content="commit" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnKindFilterClicked" />
+            <Button Tag="pr" Content="pr" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnKindFilterClicked" />
+            <Button Tag="build" Content="build" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnKindFilterClicked" />
+            <Button Tag="decision" Content="decision" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnKindFilterClicked" />
+            <Button Tag="stage" Content="stage" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnKindFilterClicked" />
+            <Button Tag="note" Content="note" Style="{StaticResource GhSecondaryButtonStyle}" Click="OnKindFilterClicked" />
+        </StackPanel>
+
+        <design:FourStateHost x:Name="PageStateHost" Grid.Row="2" RetryRequested="OnRetryRequested">
+            <design:FourStateHost.BodyContent>
+                <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource GhCardBorderStyle}">
+                    <ListView x:Name="EntriesList" SelectionMode="None" />
+                </Border>
+
+                <!-- 08:05 Personal Daily Update Draft & Confirm and post -->
+                <Border Grid.Column="1" Style="{StaticResource GhCardBorderStyle}">
+                    <StackPanel Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock x:Name="DailyUpdateHeading" Style="{StaticResource GhHeadlineTextStyle}" />
+                            <design:StatusChip x:Name="DailyUpdateStateChip" />
+                        </StackPanel>
+                        <TextBox x:Name="DailyUpdateEditorBox" Style="{StaticResource GhInputTextBoxStyle}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" />
+                        <Button x:Name="ConfirmAndPostButton" Style="{StaticResource GhPrimaryButtonStyle}" Click="OnConfirmAndPostClicked" />
+                    </StackPanel>
+                </Border>
+                </Grid>
+            </design:FourStateHost.BodyContent>
+        </design:FourStateHost>
+    </Grid>
+</UserControl>

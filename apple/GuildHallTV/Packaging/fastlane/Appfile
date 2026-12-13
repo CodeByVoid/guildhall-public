@@ -1,0 +1,8 @@
+# Guild Hall tvOS Fastlane Appfile (WP-312, Master Plan Part 22.6 / Q28 / Q29).
+# Configurable bundle ID conforms to `com.<team>.guildhall.tv` (template `com.guildhall.app.tv`).
+# ZERO hardcoded team IDs, Apple IDs, or API keys — populated only by guild-signer onto the job RAM disk.
+
+app_identifier(ENV.fetch("GUILDHALL_TV_BUNDLE_ID", "com.guildhall.app.tv"))
+
+team_id(ENV["GUILDHALL_APPLE_TEAM_ID"]) if ENV["GUILDHALL_APPLE_TEAM_ID"] && !ENV["GUILDHALL_APPLE_TEAM_ID"].empty?
+itc_team_id(ENV["GUILDHALL_ITC_TEAM_ID"]) if ENV["GUILDHALL_ITC_TEAM_ID"] && !ENV["GUILDHALL_ITC_TEAM_ID"].empty?

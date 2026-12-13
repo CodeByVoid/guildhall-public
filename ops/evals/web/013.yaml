@@ -1,0 +1,15 @@
+id: "web-013"
+project_type: "web"
+title: "P18 Diagnostics 24h and 7d metrics charts"
+prompt: "Render responsive 24h and 7d observability charts for memory pressure, swap, queue wait p95, and node state with accessible tooltips."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- diagnostics-charts"
+  must_change_globs:
+    - "web/src/features/admin/diagnostics/**/*.tsx"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

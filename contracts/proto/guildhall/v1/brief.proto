@@ -1,0 +1,103 @@
+// BriefService: morning brief, daily update and reports (Dev Plan §2.3; v3 p.12–13).
+syntax = "proto3";
+
+package guildhall.v1;
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Briefs, daily updates and reports written by the reporter (Hermes runs).
+service BriefService {
+  // Returns the brief of a date.
+  rpc GetBrief(GetBriefRequest) returns (GetBriefResponse);
+  // Generates a missed brief now.
+  rpc GenerateNow(GenerateNowRequest) returns (GenerateNowResponse);
+  // Returns the caller's draft daily update.
+  rpc GetDailyUpdate(GetDailyUpdateRequest) returns (GetDailyUpdateResponse);
+  // Confirms (and optionally edits) the daily update before it is posted.
+  rpc ConfirmDailyUpdate(ConfirmDailyUpdateRequest) returns (ConfirmDailyUpdateResponse);
+  // Returns a report of a kind and date.
+  rpc GetReport(GetReportRequest) returns (GetReportResponse);
+}
+
+// State of a generated document.
+enum ReportState {
+  REPORT_STATE_UNSPECIFIED = 0;
+  REPORT_STATE_PENDING = 1;
+  REPORT_STATE_GENERATING = 2;
+  REPORT_STATE_READY = 3;
+  REPORT_STATE_FAILED = 4;
+  REPORT_STATE_MISSED = 5;
+}
+
+// A brief or report (table `report`). `body_markdown` is the rendered text.
+message Report {
+  string id = 1;
+  // `brief`, `daily_update`, `weekly`, `monthly`, `stage`.
+  string kind = 2;
+  // `member:<id>`, `project:<id>` or `team`.
+  string scope = 3;
+  string date = 4;
+  ReportState state = 5;
+  string body_markdown = 6;
+  string run_id = 7;
+  optional int64 generated_at = 8;
+}
+
+// Request of BriefService.GetBrief.
+message GetBriefRequest {
+  // YYYY-MM-DD; empty = today.
+  string date = 1;
+}
+
+// Response of BriefService.GetBrief.
+message GetBriefResponse {
+  Report brief = 1;
+}
+
+// Request of BriefService.GenerateNow.
+message GenerateNowRequest {
+  string idempotency_key = 1;
+  string date = 2;
+}
+
+// Response of BriefService.GenerateNow.
+message GenerateNowResponse {
+  Report brief = 1;
+}
+
+// Request of BriefService.GetDailyUpdate.
+message GetDailyUpdateRequest {
+  string date = 1;
+  string project_id = 2;
+}
+
+// Response of BriefService.GetDailyUpdate.
+message GetDailyUpdateResponse {
+  Report update = 1;
+  bool confirmed = 2;
+}
+
+// Request of BriefService.ConfirmDailyUpdate.
+message ConfirmDailyUpdateRequest {
+  string idempotency_key = 1;
+  string report_id = 2;
+  // Edited text; empty = keep the draft.
+  string body_markdown = 3;
+}
+
+// Response of BriefService.ConfirmDailyUpdate.
+message ConfirmDailyUpdateResponse {
+  Report update = 1;
+}
+
+// Request of BriefService.GetReport.
+message GetReportRequest {
+  string kind = 1;
+  string date = 2;
+  string scope = 3;
+}
+
+// Response of BriefService.GetReport.
+message GetReportResponse {
+  Report report = 1;
+}

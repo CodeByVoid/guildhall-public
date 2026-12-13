@@ -1,0 +1,15 @@
+id: "web-007"
+project_type: "web"
+title: "Design token dark theme contrast check"
+prompt: "Ensure all web CSS custom properties map directly from design/tokens.json and pass WCAG AA 4.5:1 contrast."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- tokens-contrast"
+  must_change_globs:
+    - "web/src/styles/**/*.css"
+  must_not_change_globs:
+    - "design/tokens.json"
+  max_tool_errors: 1
+  max_duration_ms: 120000

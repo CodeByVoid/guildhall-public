@@ -1,0 +1,15 @@
+id: "mobile-004"
+project_type: "mobile"
+title: "Android BiometricPrompt emergency action sheet"
+prompt: "Present confirmation sheet naming the exact effect plus BiometricPrompt before draining a build node."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "./gradlew :app:testDebugUnitTest --tests *Emergency*"
+  must_change_globs:
+    - "android/app/src/**/*.kt"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

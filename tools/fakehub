@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Runs the Guild Hall fake hub (`backend/cmd/fakehub`) with testkit fakes and scripted scenarios
+# on any developer Mac or Linux box (Dev Plan §18.2, WP-024).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CALLER_PWD="$(pwd)"
+ARGS=()
+
+resolve_path() {
+  local p="$1"
+  if [[ "${p}" != /* ]]; then
+    echo "${CALLER_PWD}/${p}"
+  else
+    echo "${p}"
+  fi
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --state-dir|--dev-token-file)
+      if [[ $# -lt 2 ]]; then
+        echo "fakehub: missing value for $1" >&2
+        exit 2
+      fi
+      ARGS+=("$1" "$(resolve_path "$2")")
+      shift 2
+      ;;
+    --state-dir=*)
+      ARGS+=("--state-dir=$(resolve_path "${1#*=}")")
+      shift
+      ;;
+    --dev-token-file=*)
+      ARGS+=("--dev-token-file=$(resolve_path "${1#*=}")")
+      shift
+      ;;
+    *)
+      ARGS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+cd "${ROOT}/backend"
+if command -v go >/dev/null 2>&1; then
+  exec go run ./cmd/fakehub ${ARGS[@]+"${ARGS[@]}"}
+else
+  exec mise exec -- go run ./cmd/fakehub ${ARGS[@]+"${ARGS[@]}"}
+fi

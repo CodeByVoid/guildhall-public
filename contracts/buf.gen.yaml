@@ -1,0 +1,62 @@
+# Code generation for every client and the backend (Dev Plan §1, WP-009; Master Plan C35).
+# Remote plugins on the Buf Schema Registry, pinned by version and revision. Output goes to the
+# git-ignored Gen folders; `make gen` runs `buf generate` from this directory. Generated code is never
+# committed.
+version: v2
+clean: true
+managed:
+  enabled: true
+  disable:
+    # go_package is set in every .proto file (ADR 0010).
+    - file_option: go_package
+  override:
+    - file_option: java_package_prefix
+      value: com
+    - file_option: csharp_namespace
+      value: GuildHall.Core.Gen.V1
+plugins:
+  # Go: guildd, fake hub, load tester.
+  - remote: buf.build/protocolbuffers/go:v1.36.12
+    revision: 2
+    out: ../backend/gen
+    opt: paths=source_relative
+  - remote: buf.build/connectrpc/go:v2.1.0
+    revision: 1
+    out: ../backend/gen
+    opt: paths=source_relative
+  # Swift: GuildKit (macOS, iOS, iPadOS, tvOS).
+  - remote: buf.build/apple/swift:v1.43.0
+    revision: 1
+    out: ../apple/GuildKit/Sources/GuildKitCore/Gen
+    opt:
+      - Visibility=Public
+      - FileNaming=PathToUnderscores
+  - remote: buf.build/connectrpc/swift:v1.2.3
+    revision: 1
+    out: ../apple/GuildKit/Sources/GuildKitCore/Gen
+    opt:
+      - Visibility=Public
+      - FileNaming=PathToUnderscores
+  # Kotlin (Android): Java lite messages, Kotlin lite DSL, connect-kotlin on the Google lite runtime.
+  - remote: buf.build/protocolbuffers/java:v36.2
+    revision: 1
+    out: ../android/core/model/build/generated/java
+    opt: lite
+  - remote: buf.build/protocolbuffers/kotlin:v36.2
+    revision: 1
+    out: ../android/core/model/build/generated/kotlin
+    opt: lite
+  - remote: buf.build/connectrpc/kotlin:v0.10.0
+    revision: 1
+    out: ../android/core/model/build/generated/kotlin
+  # C# (Windows): Google.Protobuf messages; RPC goes through the handwritten
+  # GuildHall.Core ConnectClient (Dev Plan §2.1, WP-009 step 4).
+  - remote: buf.build/protocolbuffers/csharp:v36.2
+    revision: 1
+    out: ../windows/src/GuildHall.Core/Gen
+  # TypeScript (H5, web wall): protobuf-es v2 generates messages and service descriptors that
+  # @connectrpc/connect v2 uses directly (no separate connect-es plugin).
+  - remote: buf.build/bufbuild/es:v2.17.0
+    revision: 1
+    out: ../web/src/lib/gen
+    opt: target=ts

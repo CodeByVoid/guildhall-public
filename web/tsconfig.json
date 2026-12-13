@@ -1,0 +1,27 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "paths": {
+      "$lib": ["./src/lib"],
+      "$lib/*": ["./src/lib/*"]
+    },
+    "strict": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": [
+    "src",
+    "*"
+  ],
+  "exclude": [
+    "src/service-worker",
+    "build",
+    ".build",
+    "scripts"
+  ]
+}

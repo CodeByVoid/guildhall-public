@@ -1,0 +1,98 @@
+# Guided checklist definition: Remove a release manager (WP-194, Master Plan Part 22.18, Dev Plan §21.20).
+# Commands intentionally mirror ops/devinfo/ROTATION.md so the guided wizard and static runbooks
+# stay strictly in sync (WP-194 Acceptance (d)). Commands NEVER contain secret values.
+schema_version: 1
+kind: remove_release_manager
+title_en: "Remove a release manager"
+title_zh: "移除发布负责人"
+steps:
+  - key: revoke_role
+    title_en: "Revoke the release_manager role"
+    title_zh: "撤销发布负责人角色"
+    what_it_does_en: "Revoke the hub-wide release_manager grant for {member_name}. Removing the last release manager requires two-person confirmation."
+    what_it_does_zh: "撤销 {member_name} 的全局 release_manager 角色。移除最后一位发布负责人时需要双人确认。"
+    actor: admin
+    required: true
+    skippable: false
+    detector: release_manager_grant_revoked
+    command: "guildctl member role remove {member_id} release_manager"
+    links:
+      - title_key: "admin.people.tab.roles"
+        url: "guildhall://admin/p19/roles"
+
+  - key: git_access_removed
+    title_en: "Remove access to the devinfo repository"
+    title_zh: "移除开发者信息仓库访问权限"
+    what_it_does_en: "Remove {login} from the mirrored GitHub team and devinfo repository collaborators; skipped automatically when GitHub team mirror is off."
+    what_it_does_zh: "从镜像 GitHub 团队与 devinfo 仓库协作者中移除 {login}；未启用 GitHub 团队镜像时自动跳过。"
+    actor: admin
+    required: false
+    skippable: true
+    detector: github_team_membership_removed
+    command: "gh api -X DELETE orgs/{org}/teams/{team}/memberships/{login}"
+    links:
+      - title_key: "devsign.section.remote"
+        url: "guildhall://admin/p19/signing#remote"
+
+  - key: recipient_removed
+    title_en: "Remove age recipient and re-encrypt"
+    title_zh: "移除 age 接收方并重新加密"
+    what_it_does_en: "Remove rm-{login} from keys/recipients.yaml, re-encrypt all secrets, verify strictly, merge the PR, and advance the hub pin."
+    what_it_does_zh: "从 keys/recipients.yaml 移除 rm-{login}，重新加密所有密钥，运行严格校验，合并 PR 并更新中枢固定提交。"
+    actor: release_manager
+    required: true
+    skippable: false
+    detector: recipient_removed_and_reencrypted
+    runbook_ref: "ops/devinfo/ROTATION.md"
+    command: |
+      devinfo recipients update --remove rm-{login}
+      devinfo verify --repo . --strict
+    links:
+      - title_key: "devinfo.remote.title"
+        url: "{devinfo_url}"
+
+  - key: rotate_secrets
+    title_en: "Rotate all accessible secrets"
+    title_zh: "轮换此人可读取的全部密钥"
+    what_it_does_en: "Rotate every secret from the rotation table that {member_name} could decrypt (MATCH_PASSWORD, App Store Connect API keys, Google Play service account, Windows PFX password if local_pfx, and test accounts)."
+    what_it_does_zh: "按轮换表逐项轮换 {member_name} 曾可解密的全部密钥（MATCH_PASSWORD、App Store Connect API 密钥、Google Play 服务账号、local_pfx 下的 Windows 证书密码及测试账号）。"
+    actor: release_manager
+    required: true
+    skippable: false
+    detector: secrets_rotated_after_removal
+    runbook_ref: "ops/devinfo/ROTATION.md"
+    command: |
+      fastlane match change_password --git_branch match/{team_id}
+      devinfo secret rotate --id apple/match-password --from-stdin --yaml-key MATCH_PASSWORD
+      devinfo secret add --id apple/asc-api-keys/{key_id} --kind asc-api-key --file {asc_key_file}
+      devinfo secret rotate --id android/play/{play_account}-service-account --file new.json
+      devinfo verify --repo . --strict
+    links:
+      - title_key: "devsign.section.expiry"
+        url: "guildhall://admin/p19/signing#expiry"
+
+  - key: account_roles_transferred
+    title_en: "Transfer Apple and Google account roles"
+    title_zh: "转移 Apple 与 Google 账号角色"
+    what_it_does_en: "If {member_name} was listed as Apple Account Holder or Google Play account owner, transfer ownership in the vendor console, update P19, and re-confirm."
+    what_it_does_zh: "若 {member_name} 担任 Apple 账号持有人或 Google Play 账号所有者，请在厂商控制台完成交接并在 P19 中更新后重新确认。"
+    actor: owner
+    required: false
+    skippable: true
+    detector: account_roles_transferred
+    links:
+      - title_key: "devsign.section.apple"
+        url: "guildhall://admin/p19/signing#apple"
+
+  - key: audit_reviewed
+    title_en: "Review audit trail and resolve handover"
+    title_zh: "核对审计记录并关闭交接项"
+    what_it_does_en: "Review recent signing audit records and close the linked devinfo_recipient handover item once all offboarding steps are complete."
+    what_it_does_zh: "核对近期签名审计记录，在全部离任/降权步骤完成后关闭关联的 devinfo_recipient 交接项。"
+    actor: admin
+    required: true
+    skippable: false
+    detector: handover_item_resolved
+    links:
+      - title_key: "admin.people.tab.handover"
+        url: "guildhall://admin/p19/members#handover"

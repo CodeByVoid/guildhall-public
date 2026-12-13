@@ -1,0 +1,552 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "10_project_updates",
+  "description": "Project topic: snapshot with threads, backlog and daily log; thread.updated, backlog.updated (Feishu sync conflict -\u003e resolved), board.card_moved, and dailylog.added.",
+  "topic": "project:prj_01J00000000000000000000001",
+  "topic_kind": "project",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Initial project snapshot",
+      "frame": {
+        "snapshot": {
+          "project": {
+            "backlog": [
+              {
+                "card": {
+                  "backlogItemId": "bli_01",
+                  "column": "todo",
+                  "sortKey": "a0",
+                  "version": "1"
+                },
+                "id": "bli_01",
+                "key": "GH-10",
+                "projectId": "prj_01J00000000000000000000001",
+                "syncState": "SYNC_STATE_SYNCED",
+                "title": "Conformance suite",
+                "updatedAt": "1797120000000",
+                "updatedBy": "mem_01J00000000000000000000001",
+                "version": "1"
+              }
+            ],
+            "project": {
+              "createdAt": "1797120000000",
+              "defaultBackend": "hermes",
+              "id": "prj_01J00000000000000000000001",
+              "name": "Guild Hall Core",
+              "organizationId": "org_01",
+              "repositoryIds": [
+                "rep_01"
+              ],
+              "stage": "phase-0",
+              "version": "1"
+            },
+            "threads": [
+              {
+                "createdAt": "1797120000000",
+                "id": "thr_01J00000000000000000000001",
+                "lastSeq": "5",
+                "projectId": "prj_01J00000000000000000000001",
+                "status": "THREAD_STATUS_IDLE",
+                "title": "Contracts setup",
+                "updatedAt": "1797120000000",
+                "visibility": "THREAD_VISIBILITY_SHARED"
+              }
+            ]
+          },
+          "seq": "1",
+          "topic": "project:prj_01J00000000000000000000001"
+        }
+      },
+      "expect_state": {
+        "backlog": [
+          {
+            "card": {
+              "backlog_item_id": "bli_01",
+              "column": "todo",
+              "sort_key": "a0",
+              "version": 1
+            },
+            "conflicts": [],
+            "feishu_record_id": "",
+            "fields_json": "",
+            "id": "bli_01",
+            "key": "GH-10",
+            "project_id": "prj_01J00000000000000000000001",
+            "sync_state": "SYNC_STATE_SYNCED",
+            "title": "Conformance suite",
+            "updated_at": 1797120000000,
+            "updated_by": "mem_01J00000000000000000000001",
+            "version": 1
+          }
+        ],
+        "daily_log": [],
+        "has_snapshot": true,
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "metadata_only": false,
+        "needs_resync": false,
+        "project": {
+          "created_at": 1797120000000,
+          "default_backend": "hermes",
+          "department_id": "",
+          "feishu_base_app": "",
+          "feishu_group_id": "",
+          "id": "prj_01J00000000000000000000001",
+          "name": "Guild Hall Core",
+          "organization_id": "org_01",
+          "repository_ids": [
+            "rep_01"
+          ],
+          "stage": "phase-0",
+          "version": 1
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "threads": [
+          {
+            "backend_override": "",
+            "branch": "",
+            "budget_cap_micro": null,
+            "created_at": 1797120000000,
+            "creator_id": "",
+            "id": "thr_01J00000000000000000000001",
+            "last_seq": 5,
+            "parent_seq": 0,
+            "parent_thread_id": "",
+            "project_id": "prj_01J00000000000000000000001",
+            "queued_messages": 0,
+            "repository_id": "",
+            "status": "THREAD_STATUS_IDLE",
+            "title": "Contracts setup",
+            "unread": 0,
+            "updated_at": 1797120000000,
+            "visibility": "THREAD_VISIBILITY_SHARED",
+            "waiting_reason": ""
+          }
+        ],
+        "topic": "project:prj_01J00000000000000000000001"
+      }
+    },
+    {
+      "step": 2,
+      "comment": "thread.updated updates existing thread status and adds a new thread",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120001000",
+              "seq": "2",
+              "threadUpdated": {
+                "thread": {
+                  "createdAt": "1797120000000",
+                  "id": "thr_01J00000000000000000000001",
+                  "lastSeq": "9",
+                  "projectId": "prj_01J00000000000000000000001",
+                  "status": "THREAD_STATUS_DONE",
+                  "title": "Contracts setup",
+                  "updatedAt": "1797120001000",
+                  "visibility": "THREAD_VISIBILITY_SHARED"
+                }
+              },
+              "topic": "project:prj_01J00000000000000000000001",
+              "type": "thread.updated"
+            },
+            {
+              "at": "1797120001100",
+              "seq": "3",
+              "threadUpdated": {
+                "thread": {
+                  "createdAt": "1797120001100",
+                  "id": "thr_01J00000000000000000000099",
+                  "lastSeq": "1",
+                  "projectId": "prj_01J00000000000000000000001",
+                  "status": "THREAD_STATUS_RUNNING",
+                  "title": "WP-010 reducers",
+                  "updatedAt": "1797120001100",
+                  "visibility": "THREAD_VISIBILITY_SHARED"
+                }
+              },
+              "topic": "project:prj_01J00000000000000000000001",
+              "type": "thread.updated"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "backlog": [
+          {
+            "card": {
+              "backlog_item_id": "bli_01",
+              "column": "todo",
+              "sort_key": "a0",
+              "version": 1
+            },
+            "conflicts": [],
+            "feishu_record_id": "",
+            "fields_json": "",
+            "id": "bli_01",
+            "key": "GH-10",
+            "project_id": "prj_01J00000000000000000000001",
+            "sync_state": "SYNC_STATE_SYNCED",
+            "title": "Conformance suite",
+            "updated_at": 1797120000000,
+            "updated_by": "mem_01J00000000000000000000001",
+            "version": 1
+          }
+        ],
+        "daily_log": [],
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 3,
+        "metadata_only": false,
+        "needs_resync": false,
+        "project": {
+          "created_at": 1797120000000,
+          "default_backend": "hermes",
+          "department_id": "",
+          "feishu_base_app": "",
+          "feishu_group_id": "",
+          "id": "prj_01J00000000000000000000001",
+          "name": "Guild Hall Core",
+          "organization_id": "org_01",
+          "repository_ids": [
+            "rep_01"
+          ],
+          "stage": "phase-0",
+          "version": 1
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "threads": [
+          {
+            "backend_override": "",
+            "branch": "",
+            "budget_cap_micro": null,
+            "created_at": 1797120000000,
+            "creator_id": "",
+            "id": "thr_01J00000000000000000000001",
+            "last_seq": 9,
+            "parent_seq": 0,
+            "parent_thread_id": "",
+            "project_id": "prj_01J00000000000000000000001",
+            "queued_messages": 0,
+            "repository_id": "",
+            "status": "THREAD_STATUS_DONE",
+            "title": "Contracts setup",
+            "unread": 0,
+            "updated_at": 1797120001000,
+            "visibility": "THREAD_VISIBILITY_SHARED",
+            "waiting_reason": ""
+          },
+          {
+            "backend_override": "",
+            "branch": "",
+            "budget_cap_micro": null,
+            "created_at": 1797120001100,
+            "creator_id": "",
+            "id": "thr_01J00000000000000000000099",
+            "last_seq": 1,
+            "parent_seq": 0,
+            "parent_thread_id": "",
+            "project_id": "prj_01J00000000000000000000001",
+            "queued_messages": 0,
+            "repository_id": "",
+            "status": "THREAD_STATUS_RUNNING",
+            "title": "WP-010 reducers",
+            "unread": 0,
+            "updated_at": 1797120001100,
+            "visibility": "THREAD_VISIBILITY_SHARED",
+            "waiting_reason": ""
+          }
+        ],
+        "topic": "project:prj_01J00000000000000000000001"
+      }
+    },
+    {
+      "step": 3,
+      "comment": "backlog.updated reports Feishu sync conflict then board.card_moved moves card to in_progress",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120002000",
+              "backlogUpdated": {
+                "item": {
+                  "card": {
+                    "backlogItemId": "bli_01",
+                    "column": "todo",
+                    "sortKey": "a0",
+                    "version": "1"
+                  },
+                  "conflicts": [
+                    {
+                      "baseJson": "\"Conformance suite\"",
+                      "field": "title",
+                      "localJson": "\"Conformance suite \u0026 reducers\"",
+                      "remoteJson": "\"Conformance suite v6\""
+                    }
+                  ],
+                  "id": "bli_01",
+                  "key": "GH-10",
+                  "projectId": "prj_01J00000000000000000000001",
+                  "syncState": "SYNC_STATE_CONFLICT",
+                  "title": "Conformance suite \u0026 reducers",
+                  "updatedAt": "1797120002000",
+                  "updatedBy": "mem_01J00000000000000000000001",
+                  "version": "2"
+                }
+              },
+              "idempotencyKey": "idem_bli_1",
+              "seq": "4",
+              "topic": "project:prj_01J00000000000000000000001",
+              "type": "backlog.updated"
+            },
+            {
+              "at": "1797120002500",
+              "boardCardMoved": {
+                "card": {
+                  "backlogItemId": "bli_01",
+                  "column": "in_progress",
+                  "sortKey": "b0",
+                  "version": "2"
+                }
+              },
+              "idempotencyKey": "idem_move_1",
+              "seq": "5",
+              "topic": "project:prj_01J00000000000000000000001",
+              "type": "board.card_moved"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "backlog": [
+          {
+            "card": {
+              "backlog_item_id": "bli_01",
+              "column": "in_progress",
+              "sort_key": "b0",
+              "version": 2
+            },
+            "conflicts": [
+              {
+                "base_json": "\"Conformance suite\"",
+                "field": "title",
+                "local_json": "\"Conformance suite \u0026 reducers\"",
+                "remote_json": "\"Conformance suite v6\""
+              }
+            ],
+            "feishu_record_id": "",
+            "fields_json": "",
+            "id": "bli_01",
+            "key": "GH-10",
+            "project_id": "prj_01J00000000000000000000001",
+            "sync_state": "SYNC_STATE_CONFLICT",
+            "title": "Conformance suite \u0026 reducers",
+            "updated_at": 1797120002000,
+            "updated_by": "mem_01J00000000000000000000001",
+            "version": 2
+          }
+        ],
+        "daily_log": [],
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 5,
+        "metadata_only": false,
+        "needs_resync": false,
+        "project": {
+          "created_at": 1797120000000,
+          "default_backend": "hermes",
+          "department_id": "",
+          "feishu_base_app": "",
+          "feishu_group_id": "",
+          "id": "prj_01J00000000000000000000001",
+          "name": "Guild Hall Core",
+          "organization_id": "org_01",
+          "repository_ids": [
+            "rep_01"
+          ],
+          "stage": "phase-0",
+          "version": 1
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "threads": [
+          {
+            "backend_override": "",
+            "branch": "",
+            "budget_cap_micro": null,
+            "created_at": 1797120000000,
+            "creator_id": "",
+            "id": "thr_01J00000000000000000000001",
+            "last_seq": 9,
+            "parent_seq": 0,
+            "parent_thread_id": "",
+            "project_id": "prj_01J00000000000000000000001",
+            "queued_messages": 0,
+            "repository_id": "",
+            "status": "THREAD_STATUS_DONE",
+            "title": "Contracts setup",
+            "unread": 0,
+            "updated_at": 1797120001000,
+            "visibility": "THREAD_VISIBILITY_SHARED",
+            "waiting_reason": ""
+          },
+          {
+            "backend_override": "",
+            "branch": "",
+            "budget_cap_micro": null,
+            "created_at": 1797120001100,
+            "creator_id": "",
+            "id": "thr_01J00000000000000000000099",
+            "last_seq": 1,
+            "parent_seq": 0,
+            "parent_thread_id": "",
+            "project_id": "prj_01J00000000000000000000001",
+            "queued_messages": 0,
+            "repository_id": "",
+            "status": "THREAD_STATUS_RUNNING",
+            "title": "WP-010 reducers",
+            "unread": 0,
+            "updated_at": 1797120001100,
+            "visibility": "THREAD_VISIBILITY_SHARED",
+            "waiting_reason": ""
+          }
+        ],
+        "topic": "project:prj_01J00000000000000000000001"
+      }
+    },
+    {
+      "step": 4,
+      "comment": "dailylog.added appends a project daily log entry",
+      "frame": {
+        "event": {
+          "at": "1797120003000",
+          "dailylogAdded": {
+            "entry": {
+              "at": "1797120003000",
+              "body": "WP-010 conformance reducers and 14 seed scenarios",
+              "day": "2026-12-13",
+              "id": "dle_01",
+              "kind": "commit",
+              "projectId": "prj_01J00000000000000000000001",
+              "ref": "a1b2c3d"
+            }
+          },
+          "seq": "6",
+          "topic": "project:prj_01J00000000000000000000001",
+          "type": "dailylog.added"
+        }
+      },
+      "expect_state": {
+        "backlog": [
+          {
+            "card": {
+              "backlog_item_id": "bli_01",
+              "column": "in_progress",
+              "sort_key": "b0",
+              "version": 2
+            },
+            "conflicts": [
+              {
+                "base_json": "\"Conformance suite\"",
+                "field": "title",
+                "local_json": "\"Conformance suite \u0026 reducers\"",
+                "remote_json": "\"Conformance suite v6\""
+              }
+            ],
+            "feishu_record_id": "",
+            "fields_json": "",
+            "id": "bli_01",
+            "key": "GH-10",
+            "project_id": "prj_01J00000000000000000000001",
+            "sync_state": "SYNC_STATE_CONFLICT",
+            "title": "Conformance suite \u0026 reducers",
+            "updated_at": 1797120002000,
+            "updated_by": "mem_01J00000000000000000000001",
+            "version": 2
+          }
+        ],
+        "daily_log": [
+          {
+            "at": 1797120003000,
+            "body": "WP-010 conformance reducers and 14 seed scenarios",
+            "day": "2026-12-13",
+            "id": "dle_01",
+            "kind": "commit",
+            "project_id": "prj_01J00000000000000000000001",
+            "ref": "a1b2c3d"
+          }
+        ],
+        "has_snapshot": true,
+        "last_outcome": "applied",
+        "last_seq": 6,
+        "metadata_only": false,
+        "needs_resync": false,
+        "project": {
+          "created_at": 1797120000000,
+          "default_backend": "hermes",
+          "department_id": "",
+          "feishu_base_app": "",
+          "feishu_group_id": "",
+          "id": "prj_01J00000000000000000000001",
+          "name": "Guild Hall Core",
+          "organization_id": "org_01",
+          "repository_ids": [
+            "rep_01"
+          ],
+          "stage": "phase-0",
+          "version": 1
+        },
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "threads": [
+          {
+            "backend_override": "",
+            "branch": "",
+            "budget_cap_micro": null,
+            "created_at": 1797120000000,
+            "creator_id": "",
+            "id": "thr_01J00000000000000000000001",
+            "last_seq": 9,
+            "parent_seq": 0,
+            "parent_thread_id": "",
+            "project_id": "prj_01J00000000000000000000001",
+            "queued_messages": 0,
+            "repository_id": "",
+            "status": "THREAD_STATUS_DONE",
+            "title": "Contracts setup",
+            "unread": 0,
+            "updated_at": 1797120001000,
+            "visibility": "THREAD_VISIBILITY_SHARED",
+            "waiting_reason": ""
+          },
+          {
+            "backend_override": "",
+            "branch": "",
+            "budget_cap_micro": null,
+            "created_at": 1797120001100,
+            "creator_id": "",
+            "id": "thr_01J00000000000000000000099",
+            "last_seq": 1,
+            "parent_seq": 0,
+            "parent_thread_id": "",
+            "project_id": "prj_01J00000000000000000000001",
+            "queued_messages": 0,
+            "repository_id": "",
+            "status": "THREAD_STATUS_RUNNING",
+            "title": "WP-010 reducers",
+            "unread": 0,
+            "updated_at": 1797120001100,
+            "visibility": "THREAD_VISIBILITY_SHARED",
+            "waiting_reason": ""
+          }
+        ],
+        "topic": "project:prj_01J00000000000000000000001"
+      }
+    }
+  ]
+}

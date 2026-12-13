@@ -1,0 +1,15 @@
+id: "mobile-005"
+project_type: "mobile"
+title: "Bilingual zh-Hans and en string parity"
+prompt: "Ensure every new P18 status strip label resolves from the generated i18n catalog for both en and zh-Hans with zero hardcoded times."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "go test ./i18n/gen/..."
+  must_change_globs:
+    - "i18n/messages/*.yaml"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

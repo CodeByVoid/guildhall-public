@@ -1,0 +1,162 @@
+// ArchiveService: project stages, stage documents and snapshots (Dev Plan §2.3; v3 p.14).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Stage archive of a project. Archives are retained forever (R40).
+service ArchiveService {
+  // Lists the stages of a project.
+  rpc ListStages(ListStagesRequest) returns (ListStagesResponse);
+  // Returns one stage with its documents.
+  rpc GetStage(GetStageRequest) returns (GetStageResponse);
+  // Attaches an uploaded blob as a stage document.
+  rpc UploadDocument(UploadDocumentRequest) returns (UploadDocumentResponse);
+  // Waives a required document (lead).
+  rpc WaiveDocument(WaiveDocumentRequest) returns (WaiveDocumentResponse);
+  // Closes a stage and writes its snapshot.
+  rpc CloseStage(CloseStageRequest) returns (CloseStageResponse);
+  // Reopens a closed stage.
+  rpc ReopenStage(ReopenStageRequest) returns (ReopenStageResponse);
+  // Returns a stage snapshot.
+  rpc GetSnapshot(ArchiveServiceGetSnapshotRequest) returns (ArchiveServiceGetSnapshotResponse);
+  // Exports a stage to a Feishu document (through the outbox).
+  rpc ExportToFeishuDoc(ExportToFeishuDocRequest) returns (ExportToFeishuDocResponse);
+}
+
+// Stage state.
+enum StageState {
+  STAGE_STATE_UNSPECIFIED = 0;
+  STAGE_STATE_OPEN = 1;
+  STAGE_STATE_CLOSED = 2;
+}
+
+// A stage document (table `stage_document`).
+message StageDocument {
+  string id = 1;
+  string name = 2;
+  bool required = 3;
+  BlobRef blob = 4;
+  string waived_by = 5;
+  string waive_reason = 6;
+}
+
+// A project stage (table `stage`).
+message Stage {
+  string project_id = 1;
+  string stage = 2;
+  StageState state = 3;
+  repeated StageDocument documents = 4;
+  optional int64 closed_at = 5;
+  string snapshot_id = 6;
+}
+
+// A stage snapshot (table `stage_snapshot`).
+message StageSnapshot {
+  string id = 1;
+  string project_id = 2;
+  string stage = 3;
+  BlobRef tar = 4;
+  int64 at = 5;
+  // Archive commit pushed to the archive remote.
+  string archive_commit = 6;
+}
+
+// Request of ArchiveService.ListStages.
+message ListStagesRequest {
+  string project_id = 1;
+}
+
+// Response of ArchiveService.ListStages.
+message ListStagesResponse {
+  repeated Stage stages = 1;
+}
+
+// Request of ArchiveService.GetStage.
+message GetStageRequest {
+  string project_id = 1;
+  string stage = 2;
+}
+
+// Response of ArchiveService.GetStage.
+message GetStageResponse {
+  Stage stage = 1;
+}
+
+// Request of ArchiveService.UploadDocument (the blob is uploaded with `PUT /blob` first).
+message UploadDocumentRequest {
+  string idempotency_key = 1;
+  string project_id = 2;
+  string stage = 3;
+  string name = 4;
+  string blob_sha256 = 5;
+}
+
+// Response of ArchiveService.UploadDocument.
+message UploadDocumentResponse {
+  StageDocument document = 1;
+}
+
+// Request of ArchiveService.WaiveDocument.
+message WaiveDocumentRequest {
+  string idempotency_key = 1;
+  string document_id = 2;
+  string reason = 3;
+}
+
+// Response of ArchiveService.WaiveDocument.
+message WaiveDocumentResponse {
+  StageDocument document = 1;
+}
+
+// Request of ArchiveService.CloseStage.
+message CloseStageRequest {
+  string idempotency_key = 1;
+  string project_id = 2;
+  string stage = 3;
+}
+
+// Response of ArchiveService.CloseStage.
+message CloseStageResponse {
+  Stage stage = 1;
+  StageSnapshot snapshot = 2;
+}
+
+// Request of ArchiveService.ReopenStage.
+message ReopenStageRequest {
+  string idempotency_key = 1;
+  string project_id = 2;
+  string stage = 3;
+  string reason = 4;
+}
+
+// Response of ArchiveService.ReopenStage.
+message ReopenStageResponse {
+  Stage stage = 1;
+}
+
+// Request of ArchiveService.GetSnapshot.
+message ArchiveServiceGetSnapshotRequest {
+  string snapshot_id = 1;
+}
+
+// Response of ArchiveService.GetSnapshot.
+message ArchiveServiceGetSnapshotResponse {
+  StageSnapshot snapshot = 1;
+}
+
+// Request of ArchiveService.ExportToFeishuDoc.
+message ExportToFeishuDocRequest {
+  string idempotency_key = 1;
+  string project_id = 2;
+  string stage = 3;
+}
+
+// Response of ArchiveService.ExportToFeishuDoc.
+message ExportToFeishuDocResponse {
+  // Outbox side effect id; the document URL arrives when it is confirmed.
+  string side_effect_id = 1;
+}

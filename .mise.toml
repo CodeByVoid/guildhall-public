@@ -1,0 +1,8 @@
+[tools]
+go = "1.26.5"
+buf = "1.69.0"
+"aqua:golangci/golangci-lint" = "2.10.1"
+gitleaks = "8.30.1"
+# WP-009: type-checks the generated TypeScript (`pnpm -C web tsc --noEmit`); WP-160 owns the web app.
+node = "24.16.0"
+pnpm = "11.5.0"

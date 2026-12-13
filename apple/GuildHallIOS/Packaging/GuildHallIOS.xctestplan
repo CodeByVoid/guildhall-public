@@ -1,0 +1,43 @@
+{
+  "configurations" : [
+    {
+      "id" : "guildhall-ios-en",
+      "name" : "English (en)",
+      "options" : {
+        "language" : "en",
+        "region" : "US"
+      }
+    },
+    {
+      "id" : "guildhall-ios-zh-hans",
+      "name" : "Simplified Chinese (zh-Hans)",
+      "options" : {
+        "language" : "zh-Hans",
+        "region" : "CN"
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : true,
+    "testExecutionOrdering" : "alphabetical",
+    "testTimeoutsEnabled" : true,
+    "defaultTestExecutionTimeAllowance" : 120
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:../Package.swift",
+        "identifier" : "GuildHallIOSTests",
+        "name" : "GuildHallIOSTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:GuildHallIOS.xcodeproj",
+        "identifier" : "GuildHallIOSUITests",
+        "name" : "GuildHallIOSUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

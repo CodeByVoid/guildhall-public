@@ -1,0 +1,308 @@
+// BuildService: the one global build queue (Dev Plan §2.3, §4, §19.6–§19.8, R7, R13, R14, R17, R27, R48).
+syntax = "proto3";
+
+package guildhall.v1;
+
+import "guildhall/v1/common.proto";
+
+option go_package = "github.com/CodeByVoid/guildhall/backend/gen/guildhall/v1;guildhallv1";
+
+// Build jobs and the queue. Release jobs use SubmitJob with kind RELEASE (R15; no separate method).
+service BuildService {
+  // Submits a job (developer and above; release kinds need a release manager sign-off, R6).
+  rpc SubmitJob(SubmitJobRequest) returns (SubmitJobResponse);
+  // Lists the queue: running and queued jobs with position, ETA and route.
+  rpc ListQueue(ListQueueRequest) returns (ListQueueResponse);
+  // Returns one job.
+  rpc GetJob(GetJobRequest) returns (GetJobResponse);
+  // Returns a byte range of the job log.
+  rpc GetJobLog(GetJobLogRequest) returns (GetJobLogResponse);
+  // Cancels a queued or running job.
+  rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
+  // Retries a finished job as a new job (`retry_of`).
+  rpc RetryJob(RetryJobRequest) returns (RetryJobResponse);
+  // Changes a job's priority (lead, admin).
+  rpc SetPriority(SetPriorityRequest) returns (SetPriorityResponse);
+  // Pauses the queue (admin; emergency action on mobile and H5).
+  rpc PauseQueue(PauseQueueRequest) returns (PauseQueueResponse);
+  // Resumes the queue (admin; emergency action on mobile and H5).
+  rpc ResumeQueue(ResumeQueueRequest) returns (ResumeQueueResponse);
+}
+
+// Job kinds (§4.2) plus the signing kinds of v5.
+enum JobKind {
+  JOB_KIND_UNSPECIFIED = 0;
+  JOB_KIND_COMPILE = 1;
+  JOB_KIND_TEST = 2;
+  JOB_KIND_UI_TEST = 3;
+  JOB_KIND_PACKAGE = 4;
+  JOB_KIND_PACKAGE_PREVIEW = 5;
+  JOB_KIND_WINDOWS = 6;
+  JOB_KIND_MAINTENANCE = 7;
+  JOB_KIND_RELEASE = 8;
+  JOB_KIND_UPLOAD = 9;
+  JOB_KIND_SIGNING_MAINTENANCE = 10;
+}
+
+// Job states (Master Plan 7.4; `Held` waits for a release sign-off, R6, R17).
+enum JobState {
+  JOB_STATE_UNSPECIFIED = 0;
+  JOB_STATE_QUEUED = 1;
+  JOB_STATE_HELD = 2;
+  JOB_STATE_PREPARING = 3;
+  JOB_STATE_RUNNING = 4;
+  JOB_STATE_SUCCEEDED = 5;
+  JOB_STATE_FAILED = 6;
+  JOB_STATE_CANCELLED = 7;
+  JOB_STATE_TIMED_OUT = 8;
+  JOB_STATE_INTERRUPTED = 9;
+  JOB_STATE_REPLACED = 10;
+}
+
+// Queue priority, in queue order (§4.3).
+enum JobPriority {
+  JOB_PRIORITY_UNSPECIFIED = 0;
+  JOB_PRIORITY_P0 = 1;
+  JOB_PRIORITY_MAINTENANCE = 2;
+  JOB_PRIORITY_NORMAL = 3;
+  JOB_PRIORITY_BACKGROUND = 4;
+}
+
+// Resource class (§19.6).
+enum ResourceClass {
+  RESOURCE_CLASS_UNSPECIFIED = 0;
+  RESOURCE_CLASS_LIGHT = 1;
+  RESOURCE_CLASS_STANDARD = 2;
+  RESOURCE_CLASS_HEAVY = 3;
+}
+
+// Where a job runs (R17 `route`: `hub`, `node:<id>`, `cloud:<id>`, `window`).
+enum RouteKind {
+  ROUTE_KIND_UNSPECIFIED = 0;
+  ROUTE_KIND_HUB = 1;
+  ROUTE_KIND_NODE = 2;
+  // Waiting for the exclusive heavy-job window on the hub.
+  ROUTE_KIND_WINDOW = 3;
+  ROUTE_KIND_CLOUD = 4;
+}
+
+// Route of a job.
+message Route {
+  RouteKind kind = 1;
+  string node_id = 2;
+  string node_name = 3;
+  string cloud_runner_id = 4;
+  // Shown as the label "cloud: {runner}" (R42).
+  string cloud_runner_name = 5;
+  // Ready-made label, for example `hub`, `node: Lin's Mac`, `cloud: gha-macos`.
+  string label = 6;
+  // i18n key of why this route was chosen (P08).
+  string reason_key = 7;
+}
+
+// Signing summary of a signed job; never a secret.
+message SignedWith {
+  string app_key = 1;
+  // Export or signing method, for example `app-store`, `developer-id`, `play-upload`, `local_pfx`.
+  string method = 2;
+  string devinfo_commit = 3;
+  // `signed`, `test_signed` or `unsigned` (Windows provider label, R45).
+  string label = 4;
+}
+
+// Who started "Run heavy jobs now" and when (R14, R48).
+message ManualWindow {
+  string by = 1;
+  string by_name = 2;
+  int64 at = 3;
+}
+
+// A build artifact.
+message Artifact {
+  string name = 1;
+  string sha256 = 2;
+  int64 size_bytes = 3;
+  string retention_class = 4;
+}
+
+// A build job (table `build_job`).
+message BuildJob {
+  string id = 1;
+  JobKind kind = 2;
+  string project_id = 3;
+  string thread_id = 4;
+  string turn_id = 5;
+  string initiator_id = 6;
+  JobPriority priority = 7;
+  JobState state = 8;
+  int64 enqueued_at = 9;
+  optional int64 started_at = 10;
+  optional int64 ended_at = 11;
+  string cmd = 12;
+  string cwd_rel = 13;
+  string src_commit = 14;
+  int32 timeout_s = 15;
+  optional int32 exit_code = 16;
+  string summary = 17;
+  repeated Artifact artifacts = 18;
+  string replaced_by = 19;
+  // v5 routing (R17).
+  ResourceClass resource_class = 20;
+  Route route = 21;
+  string node_id = 22;
+  string node_name = 23;
+  // Where it actually ran (P07 "Ran on: …").
+  string ran_on = 24;
+  // lower_snake wait reason, for example `heavy_window`, `node_offline`, `power`.
+  string waiting_reason = 25;
+  bool needs_signing = 26;
+  SignedWith signed_with = 27;
+  optional int64 build_number = 28;
+  string retry_of = 29;
+  // lower_snake end reason (R1), for example `no_windows_builder`, `memory_budget_exceeded`.
+  string end_reason = 30;
+  // [V6] Queue position (1 = next) and estimated start; `eta_at` absent below 3 samples.
+  int32 position = 31;
+  optional int64 eta_at = 32;
+  // [V6] A heavy job type that never runs on an 8 GB hub (§4.11).
+  bool node_required = 33;
+  ManualWindow manual_window = 34;
+  string heavy_type = 35;
+  repeated string requires = 36;
+  string title = 37;
+  string app_key = 38;
+  // Release kinds: channel (for example `testflight`, `app-store`, `play-internal`, `apk`).
+  string channel = 39;
+}
+
+// Request of BuildService.SubmitJob.
+message SubmitJobRequest {
+  string idempotency_key = 1;
+  JobKind kind = 2;
+  string project_id = 3;
+  string thread_id = 4;
+  string repository_id = 5;
+  // Git ref to build (branch, tag or commit).
+  string ref = 6;
+  string cmd = 7;
+  string cwd_rel = 8;
+  JobPriority priority = 9;
+  // Release kinds (PACKAGE, RELEASE, UPLOAD): app key, platform and channel from `guild.yaml`.
+  string app_key = 10;
+  AppPlatform platform = 11;
+  string channel = 12;
+  int32 timeout_s = 13;
+}
+
+// Response of BuildService.SubmitJob.
+message SubmitJobResponse {
+  BuildJob job = 1;
+}
+
+// Request of BuildService.ListQueue.
+message ListQueueRequest {
+  string project_id = 1;
+  // Include finished jobs of the last 24 h.
+  bool include_recent = 2;
+  bool mine_only = 3;
+}
+
+// Queue status summary.
+message QueueStatus {
+  bool paused = 1;
+  string paused_by = 2;
+  optional int64 paused_at = 3;
+  int32 length = 4;
+  string running_job_id = 5;
+  ManualWindow manual_window = 6;
+}
+
+// Response of BuildService.ListQueue.
+message ListQueueResponse {
+  repeated BuildJob jobs = 1;
+  QueueStatus status = 2;
+}
+
+// Request of BuildService.GetJob.
+message GetJobRequest {
+  string job_id = 1;
+}
+
+// Response of BuildService.GetJob.
+message GetJobResponse {
+  BuildJob job = 1;
+}
+
+// Request of BuildService.GetJobLog: a byte range of the redacted log.
+message GetJobLogRequest {
+  string job_id = 1;
+  int64 offset = 2;
+  // At most 8 MiB per call (larger ranges get the 60 s deadline).
+  int64 length = 3;
+}
+
+// Response of BuildService.GetJobLog.
+message GetJobLogResponse {
+  bytes data = 1;
+  int64 offset = 2;
+  int64 total_bytes = 3;
+  bool complete = 4;
+}
+
+// Request of BuildService.CancelJob.
+message CancelJobRequest {
+  string idempotency_key = 1;
+  string job_id = 2;
+  string reason = 3;
+}
+
+// Response of BuildService.CancelJob.
+message CancelJobResponse {
+  BuildJob job = 1;
+}
+
+// Request of BuildService.RetryJob.
+message RetryJobRequest {
+  string idempotency_key = 1;
+  string job_id = 2;
+}
+
+// Response of BuildService.RetryJob.
+message RetryJobResponse {
+  BuildJob job = 1;
+}
+
+// Request of BuildService.SetPriority.
+message SetPriorityRequest {
+  string idempotency_key = 1;
+  string job_id = 2;
+  JobPriority priority = 3;
+}
+
+// Response of BuildService.SetPriority.
+message SetPriorityResponse {
+  BuildJob job = 1;
+}
+
+// Request of BuildService.PauseQueue.
+message PauseQueueRequest {
+  string idempotency_key = 1;
+  string reason = 2;
+  Reauth reauth = 3;
+}
+
+// Response of BuildService.PauseQueue.
+message PauseQueueResponse {
+  QueueStatus status = 1;
+}
+
+// Request of BuildService.ResumeQueue.
+message ResumeQueueRequest {
+  string idempotency_key = 1;
+  Reauth reauth = 2;
+}
+
+// Response of BuildService.ResumeQueue.
+message ResumeQueueResponse {
+  QueueStatus status = 1;
+}

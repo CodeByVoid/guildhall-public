@@ -1,0 +1,1480 @@
+{
+  "$schema": "./schema.json",
+  "schema_version": 1,
+  "protocol_version": 1,
+  "name": "09_hub_profile_alerts_onduty",
+  "description": "Hub topic \u0026 HubStatus frames: 8 GB baseline profile change (restart_needed), multi-reason header indicator priority (ON_BATTERY \u003e MEMORY_PRESSURE \u003e WINDOW_ACTIVE), healthy reset, custom 22:00-02:00 window edit, on-duty rotation, alert raise/dedupe/ack/assign/resolve/clear, node state, two-person approval, member deactivation \u0026 handover.",
+  "topic": "hub",
+  "topic_kind": "hub",
+  "frames": [
+    {
+      "step": 1,
+      "comment": "Healthy HubSnapshot on 8 GB baseline (lean)",
+      "frame": {
+        "snapshot": {
+          "hub": {
+            "onDuty": {
+              "backup": {
+                "memberId": "mem_01J00000000000000000000002",
+                "name": "Chen",
+                "until": "1797206400000"
+              },
+              "primary": {
+                "memberId": "mem_01J00000000000000000000001",
+                "name": "Lin",
+                "until": "1797206400000"
+              },
+              "rosterConfigured": true
+            },
+            "status": {
+              "alerts": {},
+              "disk": {
+                "freeBytes": "256000000000",
+                "usedPercent": 48
+              },
+              "memory": {
+                "pressure": "MEMORY_PRESSURE_NORMAL",
+                "totalBytes": "8589934592",
+                "usedBytes": "4294967296"
+              },
+              "profile": {
+                "detected": "PROFILE_NAME_LEAN",
+                "diskClass": "small",
+                "displayKey": "hub.profile.chip.lean",
+                "displayName": "8 GB baseline",
+                "memoryBytes": "8589934592",
+                "name": "PROFILE_NAME_LEAN"
+              },
+              "sentAt": "1797120000000",
+              "window": {
+                "configVersion": "1",
+                "days": [
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ],
+                "effective": true,
+                "enabled": true,
+                "end": "05:00",
+                "start": "01:00",
+                "state": "WINDOW_STATE_SCHEDULED"
+              }
+            }
+          },
+          "seq": "1",
+          "topic": "hub"
+        }
+      },
+      "expect_state": {
+        "checklists": [],
+        "client_errors_count": 0,
+        "cloud_runners": [],
+        "developer_accounts": [],
+        "devinfo_remote": null,
+        "guards": {},
+        "handovers": [],
+        "has_snapshot": true,
+        "header_indicator": {
+          "affects_me": [],
+          "extra_count": 0,
+          "primary_kind": "",
+          "visible": false
+        },
+        "last_outcome": "snapshot",
+        "last_seq": 1,
+        "members": [],
+        "missed_schedules": [],
+        "needs_resync": false,
+        "nodes": [],
+        "nodes_count": 0,
+        "on_duty": {
+          "backup": {
+            "member_id": "mem_01J00000000000000000000002",
+            "name": "Chen",
+            "until": 1797206400000
+          },
+          "primary": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin",
+            "until": 1797206400000
+          },
+          "roster_configured": true
+        },
+        "open_alerts": [],
+        "ownership_transfer": null,
+        "pending_two_person": [],
+        "recent_privacy_acks": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "roles": [],
+        "settings": [],
+        "status": {
+          "affects_me": [],
+          "alerts": {
+            "critical": 0,
+            "info": 0,
+            "open": 0,
+            "unacknowledged": 0,
+            "warning": 0
+          },
+          "degraded": [],
+          "disk": {
+            "free_bytes": 256000000000,
+            "level": 0,
+            "used_percent": 48
+          },
+          "kill_switch": null,
+          "memory": {
+            "compressed_bytes": 0,
+            "pressure": "MEMORY_PRESSURE_NORMAL",
+            "swap_bytes": 0,
+            "swap_writes_today_bytes": 0,
+            "total_bytes": 8589934592,
+            "used_bytes": 4294967296
+          },
+          "on_duty": null,
+          "profile": {
+            "detected": "PROFILE_NAME_LEAN",
+            "disk_class": "small",
+            "display_key": "hub.profile.chip.lean",
+            "display_name": "8 GB baseline",
+            "forced": false,
+            "memory_bytes": 8589934592,
+            "name": "PROFILE_NAME_LEAN",
+            "restart_needed": false
+          },
+          "queue": null,
+          "recovering": false,
+          "sent_at": 1797120000000,
+          "ups": null,
+          "window": {
+            "active": false,
+            "config_version": 1,
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "effective": true,
+            "enabled": true,
+            "end": "05:00",
+            "heavy_jobs_waiting": 0,
+            "manual": false,
+            "manual_at": null,
+            "manual_by": "",
+            "next_end_at": null,
+            "next_start_at": null,
+            "start": "01:00",
+            "state": "WINDOW_STATE_SCHEDULED"
+          }
+        },
+        "storage": null,
+        "tests": [],
+        "topic": "hub",
+        "window_setting": null,
+        "windows_signing_provider": null
+      }
+    },
+    {
+      "step": 2,
+      "comment": "hub.profile event records profile change requiring restart",
+      "frame": {
+        "event": {
+          "at": "1797120001000",
+          "hubProfile": {
+            "profile": {
+              "detected": "PROFILE_NAME_STANDARD",
+              "diskClass": "medium",
+              "displayKey": "hub.profile.chip.standard",
+              "displayName": "16 GB",
+              "forced": true,
+              "memoryBytes": "17179869184",
+              "name": "PROFILE_NAME_STANDARD",
+              "restartNeeded": true
+            }
+          },
+          "seq": "2",
+          "topic": "hub",
+          "type": "hub.profile"
+        }
+      },
+      "expect_state": {
+        "checklists": [],
+        "client_errors_count": 0,
+        "cloud_runners": [],
+        "developer_accounts": [],
+        "devinfo_remote": null,
+        "guards": {},
+        "handovers": [],
+        "has_snapshot": true,
+        "header_indicator": {
+          "affects_me": [],
+          "extra_count": 0,
+          "primary_kind": "",
+          "visible": false
+        },
+        "last_outcome": "applied",
+        "last_seq": 2,
+        "members": [],
+        "missed_schedules": [],
+        "needs_resync": false,
+        "nodes": [],
+        "nodes_count": 0,
+        "on_duty": {
+          "backup": {
+            "member_id": "mem_01J00000000000000000000002",
+            "name": "Chen",
+            "until": 1797206400000
+          },
+          "primary": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin",
+            "until": 1797206400000
+          },
+          "roster_configured": true
+        },
+        "open_alerts": [],
+        "ownership_transfer": null,
+        "pending_two_person": [],
+        "recent_privacy_acks": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "roles": [],
+        "settings": [],
+        "status": {
+          "affects_me": [],
+          "alerts": {
+            "critical": 0,
+            "info": 0,
+            "open": 0,
+            "unacknowledged": 0,
+            "warning": 0
+          },
+          "degraded": [],
+          "disk": {
+            "free_bytes": 256000000000,
+            "level": 0,
+            "used_percent": 48
+          },
+          "kill_switch": null,
+          "memory": {
+            "compressed_bytes": 0,
+            "pressure": "MEMORY_PRESSURE_NORMAL",
+            "swap_bytes": 0,
+            "swap_writes_today_bytes": 0,
+            "total_bytes": 8589934592,
+            "used_bytes": 4294967296
+          },
+          "on_duty": null,
+          "profile": {
+            "detected": "PROFILE_NAME_STANDARD",
+            "disk_class": "medium",
+            "display_key": "hub.profile.chip.standard",
+            "display_name": "16 GB",
+            "forced": true,
+            "memory_bytes": 17179869184,
+            "name": "PROFILE_NAME_STANDARD",
+            "restart_needed": true
+          },
+          "queue": null,
+          "recovering": false,
+          "sent_at": 1797120000000,
+          "ups": null,
+          "window": {
+            "active": false,
+            "config_version": 1,
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "effective": true,
+            "enabled": true,
+            "end": "05:00",
+            "heavy_jobs_waiting": 0,
+            "manual": false,
+            "manual_at": null,
+            "manual_by": "",
+            "next_end_at": null,
+            "next_start_at": null,
+            "start": "01:00",
+            "state": "WINDOW_STATE_SCHEDULED"
+          }
+        },
+        "storage": null,
+        "tests": [],
+        "topic": "hub",
+        "window_setting": null,
+        "windows_signing_provider": null
+      }
+    },
+    {
+      "step": 3,
+      "comment": "Standalone HubStatus frame with 3 degraded reasons: ON_BATTERY outranks MEMORY_PRESSURE and WINDOW_ACTIVE (extra_count=2), last_seq unchanged",
+      "frame": {
+        "hubStatus": {
+          "affectsMe": [
+            "DEGRADED_KIND_WINDOW_ACTIVE",
+            "DEGRADED_KIND_MEMORY_PRESSURE"
+          ],
+          "degraded": [
+            {
+              "expectedUntil": "1797134400000",
+              "kind": "DEGRADED_KIND_WINDOW_ACTIVE",
+              "since": "1797120001500"
+            },
+            {
+              "expectedDurationS": "90",
+              "kind": "DEGRADED_KIND_MEMORY_PRESSURE",
+              "since": "1797120001800"
+            },
+            {
+              "kind": "DEGRADED_KIND_ON_BATTERY",
+              "params": {
+                "minutes": "18"
+              },
+              "since": "1797120001950"
+            }
+          ],
+          "sentAt": "1797120002000",
+          "ups": {
+            "minutesLeft": 18,
+            "onBattery": true,
+            "percent": 72,
+            "present": true,
+            "state": "UPS_STATE_ON_BATTERY"
+          }
+        }
+      },
+      "expect_state": {
+        "checklists": [],
+        "client_errors_count": 0,
+        "cloud_runners": [],
+        "developer_accounts": [],
+        "devinfo_remote": null,
+        "guards": {},
+        "handovers": [],
+        "has_snapshot": true,
+        "header_indicator": {
+          "affects_me": [
+            "DEGRADED_KIND_MEMORY_PRESSURE",
+            "DEGRADED_KIND_WINDOW_ACTIVE"
+          ],
+          "extra_count": 2,
+          "primary_kind": "DEGRADED_KIND_ON_BATTERY",
+          "visible": true
+        },
+        "last_outcome": "hub_status",
+        "last_seq": 2,
+        "members": [],
+        "missed_schedules": [],
+        "needs_resync": false,
+        "nodes": [],
+        "nodes_count": 0,
+        "on_duty": {
+          "backup": {
+            "member_id": "mem_01J00000000000000000000002",
+            "name": "Chen",
+            "until": 1797206400000
+          },
+          "primary": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin",
+            "until": 1797206400000
+          },
+          "roster_configured": true
+        },
+        "open_alerts": [],
+        "ownership_transfer": null,
+        "pending_two_person": [],
+        "recent_privacy_acks": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "roles": [],
+        "settings": [],
+        "status": {
+          "affects_me": [
+            "DEGRADED_KIND_WINDOW_ACTIVE",
+            "DEGRADED_KIND_MEMORY_PRESSURE"
+          ],
+          "alerts": null,
+          "degraded": [
+            {
+              "expected_duration_s": null,
+              "expected_until": 1797134400000,
+              "kind": "DEGRADED_KIND_WINDOW_ACTIVE",
+              "params": {},
+              "since": 1797120001500
+            },
+            {
+              "expected_duration_s": 90,
+              "expected_until": null,
+              "kind": "DEGRADED_KIND_MEMORY_PRESSURE",
+              "params": {},
+              "since": 1797120001800
+            },
+            {
+              "expected_duration_s": null,
+              "expected_until": null,
+              "kind": "DEGRADED_KIND_ON_BATTERY",
+              "params": {
+                "minutes": "18"
+              },
+              "since": 1797120001950
+            }
+          ],
+          "disk": null,
+          "kill_switch": null,
+          "memory": null,
+          "on_duty": null,
+          "profile": null,
+          "queue": null,
+          "recovering": false,
+          "sent_at": 1797120002000,
+          "ups": {
+            "minutes_left": 18,
+            "on_battery": true,
+            "percent": 72,
+            "present": true,
+            "state": "UPS_STATE_ON_BATTERY"
+          },
+          "window": null
+        },
+        "storage": null,
+        "tests": [],
+        "topic": "hub",
+        "window_setting": null,
+        "windows_signing_provider": null
+      }
+    },
+    {
+      "step": 4,
+      "comment": "HubStatus returns healthy -\u003e header_indicator hidden",
+      "frame": {
+        "hubStatus": {
+          "sentAt": "1797120003000",
+          "ups": {
+            "percent": 100,
+            "present": true,
+            "state": "UPS_STATE_NORMAL"
+          }
+        }
+      },
+      "expect_state": {
+        "checklists": [],
+        "client_errors_count": 0,
+        "cloud_runners": [],
+        "developer_accounts": [],
+        "devinfo_remote": null,
+        "guards": {},
+        "handovers": [],
+        "has_snapshot": true,
+        "header_indicator": {
+          "affects_me": [],
+          "extra_count": 0,
+          "primary_kind": "",
+          "visible": false
+        },
+        "last_outcome": "hub_status",
+        "last_seq": 2,
+        "members": [],
+        "missed_schedules": [],
+        "needs_resync": false,
+        "nodes": [],
+        "nodes_count": 0,
+        "on_duty": {
+          "backup": {
+            "member_id": "mem_01J00000000000000000000002",
+            "name": "Chen",
+            "until": 1797206400000
+          },
+          "primary": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin",
+            "until": 1797206400000
+          },
+          "roster_configured": true
+        },
+        "open_alerts": [],
+        "ownership_transfer": null,
+        "pending_two_person": [],
+        "recent_privacy_acks": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "roles": [],
+        "settings": [],
+        "status": {
+          "affects_me": [],
+          "alerts": null,
+          "degraded": [],
+          "disk": null,
+          "kill_switch": null,
+          "memory": null,
+          "on_duty": null,
+          "profile": null,
+          "queue": null,
+          "recovering": false,
+          "sent_at": 1797120003000,
+          "ups": {
+            "minutes_left": 0,
+            "on_battery": false,
+            "percent": 100,
+            "present": true,
+            "state": "UPS_STATE_NORMAL"
+          },
+          "window": null
+        },
+        "storage": null,
+        "tests": [],
+        "topic": "hub",
+        "window_setting": null,
+        "windows_signing_provider": null
+      }
+    },
+    {
+      "step": 5,
+      "comment": "Custom cross-midnight exclusive window (22:00 to 02:00) saved with derived schedules (R12, R37) and hub.window manual attribution",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120004000",
+              "seq": "3",
+              "topic": "hub",
+              "type": "window.changed",
+              "windowChanged": {
+                "by": "mem_01J00000000000000000000001",
+                "derivedTimes": {
+                  "cleanup_nightly": "23:30",
+                  "cleanup_sunday": "00:30",
+                  "restore_drill": "02:30"
+                },
+                "setting": {
+                  "days": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri"
+                  ],
+                  "enabled": true,
+                  "end": "02:00",
+                  "start": "22:00",
+                  "tz": "hub_local"
+                },
+                "version": "2"
+              }
+            },
+            {
+              "at": "1797120004500",
+              "hubWindow": {
+                "manualAt": "1797120004500",
+                "manualBy": "Lin",
+                "window": {
+                  "active": true,
+                  "configVersion": "2",
+                  "days": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri"
+                  ],
+                  "effective": true,
+                  "enabled": true,
+                  "end": "02:00",
+                  "heavyJobsWaiting": 2,
+                  "manual": true,
+                  "start": "22:00",
+                  "state": "WINDOW_STATE_ACTIVE"
+                }
+              },
+              "seq": "4",
+              "topic": "hub",
+              "type": "hub.window"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "checklists": [],
+        "client_errors_count": 0,
+        "cloud_runners": [],
+        "developer_accounts": [],
+        "devinfo_remote": null,
+        "guards": {},
+        "handovers": [],
+        "has_snapshot": true,
+        "header_indicator": {
+          "affects_me": [],
+          "extra_count": 0,
+          "primary_kind": "",
+          "visible": false
+        },
+        "last_outcome": "applied",
+        "last_seq": 4,
+        "members": [],
+        "missed_schedules": [],
+        "needs_resync": false,
+        "nodes": [],
+        "nodes_count": 0,
+        "on_duty": {
+          "backup": {
+            "member_id": "mem_01J00000000000000000000002",
+            "name": "Chen",
+            "until": 1797206400000
+          },
+          "primary": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin",
+            "until": 1797206400000
+          },
+          "roster_configured": true
+        },
+        "open_alerts": [],
+        "ownership_transfer": null,
+        "pending_two_person": [],
+        "recent_privacy_acks": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "roles": [],
+        "settings": [],
+        "status": {
+          "affects_me": [],
+          "alerts": null,
+          "degraded": [],
+          "disk": null,
+          "kill_switch": null,
+          "memory": null,
+          "on_duty": null,
+          "profile": null,
+          "queue": null,
+          "recovering": false,
+          "sent_at": 1797120003000,
+          "ups": {
+            "minutes_left": 0,
+            "on_battery": false,
+            "percent": 100,
+            "present": true,
+            "state": "UPS_STATE_NORMAL"
+          },
+          "window": {
+            "active": true,
+            "config_version": 2,
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri"
+            ],
+            "effective": true,
+            "enabled": true,
+            "end": "02:00",
+            "heavy_jobs_waiting": 2,
+            "manual": true,
+            "manual_at": 1797120004500,
+            "manual_by": "Lin",
+            "next_end_at": null,
+            "next_start_at": null,
+            "start": "22:00",
+            "state": "WINDOW_STATE_ACTIVE"
+          }
+        },
+        "storage": null,
+        "tests": [],
+        "topic": "hub",
+        "window_setting": {
+          "by": "mem_01J00000000000000000000001",
+          "derived_times": {
+            "cleanup_nightly": "23:30",
+            "cleanup_sunday": "00:30",
+            "restore_drill": "02:30"
+          },
+          "setting": {
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri"
+            ],
+            "enabled": true,
+            "end": "02:00",
+            "start": "22:00",
+            "tz": "hub_local"
+          },
+          "version": 2
+        },
+        "windows_signing_provider": null
+      }
+    },
+    {
+      "step": 6,
+      "comment": "Alert raised, deduplicated repeat (count=2), acked, assigned, resolved, plus alert.cleared auto-resolve and onduty.changed",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "alertRaised": {
+                "alert": {
+                  "count": 1,
+                  "createdAt": "1797120005000",
+                  "dedupeKey": "node_offline:nod_01",
+                  "id": "alt_01",
+                  "kind": "node_offline",
+                  "lastSeenAt": "1797120005000",
+                  "routedTo": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "severity": "ALERT_SEVERITY_CRITICAL",
+                  "source": "C15 nodes",
+                  "state": "ALERT_STATE_OPEN",
+                  "subjectRef": "nod_01",
+                  "titleKey": "alert.node_offline.title"
+                },
+                "openCounts": {
+                  "critical": 1,
+                  "open": 1,
+                  "unacknowledged": 1
+                }
+              },
+              "at": "1797120005000",
+              "seq": "5",
+              "topic": "hub",
+              "type": "alert.raised"
+            },
+            {
+              "alertRaised": {
+                "alert": {
+                  "count": 2,
+                  "createdAt": "1797120005000",
+                  "dedupeKey": "node_offline:nod_01",
+                  "id": "alt_01",
+                  "kind": "node_offline",
+                  "lastSeenAt": "1797120005500",
+                  "routedTo": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "severity": "ALERT_SEVERITY_CRITICAL",
+                  "source": "C15 nodes",
+                  "state": "ALERT_STATE_OPEN",
+                  "subjectRef": "nod_01",
+                  "titleKey": "alert.node_offline.title"
+                },
+                "openCounts": {
+                  "critical": 1,
+                  "open": 1,
+                  "unacknowledged": 1
+                }
+              },
+              "at": "1797120005500",
+              "seq": "6",
+              "topic": "hub",
+              "type": "alert.raised"
+            },
+            {
+              "alertAcked": {
+                "alert": {
+                  "ackedAt": "1797120006000",
+                  "ackedBy": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "count": 2,
+                  "createdAt": "1797120005000",
+                  "dedupeKey": "node_offline:nod_01",
+                  "id": "alt_01",
+                  "kind": "node_offline",
+                  "lastSeenAt": "1797120005500",
+                  "routedTo": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "severity": "ALERT_SEVERITY_CRITICAL",
+                  "source": "C15 nodes",
+                  "state": "ALERT_STATE_ACKED",
+                  "subjectRef": "nod_01",
+                  "titleKey": "alert.node_offline.title"
+                },
+                "by": "mem_01J00000000000000000000001",
+                "clientKind": "CLIENT_KIND_IOS",
+                "openCounts": {
+                  "critical": 1,
+                  "open": 1
+                }
+              },
+              "at": "1797120006000",
+              "seq": "7",
+              "topic": "hub",
+              "type": "alert.acked"
+            },
+            {
+              "alertAssigned": {
+                "alert": {
+                  "ackedAt": "1797120006000",
+                  "ackedBy": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "assignedTo": {
+                    "memberId": "mem_01J00000000000000000000002",
+                    "name": "Chen"
+                  },
+                  "count": 2,
+                  "createdAt": "1797120005000",
+                  "dedupeKey": "node_offline:nod_01",
+                  "id": "alt_01",
+                  "kind": "node_offline",
+                  "lastSeenAt": "1797120005500",
+                  "routedTo": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "severity": "ALERT_SEVERITY_CRITICAL",
+                  "source": "C15 nodes",
+                  "state": "ALERT_STATE_ACKED",
+                  "subjectRef": "nod_01",
+                  "titleKey": "alert.node_offline.title"
+                },
+                "by": "mem_01J00000000000000000000001",
+                "openCounts": {
+                  "critical": 1,
+                  "open": 1
+                }
+              },
+              "at": "1797120006500",
+              "seq": "8",
+              "topic": "hub",
+              "type": "alert.assigned"
+            },
+            {
+              "alertResolved": {
+                "alert": {
+                  "id": "alt_01",
+                  "kind": "node_offline",
+                  "note": "Node rebooted and back online",
+                  "resolvedAt": "1797120007000",
+                  "resolvedBy": {
+                    "memberId": "mem_01J00000000000000000000002",
+                    "name": "Chen"
+                  },
+                  "severity": "ALERT_SEVERITY_CRITICAL",
+                  "state": "ALERT_STATE_RESOLVED"
+                },
+                "by": "mem_01J00000000000000000000002",
+                "openCounts": {}
+              },
+              "at": "1797120007000",
+              "seq": "9",
+              "topic": "hub",
+              "type": "alert.resolved"
+            },
+            {
+              "alertRaised": {
+                "alert": {
+                  "count": 1,
+                  "createdAt": "1797120007100",
+                  "dedupeKey": "hub_memory_pressure:hub",
+                  "id": "alt_02",
+                  "kind": "hub_memory_pressure",
+                  "lastSeenAt": "1797120007100",
+                  "routedTo": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "severity": "ALERT_SEVERITY_WARNING",
+                  "source": "C24 alerts",
+                  "state": "ALERT_STATE_OPEN",
+                  "subjectRef": "hub",
+                  "titleKey": "alert.hub_memory_pressure.title"
+                },
+                "openCounts": {
+                  "open": 1,
+                  "unacknowledged": 1,
+                  "warning": 1
+                }
+              },
+              "at": "1797120007100",
+              "seq": "10",
+              "topic": "hub",
+              "type": "alert.raised"
+            },
+            {
+              "alertCleared": {
+                "alert": {
+                  "id": "alt_02",
+                  "kind": "hub_memory_pressure",
+                  "resolvedAt": "1797120007300",
+                  "resolvedBy": {
+                    "memberId": "system",
+                    "name": "System"
+                  },
+                  "severity": "ALERT_SEVERITY_WARNING",
+                  "state": "ALERT_STATE_RESOLVED"
+                },
+                "by": "system",
+                "openCounts": {}
+              },
+              "at": "1797120007300",
+              "seq": "11",
+              "topic": "hub",
+              "type": "alert.cleared"
+            },
+            {
+              "at": "1797120007500",
+              "ondutyChanged": {
+                "onDuty": {
+                  "backup": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin",
+                    "until": "1797724800000"
+                  },
+                  "primary": {
+                    "memberId": "mem_01J00000000000000000000002",
+                    "name": "Chen",
+                    "until": "1797724800000"
+                  },
+                  "rosterConfigured": true
+                },
+                "rosterId": "rst_01"
+              },
+              "seq": "12",
+              "topic": "hub",
+              "type": "onduty.changed"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "checklists": [],
+        "client_errors_count": 0,
+        "cloud_runners": [],
+        "developer_accounts": [],
+        "devinfo_remote": null,
+        "guards": {},
+        "handovers": [],
+        "has_snapshot": true,
+        "header_indicator": {
+          "affects_me": [],
+          "extra_count": 0,
+          "primary_kind": "",
+          "visible": false
+        },
+        "last_outcome": "applied",
+        "last_seq": 12,
+        "members": [],
+        "missed_schedules": [],
+        "needs_resync": false,
+        "nodes": [],
+        "nodes_count": 0,
+        "on_duty": {
+          "backup": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin",
+            "until": 1797724800000
+          },
+          "primary": {
+            "member_id": "mem_01J00000000000000000000002",
+            "name": "Chen",
+            "until": 1797724800000
+          },
+          "roster_configured": true
+        },
+        "open_alerts": [],
+        "ownership_transfer": null,
+        "pending_two_person": [],
+        "recent_privacy_acks": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "roles": [],
+        "settings": [],
+        "status": {
+          "affects_me": [],
+          "alerts": {
+            "critical": 0,
+            "info": 0,
+            "open": 0,
+            "unacknowledged": 0,
+            "warning": 0
+          },
+          "degraded": [],
+          "disk": null,
+          "kill_switch": null,
+          "memory": null,
+          "on_duty": {
+            "backup": {
+              "member_id": "mem_01J00000000000000000000001",
+              "name": "Lin",
+              "until": 1797724800000
+            },
+            "primary": {
+              "member_id": "mem_01J00000000000000000000002",
+              "name": "Chen",
+              "until": 1797724800000
+            },
+            "roster_configured": true
+          },
+          "profile": null,
+          "queue": null,
+          "recovering": false,
+          "sent_at": 1797120003000,
+          "ups": {
+            "minutes_left": 0,
+            "on_battery": false,
+            "percent": 100,
+            "present": true,
+            "state": "UPS_STATE_NORMAL"
+          },
+          "window": {
+            "active": true,
+            "config_version": 2,
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri"
+            ],
+            "effective": true,
+            "enabled": true,
+            "end": "02:00",
+            "heavy_jobs_waiting": 2,
+            "manual": true,
+            "manual_at": 1797120004500,
+            "manual_by": "Lin",
+            "next_end_at": null,
+            "next_start_at": null,
+            "start": "22:00",
+            "state": "WINDOW_STATE_ACTIVE"
+          }
+        },
+        "storage": null,
+        "tests": [],
+        "topic": "hub",
+        "window_setting": {
+          "by": "mem_01J00000000000000000000001",
+          "derived_times": {
+            "cleanup_nightly": "23:30",
+            "cleanup_sunday": "00:30",
+            "restore_drill": "02:30"
+          },
+          "setting": {
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri"
+            ],
+            "enabled": true,
+            "end": "02:00",
+            "start": "22:00",
+            "tz": "hub_local"
+          },
+          "version": 2
+        },
+        "windows_signing_provider": null
+      }
+    },
+    {
+      "step": 7,
+      "comment": "Guard level, build node online, two-person request confirmed, member lifecycle, and handover completed",
+      "frame": {
+        "batch": {
+          "events": [
+            {
+              "at": "1797120008000",
+              "hubGuard": {
+                "detail": "swap 3.1 GiB",
+                "guard": "memory",
+                "level": "warn"
+              },
+              "seq": "13",
+              "topic": "hub",
+              "type": "hub.guard"
+            },
+            {
+              "at": "1797120008100",
+              "nodeState": {
+                "node": {
+                  "arch": "arm64",
+                  "capabilities": [
+                    "os:macos",
+                    "xcode:16.2"
+                  ],
+                  "createdAt": "1797120000000",
+                  "enabled": true,
+                  "id": "nod_01",
+                  "name": "Lin's Mac Studio",
+                  "os": "NODE_OS_MACOS",
+                  "owner": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "pinnedKinds": [
+                    "JOB_KIND_PACKAGE"
+                  ],
+                  "state": "NODE_STATE_ONLINE",
+                  "trustedSigning": true
+                }
+              },
+              "seq": "14",
+              "topic": "hub",
+              "type": "node.state"
+            },
+            {
+              "at": "1797120008200",
+              "seq": "15",
+              "topic": "hub",
+              "twopersonRequested": {
+                "request": {
+                  "action": "TWO_PERSON_ACTION_GRANT_SUPER_ADMIN",
+                  "expiresAt": "1797206400000",
+                  "id": "tp_01",
+                  "initiatedAt": "1797120008200",
+                  "initiator": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "needsSuperAdmin": true,
+                  "state": "TWO_PERSON_STATE_PENDING",
+                  "summary": "Grant super_admin to Chen",
+                  "target": "mem_01J00000000000000000000002"
+                }
+              },
+              "type": "twoperson.requested"
+            },
+            {
+              "at": "1797120008500",
+              "seq": "16",
+              "topic": "hub",
+              "twopersonConfirmed": {
+                "request": {
+                  "id": "tp_01",
+                  "state": "TWO_PERSON_STATE_CONFIRMED"
+                }
+              },
+              "type": "twoperson.confirmed"
+            },
+            {
+              "at": "1797120008700",
+              "memberProvisioned": {
+                "by": "mem_01J00000000000000000000001",
+                "member": {
+                  "id": "mem_01J00000000000000000000009",
+                  "language": "zh-Hans",
+                  "name": "Zhao",
+                  "provisionedAt": "1797120008700",
+                  "provisionedBy": "mem_01J00000000000000000000001",
+                  "status": "MEMBER_STATUS_INVITED",
+                  "version": "1"
+                }
+              },
+              "seq": "17",
+              "topic": "hub",
+              "type": "member.provisioned"
+            },
+            {
+              "at": "1797120008900",
+              "memberDeactivated": {
+                "by": "mem_01J00000000000000000000001",
+                "member": {
+                  "deactivatedAt": "1797120008900",
+                  "deactivatedBy": "mem_01J00000000000000000000001",
+                  "id": "mem_01J00000000000000000000009",
+                  "language": "zh-Hans",
+                  "name": "Zhao",
+                  "provisionedAt": "1797120008700",
+                  "provisionedBy": "mem_01J00000000000000000000001",
+                  "status": "MEMBER_STATUS_DEACTIVATED",
+                  "version": "2"
+                }
+              },
+              "seq": "18",
+              "topic": "hub",
+              "type": "member.deactivated"
+            },
+            {
+              "at": "1797120009000",
+              "handoverStarted": {
+                "handoverId": "hnd_01",
+                "item": {
+                  "handoverId": "hnd_01",
+                  "id": "hi_01",
+                  "kind": "HANDOVER_ITEM_KIND_AUTOMATION",
+                  "ref": "aut_01",
+                  "state": "HANDOVER_ITEM_STATE_TODO",
+                  "summary": "Nightly changelog"
+                },
+                "memberId": "mem_01J00000000000000000000009",
+                "openItems": 1
+              },
+              "seq": "19",
+              "topic": "hub",
+              "type": "handover.started"
+            },
+            {
+              "at": "1797120009500",
+              "handoverCompleted": {
+                "handoverId": "hnd_01",
+                "item": {
+                  "handoverId": "hnd_01",
+                  "id": "hi_01",
+                  "kind": "HANDOVER_ITEM_KIND_AUTOMATION",
+                  "ref": "aut_01",
+                  "resolvedAt": "1797120009500",
+                  "resolvedBy": "mem_01J00000000000000000000001",
+                  "resolvedTo": {
+                    "memberId": "mem_01J00000000000000000000001",
+                    "name": "Lin"
+                  },
+                  "state": "HANDOVER_ITEM_STATE_REASSIGNED",
+                  "summary": "Nightly changelog"
+                },
+                "memberId": "mem_01J00000000000000000000009"
+              },
+              "seq": "20",
+              "topic": "hub",
+              "type": "handover.completed"
+            }
+          ]
+        }
+      },
+      "expect_state": {
+        "checklists": [],
+        "client_errors_count": 0,
+        "cloud_runners": [],
+        "developer_accounts": [],
+        "devinfo_remote": null,
+        "guards": {
+          "memory": {
+            "detail": "swap 3.1 GiB",
+            "guard": "memory",
+            "level": "warn"
+          }
+        },
+        "handovers": [
+          {
+            "completed": true,
+            "handover_id": "hnd_01",
+            "items": [
+              {
+                "handover_id": "hnd_01",
+                "id": "hi_01",
+                "kind": "HANDOVER_ITEM_KIND_AUTOMATION",
+                "note": "",
+                "ref": "aut_01",
+                "resolved_at": 1797120009500,
+                "resolved_by": "mem_01J00000000000000000000001",
+                "resolved_to": {
+                  "member_id": "mem_01J00000000000000000000001",
+                  "name": "Lin"
+                },
+                "state": "HANDOVER_ITEM_STATE_REASSIGNED",
+                "suggested_to": null,
+                "summary": "Nightly changelog"
+              }
+            ],
+            "member_id": "mem_01J00000000000000000000009",
+            "open_items": 0
+          }
+        ],
+        "has_snapshot": true,
+        "header_indicator": {
+          "affects_me": [],
+          "extra_count": 0,
+          "primary_kind": "",
+          "visible": false
+        },
+        "last_outcome": "applied",
+        "last_seq": 20,
+        "members": [
+          {
+            "deactivated_at": 1797120008900,
+            "deactivated_by": "mem_01J00000000000000000000001",
+            "department_id": "",
+            "department_name": "",
+            "feishu_open_id": "",
+            "feishu_union_id": "",
+            "focus_until": null,
+            "git_email": "",
+            "git_name": "",
+            "github_login": "",
+            "id": "mem_01J00000000000000000000009",
+            "is_owner": false,
+            "language": "zh-Hans",
+            "last_sign_in_at": null,
+            "name": "Zhao",
+            "project_ids": [],
+            "provisioned_at": 1797120008700,
+            "provisioned_by": "mem_01J00000000000000000000001",
+            "roles": [],
+            "status": "MEMBER_STATUS_DEACTIVATED",
+            "version": 2
+          }
+        ],
+        "missed_schedules": [],
+        "needs_resync": false,
+        "nodes": [
+          {
+            "arch": "arm64",
+            "capabilities": [
+              "os:macos",
+              "xcode:16.2"
+            ],
+            "cert_not_after": null,
+            "checks": [],
+            "clock_skew_ms": null,
+            "created_at": 1797120000000,
+            "enabled": true,
+            "health": [],
+            "id": "nod_01",
+            "labels": [],
+            "last_seen_at": null,
+            "name": "Lin's Mac Studio",
+            "os": "NODE_OS_MACOS",
+            "overflow": false,
+            "owner": {
+              "member_id": "mem_01J00000000000000000000001",
+              "name": "Lin"
+            },
+            "pinned_kinds": [
+              "JOB_KIND_PACKAGE"
+            ],
+            "registered_by": "",
+            "resources": null,
+            "running_job_id": "",
+            "setup_step": null,
+            "state": "NODE_STATE_ONLINE",
+            "trusted_signing": true,
+            "version": "",
+            "version_row": 0
+          }
+        ],
+        "nodes_count": 1,
+        "on_duty": {
+          "backup": {
+            "member_id": "mem_01J00000000000000000000001",
+            "name": "Lin",
+            "until": 1797724800000
+          },
+          "primary": {
+            "member_id": "mem_01J00000000000000000000002",
+            "name": "Chen",
+            "until": 1797724800000
+          },
+          "roster_configured": true
+        },
+        "open_alerts": [],
+        "ownership_transfer": null,
+        "pending_two_person": [],
+        "recent_privacy_acks": [],
+        "resync_from_seq": 0,
+        "resync_reason": "",
+        "roles": [],
+        "settings": [],
+        "status": {
+          "affects_me": [],
+          "alerts": {
+            "critical": 0,
+            "info": 0,
+            "open": 0,
+            "unacknowledged": 0,
+            "warning": 0
+          },
+          "degraded": [],
+          "disk": null,
+          "kill_switch": null,
+          "memory": null,
+          "on_duty": {
+            "backup": {
+              "member_id": "mem_01J00000000000000000000001",
+              "name": "Lin",
+              "until": 1797724800000
+            },
+            "primary": {
+              "member_id": "mem_01J00000000000000000000002",
+              "name": "Chen",
+              "until": 1797724800000
+            },
+            "roster_configured": true
+          },
+          "profile": null,
+          "queue": null,
+          "recovering": false,
+          "sent_at": 1797120003000,
+          "ups": {
+            "minutes_left": 0,
+            "on_battery": false,
+            "percent": 100,
+            "present": true,
+            "state": "UPS_STATE_NORMAL"
+          },
+          "window": {
+            "active": true,
+            "config_version": 2,
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri"
+            ],
+            "effective": true,
+            "enabled": true,
+            "end": "02:00",
+            "heavy_jobs_waiting": 2,
+            "manual": true,
+            "manual_at": 1797120004500,
+            "manual_by": "Lin",
+            "next_end_at": null,
+            "next_start_at": null,
+            "start": "22:00",
+            "state": "WINDOW_STATE_ACTIVE"
+          }
+        },
+        "storage": null,
+        "tests": [],
+        "topic": "hub",
+        "window_setting": {
+          "by": "mem_01J00000000000000000000001",
+          "derived_times": {
+            "cleanup_nightly": "23:30",
+            "cleanup_sunday": "00:30",
+            "restore_drill": "02:30"
+          },
+          "setting": {
+            "days": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri"
+            ],
+            "enabled": true,
+            "end": "02:00",
+            "start": "22:00",
+            "tz": "hub_local"
+          },
+          "version": 2
+        },
+        "windows_signing_provider": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+id: "web-004"
+project_type: "web"
+title: "Feature flags hydration and live me diff"
+prompt: "Hydrate feature flags from Welcome.feature_flags and update React state cleanly on flags.changed stream events."
+fixture_repo: "guildhall-eval-web"
+base_commit: "eval-web-v1"
+pass_criteria:
+  required_tests:
+    - "pnpm --filter web test -- feature-flags"
+  must_change_globs:
+    - "web/src/state/**/*.ts"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

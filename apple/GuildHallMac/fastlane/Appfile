@@ -1,0 +1,9 @@
+# Guild Hall macOS Fastlane Appfile (WP-147, Dev Plan §7.9 / §21.11, Master Plan Part 22.6 / R23).
+# Zero hardcoded Apple team IDs, bundle IDs, or credentials; all identities come from
+# `guild-devinfo` (`registry/apps/guild-hall.yaml`) and signing secrets exist strictly on
+# the ephemeral job RAM disk owned by `guildsign`.
+
+app_identifier(ENV.fetch("GUILDHALL_MAC_BUNDLE_ID", ENV.fetch("GUILD_MAC_BUNDLE_ID", "com.guildhall.mac.unconfigured")))
+
+team_id(ENV["GUILD_APPLE_TEAM_ID"]) if ENV["GUILD_APPLE_TEAM_ID"] && !ENV["GUILD_APPLE_TEAM_ID"].strip.empty?
+itc_team_id(ENV["GUILD_ITC_TEAM_ID"]) if ENV["GUILD_ITC_TEAM_ID"] && !ENV["GUILD_ITC_TEAM_ID"].strip.empty?

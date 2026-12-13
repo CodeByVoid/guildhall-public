@@ -1,0 +1,15 @@
+id: "backend-020"
+project_type: "backend"
+title: "Crash report retention cleanup and member opt-out"
+prompt: "Delete client_error rows older than diagnostics.retention_days and return crash_reports_off when master switch is disabled."
+fixture_repo: "guildhall-eval-backend"
+base_commit: "eval-backend-v1"
+pass_criteria:
+  required_tests:
+    - "go test -race ./internal/diagnostics/..."
+  must_change_globs:
+    - "internal/diagnostics/*.go"
+  must_not_change_globs:
+    - "internal/cleanup/denylist.go"
+  max_tool_errors: 1
+  max_duration_ms: 120000

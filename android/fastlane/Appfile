@@ -1,0 +1,8 @@
+# Guild Hall Android Fastlane Appfile (WP-214, Master Plan Part 22.6 / R23).
+# Zero hardcoded secrets or keys; credentials exist only on the job's ephemeral RAM disk.
+
+package_name(ENV.fetch("GUILDHALL_APPLICATION_ID", "com.guildhall.android"))
+
+# Populated ONLY by guild-signer onto the job RAM disk during Google Play `upload` jobs
+# when `distribution.android.play_internal` is true and the Play developer account is confirmed.
+json_key_file(ENV.fetch("GUILDHALL_PLAY_SERVICE_ACCOUNT_JSON", ""))

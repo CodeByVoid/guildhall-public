@@ -1,0 +1,15 @@
+id: "mobile-018"
+project_type: "mobile"
+title: "Android feature flags reducer stability"
+prompt: "Apply FlagsChanged topic events idempotently and preserve flag values across configuration changes."
+fixture_repo: "guildhall-eval-mobile"
+base_commit: "eval-mobile-v1"
+pass_criteria:
+  required_tests:
+    - "./gradlew :core:data:testDebugUnitTest --tests *FeatureFlag*"
+  must_change_globs:
+    - "android/core/data/src/**/*.kt"
+  must_not_change_globs:
+    - "contracts/proto/**"
+  max_tool_errors: 1
+  max_duration_ms: 120000

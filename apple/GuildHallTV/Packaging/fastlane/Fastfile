@@ -1,0 +1,133 @@
+# Guild Hall tvOS Fastlane Fastfile (WP-312, Dev Plan §12.9, Master Plan Part 22.6–22.9, Q28, Q29).
+#
+# Targets Apple TV 4K (`tvos`) via TestFlight (`match` appstore readonly + `pilot`), or optional ad hoc.
+# Signing secrets exist ONLY on the signing job's ephemeral RAM disk and temp keychain owned by
+# `guild-signer` (`GUILDHALL_KEYCHAIN_NAME`, `GUILDHALL_KEYCHAIN_PASSWORD`, `GUILDHALL_ASC_API_KEY_JSON`).
+#
+# Pre-check gate (WP-192 / Master Plan Part 22.8 item 7):
+#   Requires `GUILDHALL_APPLE_ACCOUNT_STATUS=confirmed`; otherwise fails early with
+#   `developer_account_unconfirmed` and points to P19 › Developer info and signing › Apple.
+
+default_platform(:tvos)
+
+platform :tvos do
+  BUNDLE_ID_REGEX = /\Acom\.[a-z][a-z0-9-]{1,30}\.(?:guildhall|app)\.tv\z/.freeze
+
+  def packaging_root
+    File.expand_path("..", __dir__)
+  end
+
+  def tv_bundle_id
+    ENV.fetch("GUILDHALL_TV_BUNDLE_ID", "com.guildhall.app.tv").strip
+  end
+
+  def apple_account_confirmed?
+    ENV.fetch("GUILDHALL_APPLE_ACCOUNT_STATUS", "unconfigured").strip.downcase == "confirmed"
+  end
+
+  def enforce_release_precheck!(channel: "testflight")
+    unless apple_account_confirmed?
+      UI.user_error!(
+        "developer_account_unconfirmed: Apple developer account must be confirmed in P19 › Developer info and signing › Apple before running tvOS #{channel} builds."
+      )
+    end
+
+    unless BUNDLE_ID_REGEX.match?(tv_bundle_id)
+      UI.user_error!(
+        "devinfo_app_unknown: tvOS bundle ID '#{tv_bundle_id}' must match com.<team>.guildhall.tv (or template com.guildhall.app.tv)."
+      )
+    end
+
+    build_no = ENV.fetch("GUILD_BUILD_NUMBER", "1").to_i
+    if build_no < 1
+      UI.user_error!("setting_invalid:build_number: GUILD_BUILD_NUMBER must be a positive monotonic integer.")
+    end
+  end
+
+  desc "Run WP-312 pre-check validating confirmed Apple developer account and com.<team>.guildhall.tv bundle ID"
+  lane :precheck do
+    enforce_release_precheck!(channel: "testflight")
+    UI.success("tvOS release precheck passed for #{tv_bundle_id} (Apple TV 4K / TestFlight)")
+  end
+
+  desc "Build, sign via readonly match, and upload GuildHallTV to TestFlight for team-room Apple TV 4K (Q28/Q29)"
+  lane :beta do
+    enforce_release_precheck!(channel: "testflight")
+
+    keychain_name = ENV.fetch("GUILDHALL_KEYCHAIN_NAME")
+    keychain_password = ENV.fetch("GUILDHALL_KEYCHAIN_PASSWORD")
+    match_git_branch = ENV.fetch("GUILDHALL_MATCH_BRANCH", "match/#{ENV.fetch('GUILDHALL_APPLE_TEAM_ID', 'team')}")
+    build_number = ENV.fetch("GUILD_BUILD_NUMBER", "1")
+    marketing_version = ENV.fetch("GUILD_VERSION_NAME", "0.1.0")
+    output_dir = ENV.fetch("GUILDHALL_OUTPUT_DIR", File.join(packaging_root, "build"))
+
+    match(
+      type: "appstore",
+      platform: "tvos",
+      app_identifier: [tv_bundle_id],
+      readonly: true,
+      git_branch: match_git_branch,
+      keychain_name: keychain_name,
+      keychain_password: keychain_password
+    )
+
+    gym(
+      scheme: "GuildHallTV",
+      destination: "generic/platform=tvOS",
+      export_method: "app-store-connect",
+      export_options: File.join(packaging_root, "ExportOptions.plist"),
+      output_directory: output_dir,
+      output_name: "GuildHallTV.ipa",
+      xcargs: "GUILDHALL_TV_BUNDLE_ID=#{tv_bundle_id} GUILD_BUILD_NUMBER=#{build_number} GUILD_VERSION_NAME=#{marketing_version}"
+    )
+
+    api_key_path = ENV["GUILDHALL_ASC_API_KEY_JSON"]
+    if api_key_path && File.file?(api_key_path)
+      api_key = app_store_connect_api_key(
+        key_filepath: api_key_path,
+        key_id: ENV.fetch("GUILDHALL_ASC_KEY_ID", ""),
+        issuer_id: ENV.fetch("GUILDHALL_ASC_ISSUER_ID", "")
+      )
+      upload_to_testflight(
+        api_key: api_key,
+        app_identifier: tv_bundle_id,
+        app_platform: "appletvos",
+        ipa: File.join(output_dir, "GuildHallTV.ipa"),
+        skip_waiting_for_build_processing: true
+      )
+    else
+      UI.message("ASC API key not mounted; archived signed IPA ready for separate outbox upload job.")
+    end
+  end
+
+  desc "Build ad-hoc signed tvOS IPA for direct Apple TV 4K device installation"
+  lane :adhoc do
+    enforce_release_precheck!(channel: "adhoc")
+
+    keychain_name = ENV.fetch("GUILDHALL_KEYCHAIN_NAME")
+    keychain_password = ENV.fetch("GUILDHALL_KEYCHAIN_PASSWORD")
+    match_git_branch = ENV.fetch("GUILDHALL_MATCH_BRANCH", "match/#{ENV.fetch('GUILDHALL_APPLE_TEAM_ID', 'team')}")
+    build_number = ENV.fetch("GUILD_BUILD_NUMBER", "1")
+    marketing_version = ENV.fetch("GUILD_VERSION_NAME", "0.1.0")
+    output_dir = ENV.fetch("GUILDHALL_OUTPUT_DIR", File.join(packaging_root, "build"))
+
+    match(
+      type: "adhoc",
+      platform: "tvos",
+      app_identifier: [tv_bundle_id],
+      readonly: true,
+      git_branch: match_git_branch,
+      keychain_name: keychain_name,
+      keychain_password: keychain_password
+    )
+
+    gym(
+      scheme: "GuildHallTV",
+      destination: "generic/platform=tvOS",
+      export_method: "ad-hoc",
+      output_directory: output_dir,
+      output_name: "GuildHallTV-adhoc.ipa",
+      xcargs: "GUILDHALL_TV_BUNDLE_ID=#{tv_bundle_id} GUILD_BUILD_NUMBER=#{build_number} GUILD_VERSION_NAME=#{marketing_version}"
+    )
+  end
+end
